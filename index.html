@@ -907,6 +907,18 @@
             line-height: 1.15;
         }
 
+        .mh-check-btn {
+            display: block !important;
+            margin: 14px auto 4px auto !important;
+            width: 100% !important;
+            max-width: 320px !important;
+            text-align: center !important;
+        }
+        .mh-check-btn.pressed {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+            box-shadow: 0 5px 14px rgba(22, 163, 74, 0.35) !important;
+            color: #fff !important;
+        }
         .primary-btn {
             flex: 1.5;
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
@@ -3386,6 +3398,16 @@
         .visit-strip b { color: #ffd98a !important; }
         .footer-bottom { color: #e8d6b8 !important; border-top-color: rgba(255, 255, 255, 0.18) !important; }
 
+
+        #mhMonthGrid { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; margin-top: 10px; }
+        #mhMonthGrid[style*="grid"] { display: grid !important; }
+        .mh-mchip { min-width: 0; }
+        .mh-mchip span { font-size: 0.72rem; line-height: 1.15; }
+        .mh-opt { display:flex; align-items:center; gap:8px; font-weight:800; color:#7a3b12; padding:8px 0; cursor:pointer; }
+        .mh-opt input[type="radio"] { width:20px; height:20px; accent-color:#d97706; }
+        .mh-mchip { display:flex; align-items:center; gap:6px; padding:9px 6px; border:1px solid #e6c79b; border-radius:12px; background:#fffaf0; cursor:pointer; font-size:0.78rem; font-weight:700; color:#7a3b12; text-align:center; justify-content:center; }
+        .mh-mchip input[type="radio"] { width:16px; height:16px; accent-color:#d97706; margin:0; }
+        .mh-mchip.on { border-color:#d97706; box-shadow:0 0 0 2px rgba(217,119,6,0.18); }
         .mh-mode-head-bar {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
             padding: 13px 16px; border-radius: 14px; margin-bottom: 8px; cursor: pointer;
@@ -3605,14 +3627,14 @@
             background: #b3221f; color: #fff9ec; font-size: 1.1rem; flex-shrink: 0;
         }
         .wa-close { margin-left: 0; margin-right: 4px; }
-    </style>
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;800&family=Noto+Sans+Devanagari:wght@400;700;800&family=Noto+Sans+Oriya:wght@400;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<div id="langChooser" class="lang-chooser" style="display: none;">
+<div id="langChooser" class="lang-chooser" style="display: none !important;">
     <div class="lang-chooser-title">భాషను ఎంచుకోండి · Choose your language</div>
     <div class="lang-chooser-row">
         <button type="button" onclick="pickLang('te')">తెలుగు</button>
@@ -3633,6 +3655,15 @@
 
     <nav class="drawer-nav">
         <a class="drawer-link active" data-page="homePage" onclick="drawerGo('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg> హోమ్</a>
+        <a class="drawer-link" onclick="toggleDrawerLang(event)" style="cursor:pointer;"><span style="margin-right:10px;">🌐</span><span>ఎంచుకోండి</span></a>
+        <div id="drawerLang" style="display:none;padding:2px 18px 12px 18px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" onclick="pickLang('te');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">తెలుగు</button>
+                <button type="button" onclick="pickLang('en');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">English</button>
+                <button type="button" onclick="pickLang('hi');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">हिन्दी</button>
+                <button type="button" onclick="pickLang('or');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">ଓଡ଼ିଆ</button>
+            </div>
+        </div>
         <a class="drawer-link" data-page="jatakamPage" onclick="drawerGo('jatakamPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12h17M12 3.5v17M3.5 3.5 20.5 20.5M20.5 3.5 3.5 20.5"/></svg> జాతకం</a>
         <a class="drawer-link" data-page="gocharamPage" onclick="drawerGo('gocharamPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/></svg> పంచాంగం &amp; గోచారం</a>
         <a class="drawer-link" data-page="muhurtamPage" onclick="drawerGo('muhurtamPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> ముహూర్త దర్పణం</a>
@@ -3728,16 +3759,6 @@
             </nav>
 
             <button type="button" class="header-cta" onclick="showPage('jatakamPage')">జాతకం చూడండి</button>
-            <select class="lang-switch" id="langSwitch" onchange="setLang(this.value)" aria-label="భాష / Language">
-                <option value="te">తెలుగు</option>
-                <option value="en">English</option>
-                <option value="hi">हिन्दी</option>
-                <option value="or">ଓଡ଼ିଆ</option>
-            </select>
-            <button type="button" class="back-btn" id="backBtn" onclick="showPage('homePage')" aria-label="హోమ్" title="హోమ్">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
-                <span>హోమ్</span>
-            </button>
         </div>
     </header>
 
@@ -3962,7 +3983,6 @@
                     <label class="input-label">దేశం</label>
                     <select id="inCountry" class="select-field" onchange="onCountryChanged('in')"></select>
                 </div>
-
                 <div class="input-group">
                     <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
                     <input type="text" id="inCityInput" class="input-field" placeholder="ప్రపంచంలోని ఏ గ్రామం లేదా నగరం పేరైనా టైప్ చేయండి..." value="ముఖలింగం, శ్రీకాకుళం, ఆంధ్రప్రదేశ్" oninput="debouncedGlobalSearch('in')" autocomplete="off">
@@ -4204,7 +4224,6 @@
                     <label class="input-label">దేశం</label>
                     <select id="gcCountry" class="select-field" onchange="onCountryChanged('gc')"></select>
                 </div>
-
                 <div class="input-group">
                     <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
                     <input type="text" id="gcCityInput" class="input-field" placeholder="ప్రపంచంలోని ఏ గ్రామం లేదా నగరం పేరైనా టైప్ చేయండి..." value="ముఖలింగం, శ్రీకాకుళం, ఆంధ్రప్రదేశ్" oninput="debouncedGlobalSearch('gc')" autocomplete="off">
@@ -4330,19 +4349,15 @@
 
                 <div class="input-group">
                     <label class="input-label">చేయవలసిన కార్యక్రమం</label>
-                    <input type="text" id="mhWorkInput" class="input-field" list="mhWorkList" data-te-ph="ఉదా. వివాహం, గృహప్రవేశం, ప్రయాణం..." placeholder="ఉదా. వివాహం, గృహప్రవేశం, ప్రయాణం..." oninput="generateMuhurtam()" autocomplete="off">
+                    <input type="text" id="mhWorkInput" class="input-field" list="mhWorkList" data-te-ph="ఉదా. వివాహం, గృహప్రవేశం, ప్రయాణం..." placeholder="ఉదా. వివాహం, గృహప్రవేశం, ప్రయాణం..." autocomplete="off">
                     <datalist id="mhWorkList"></datalist>
                     <div class="hint-text" style="margin-top: 10px; line-height: 1.65;">మీ "చేయవలసిన కార్యక్రమం" ఇక్కడ టైప్ చేయండి. జాబితా నుంచి ఎంచుకోవచ్చు, లేదా మీకు నచ్చిన మాటల్లో రాయవచ్చు.</div>
                 </div>
 
-                <div class="mh-mode-head-bar" onclick="toggleMhModes()">
-                    <span>🗓️ ముహూర్తం ఏ రోజున కావాలి</span>
-                    <span id="mhModeChev">▸</span>
+                <div class="input-group">
+                    <label class="input-label">దేశం</label>
+                    <select id="mhCountry" class="select-field" onchange="mhCountryChanged()"></select>
                 </div>
-                <div class="mh-mode-grid" id="mhModeOptions" style="display: none;">
-                    <div id="mhMonthBars"></div>
-                </div>
-
                 <div class="input-group">
                     <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
                     <input type="text" id="mhCityInput" class="input-field" placeholder="ప్రపంచంలోని ఏ గ్రామం లేదా నగరం పేరైనా టైప్ చేయండి..." value="ముఖలింగం, శ్రీకాకుళం, ఆంధ్రప్రదేశ్" oninput="debouncedGlobalSearch('mh')" autocomplete="off">
@@ -4371,7 +4386,21 @@
                     </div>
                 </div>
 
-                <button type="button" class="primary-btn" onclick="generateMuhurtam()">✨ ముహూర్తం చూడండి</button>
+                <div class="mh-mode-grid" id="mhModeOptions" style="display: block;">
+                    <label class="mh-opt"><input type="radio" name="mhPickMode" value="date" checked onchange="mhPickModeChanged()"><span>📅 మీరు కోరిన తేదీ</span></label>
+                    <div id="mhDateBox" style="margin:8px 0 14px;">
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="text" id="mhDateText" class="input-field" placeholder="dd-mm-yyyy" inputmode="numeric" onchange="mhDatePicked()" style="flex:1;">
+                            <button type="button" onclick="mhOpenDatePicker()" style="padding:12px 14px;border-radius:12px;border:1px solid #e6c79b;background:#fffaf0;font-size:1.05rem;cursor:pointer;">📅</button>
+                        </div>
+                        <input type="date" id="mhDateInput" style="position:absolute;opacity:0;width:0;height:0;pointer-events:none;" onchange="mhDateSynced()">
+                        <div class="since-note" style="margin-top:6px;">ఈరోజు నుంచి 30 రోజుల వెనుక నుంచి 150 రోజుల ముందు వరకు — మొత్తం 180 తేదీలు ఎంచుకోవచ్చు.</div>
+                    </div>
+                    <label class="mh-opt"><input type="radio" name="mhPickMode" value="month" onchange="mhPickModeChanged()"><span>📅 మీరు కోరిన నెల</span></label>
+                    <div id="mhMonthGrid" style="display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;"></div>
+                </div>
+
+                <button type="button" class="primary-btn mh-check-btn" onclick="generateMuhurtam()">✨ ముహూర్తం చూడండి</button>
             </div>
 
             <div id="mhResults" style="display: none;"></div>
@@ -5464,6 +5493,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         if (bar) bar.style.display = 'flex';
     }
 
+    function toggleDrawerLang(ev) {
+        if (ev) ev.stopPropagation();
+        const d = document.getElementById('drawerLang');
+        if (!d) return;
+        d.style.display = (d.style.display === 'none' || !d.style.display) ? 'block' : 'none';
+    }
     function pickLang(code) {
         setLang(code);
         const bar = document.getElementById('langChooser');
@@ -5631,9 +5666,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             finalResults.forEach(place => {
                 let parts = [];
                 if (place.name) parts.push(place.name);
+                if (place.admin3 && place.admin3 !== place.name) parts.push(place.admin3);
+                if (place.admin4 && place.admin4 !== place.admin3) parts.push(place.admin4);
                 if (place.admin2 && place.admin2 !== place.name) parts.push(place.admin2);
                 if (place.admin1 && place.admin1 !== place.admin2) parts.push(place.admin1);
-                if (place.country) parts.push(place.country);
+                const _engC = (WORLD_COUNTRIES.find(function (c) { return c.code === String(place.country_code || '').toUpperCase(); }) || {}).en;
+                if (_engC || place.country) parts.push(_engC || place.country);
 
                 let displayLabel = parts.join(', ');
 
@@ -5703,6 +5741,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     function showPage(pageId) {
+        if (pageId === 'muhurtamPage') { setTimeout(function () { try { mhInitPicker(); } catch (e) { } }, 60); }
         if (pageId === 'jatakamPage') { try { profPrefillJatakam(); } catch (e) { } }
         if (pageId === 'gocharamPage') {
             const gcRes = document.getElementById('gcResultsContainer');
@@ -8196,8 +8235,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     // పేరు టైప్ చేస్తుండగానే నక్షత్రం కనుక్కుని చూపుతుంది
     function onMuhurtaNameInput() {
-        clearTimeout(muhurtaNameTimer);
-        muhurtaNameTimer = setTimeout(applyNameNakshatra, 300);
+        // పేరు టైప్ చేసినప్పుడు నక్షత్రం ఆటోమేటిక్‌గా ఎంపిక కాకూడదు — మాన్యువల్‌గా ఎంచుకోవాలి
+        const note = document.getElementById('mhNakResult');
+        if (note) note.innerHTML = '';
     }
 
     function applyNameNakshatra() {
@@ -8653,8 +8693,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         if (workList && !workList.children.length) {
             MUHURTA_WORKS.filter(w => w.key !== 'other').forEach(w => {
                 const opt = document.createElement('option');
-                opt.setAttribute('value', w.label);
-                opt.value = w.label;
+                opt.value = tv(w.label);
                 opt.textContent = tv(w.label);
                 workList.appendChild(opt);
             });
@@ -8737,9 +8776,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         const t = (text || '').trim();
         const other = MUHURTA_WORKS.find(w => w.key === 'other');
         if (!t) return { work: other, matched: false, label: L4('మీ పని','Your work','आपका कार्य','ଆପଣଙ୍କ କାର୍ଯ୍ୟ') };
-        const exact = MUHURTA_WORKS.find(w => w.label === t);
+        const exact = MUHURTA_WORKS.find(w => w.label === t || tv(w.label) === t);
         if (exact) return { work: exact, matched: true, label: exact.label };
-        const partial = MUHURTA_WORKS.find(w => w.key !== 'other' && (t.includes(w.label) || w.label.includes(t)));
+        const partial = MUHURTA_WORKS.find(w => w.key !== 'other' && (t.includes(w.label) || w.label.includes(t) || t.includes(tv(w.label)) || tv(w.label).includes(t)));
         if (partial) return { work: partial, matched: true, label: t };
         return { work: other, matched: false, label: t };
     }
@@ -8750,6 +8789,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     // ముహూర్తం రోజు ఎంపిక బార్
     function toggleMhModes() {
+        try { mhInitPicker(); } catch (e) { }
         const box = document.getElementById('mhModeOptions');
         const chev = document.getElementById('mhModeChev');
         if (!box) return;
@@ -8862,8 +8902,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         const badTithi = MH_TITHI_BAD.indexOf(tNum) > -1 || (rule.tX && rule.tX.indexOf(tNum) > -1);
         const badVara = MH_VARA_BAD.indexOf(vNum) > -1 || (rule.vX && rule.vX.indexOf(vNum) > -1);
         const badNak = MH_NAK_BAD.indexOf(nNum) > -1 || (rule.nX && rule.nX.indexOf(nNum) > -1);
-        const ok = taraGood && !badYoga && res.karana !== 'భద్ర' && free.length > 0
-            && !badTithi && !badVara && !badNak && !(chandraBala && chandraBala.bad);
+        const ok = !badYoga && res.karana !== 'భద్ర' && free.length > 0
+            && !badTithi && !badNak;
         const cal = getTeluguCalendarElements(dayStart, refDate, res.planets[0].rasiIdx, lat, lon, tz);
         return {
             cal,
@@ -8952,8 +8992,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
             <div class="card-box">
                 <div class="section-heading">📋 ${tv(workRes.label)} ${L4('కోసం సూచనలు','— tips','के लिए सुझाव','ପାଇଁ ପରାମର୍ଶ')}</div>
-                <div class="info-block good"><b>✅ ${L4('మంచిది','Good','अच्छा','ଭଲ')}</b>${workRes.work.good}</div>
-                <div class="info-block bad"><b>🚫 ${L4('మానుకోండి','Avoid','टालें','ଏଡ଼ାନ୍ତୁ')}</b>${workRes.work.avoid}</div>
+                <div class="info-block good"><b>✅ ${L4('మంచిది','Good','अच्छा','ଭଲ')}</b>${tv(workRes.work.good)}</div>
+                <div class="info-block bad"><b>🚫 ${L4('మానుకోండి','Avoid','टालें','ଏଡ଼ାନ୍ତୁ')}</b>${tv(workRes.work.avoid)}</div>
                 ${workRes.matched ? '' : '<div class="info-note">'+L4('మీరు రాసిన పని జాబితాలో లేదు కాబట్టి సాధారణ సూచనలు ఇవ్వబడ్డాయి.','Your work is not in the list, so general guidance is given.','आपका कार्य सूची में नहीं है, इसलिए सामान्य सुझाव दिए गए हैं।','ଆପଣଙ୍କ କାର୍ଯ୍ୟ ତାଲିକାରେ ନାହିଁ, ତେଣୁ ସାଧାରଣ ପରାମର୍ଶ ଦିଆଗଲା।')+'</div>'}
             </div>
 
@@ -9018,7 +9058,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
                 <div class="pk-box">
                     <div class="pk-line"><b>కార్యక్రమము పేరు</b><span>:</span><span class="pk-val">${workRes.label}</span></div>
-                    <div class="pk-line"><b>ఉద్దేశం</b><span>:</span><span class="pk-val">${workRes.work.purpose || workRes.label}</span></div>
+                    <div class="pk-line"><b>ఉద్దేశం</b><span>:</span><span class="pk-val">${tv(workRes.work.purpose || workRes.label)}</span></div>
                     <div class="pk-line"><b>వ్యక్తి పేరు</b><span>:</span><span class="pk-val">${person || '—'}</span></div>
                     <div class="pk-line"><b>జన్మ నక్షత్రం</b><span>:</span><span class="pk-val">${janmaNak}</span></div>
                     <div class="pk-line"><b>కోరిన తేది</b><span>:</span><span class="pk-val">${fmtDateShort(refDate)}, ${res.vara}</span></div>
@@ -9271,7 +9311,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         return `
             <div class="card-box">
                 <div class="section-heading">${isAfter ? L4('⏭️ 60 రోజుల తర్వాత ఉన్న ముహూర్తాలు','⏭️ Muhurtas after 60 days','⏭️ 60 दिनों के बाद के मुहूर्त','⏭️ 60 ଦିନ ପରେ ମୁହୂର୍ତ୍ତ') : L4('🔎 మీ నక్షత్రానికి దగ్గరలో ఉన్న ముహూర్తాలు','🔎 Muhurtas near for your nakshatra','🔎 आपके नक्षत्र के निकट मुहूर्त','🔎 ଆପଣଙ୍କ ନକ୍ଷତ୍ର ନିକଟ ମୁହୂର୍ତ୍ତ')}</div>
-                <div class="since-note" style="margin-bottom: 10px;">${tv(janmaNak)} ${L4('జన్మ నక్షత్రం ఉన్నవారికి,','birth-nakshatra natives get','जन्म नक्षत्र वालों को','ଜନ୍ମ ନକ୍ଷତ୍ର ଥିବା ଲୋକଙ୍କୁ')} ${isAfter ? L4('60 నుంచి 120 రోజుల మధ్య','between 60 and 120 days','60 से 120 दिनों के बीच','60 ରୁ 120 ଦିନ ମଧ୍ୟରେ') : L4('ఈరోజు నుంచి 60 రోజుల్లో','within 60 days from today','आज से 60 दिनों में','ଆଜିରୁ 60 ଦିନ ମଧ୍ୟରେ')} ${L4('అనుకూలమైన','favourable','अनुकूल','ଅନୁକୂଳ')} ${found.length} ${L4('రోజులు. పట్టికలో ఏదైనా ఒక ముహూర్తాన్ని ఎంచుకుని క్రింద వివరాలు చూడండి.','days. Pick any muhurta in the table and see details below.','दिन। तालिका में कोई मुहूर्त चुनकर नीचे विवरण देखें।','ଦିନ। ତାଲିକାରୁ ଯେକୌଣସି ମୁହୂର୍ତ୍ତ ବାଛି ତଳେ ବିବରଣୀ ଦେଖନ୍ତୁ।')}</div>
+                <div class="since-note" style="margin-bottom: 10px;">${L4('మీ జన్మ నక్షత్రం','Your birth nakshatra is','आपका जन्म नक्षत्र','ଆପଣଙ୍କ ଜନ୍ମ ନକ୍ଷତ୍ର')} <b>${tv(janmaNak)}</b>. ${L4('మీకు అనుకూలమైన రోజులలో ఏదైనా ఒక ముహూర్తాన్ని ఎంచుకుని క్రింద వివరాలు చూడండి.','Pick any muhurta from your favourable days and see the details below.','अपने अनुकूल दिनों में से कोई मुहूर्त चुनकर नीचे विवरण देखें।','ଆପଣଙ୍କ ଅନୁକୂଳ ଦିନମାନଙ୍କରୁ ଯେକୌଣସି ମୁହୂର୍ତ୍ତ ବାଛି ତଳେ ବିବରଣୀ ଦେଖନ୍ତୁ।')}</div>
                 <div class="mh-table-wrap">
                     <table class="mh-table">
                         <thead>
@@ -9371,6 +9411,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     function mhMonthName(i) { return (MH_MONTHS[currentLang] || MH_MONTHS.te)[i]; }
 
 
+
     function mhRenderWorkGuide() {
         const host = document.getElementById('mhWorkGuide');
         if (!host) return;
@@ -9397,6 +9438,51 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             + '<th>' + L4('నక్షత్రం','Nakshatra','नक्षत्र','ନକ୍ଷତ୍ର') + '</th>'
             + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
         try { odiyaPass(host); } catch (e) { }
+    }
+
+    function mhFieldError(el, msg) {
+        if (!el) return;
+        const holder = el.closest('.input-group') || el.parentElement;
+        if (!holder) return;
+        let e = holder.querySelector('.mh-err');
+        if (!e) {
+            e = document.createElement('div');
+            e.className = 'mh-err';
+            e.style.cssText = 'color:#b91c1c;font-size:0.82rem;font-weight:700;margin-top:6px;';
+            holder.appendChild(e);
+        }
+        e.textContent = msg;
+        el.style.borderColor = '#dc2626';
+    }
+    function mhClearErrors() {
+        document.querySelectorAll('.mh-err').forEach(function (e) { e.remove(); });
+        ['mhName', 'mhNakshatra', 'mhWorkInput', 'mhCountry', 'mhCityInput'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.style.borderColor = '';
+        });
+    }
+    function mhValidate() {
+        mhClearErrors();
+        const list = [];
+        const name = document.getElementById('mhName');
+        const nak = document.getElementById('mhNakshatra');
+        const work = document.getElementById('mhWorkInput');
+        const ctry = document.getElementById('mhCountry');
+        const city = document.getElementById('mhCityInput');
+        if (name && !name.value.trim()) list.push([name, L4('దయచేసి మీ పేరు నింపండి.', 'Please enter your name.', 'कृपया अपना नाम भरें।', 'ଦୟାକରି ଆପଣଙ୍କ ନାମ ଦିଅନ୍ତୁ।')]);
+        if (nak && !nak.value) list.push([nak, L4('దయచేసి మీ జన్మ నక్షత్రం ఎంచుకోండి.', 'Please select your birth nakshatra.', 'कृपया अपना जन्म नक्षत्र चुनें।', 'ଦୟାକରି ଆପଣଙ୍କ ଜନ୍ମ ନକ୍ଷତ୍ର ବାଛନ୍ତୁ।')]);
+        if (work && !work.value.trim()) list.push([work, L4('దయచేసి చేయవలసిన కార్యక్రమం రాయండి లేదా జాబితా నుంచి ఎంచుకోండి.', 'Please type or pick the work to be done.', 'कृपया कार्य लिखें या सूची से चुनें।', 'ଦୟାକରି କାର୍ଯ୍ୟ ଲେଖନ୍ତୁ କିମ୍ବା ତାଲିକାରୁ ବାଛନ୍ତୁ।')]);
+        if (ctry && !ctry.value) list.push([ctry, L4('దయచేసి దేశం ఎంచుకోండి.', 'Please select the country.', 'कृपया देश चुनें।', 'ଦୟାକରି ଦେଶ ବାଛନ୍ତୁ।')]);
+        if (city && !city.value.trim()) list.push([city, L4('దయచేసి గ్రామం / నగరం / పట్టణం రాయండి.', 'Please enter the village / city / town.', 'कृपया गाँव / शहर / कस्बा लिखें।', 'ଦୟାକରି ଗାଁ / ସହର / ପଟ୍ଟଣ ଲେଖନ୍ତୁ।')]);
+        list.forEach(function (x) { mhFieldError(x[0], x[1]); });
+        if (list.length) {
+            try { list[0][0].scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { }
+            try { list[0][0].focus(); } catch (e) { }
+            const box = document.getElementById('mhResults');
+            if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+            return false;
+        }
+        return true;
     }
 
     function mhRenderMonths(janmaNak, lat, lon, tz) {
@@ -9439,7 +9525,173 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         }
     }
 
+
+    function mhInitPicker() {
+        try { mhInitCountry(); } catch (e) { }
+        const di = document.getElementById('mhDateInput');
+        const dt = document.getElementById('mhDateText');
+        if (di && !di.dataset.init) {
+            const t = new Date();
+            const fmt = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+            const fmt2 = function (d) { return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); };
+            const mn = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 30);
+            const mx = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 150);
+            di.min = fmt(mn); di.max = fmt(mx); di.value = fmt(t);
+            di.dataset.init = '1';
+            if (dt && !dt.value) dt.value = fmt2(t);
+        }
+        const grid = document.getElementById('mhMonthGrid');
+        if (grid && !grid.dataset.init) {
+            const t = new Date();
+            let html = '';
+            for (let k = 0; k < 12; k++) {
+                const d = new Date(t.getFullYear(), t.getMonth() + k, 1);
+                html += '<label class="mh-mchip" onclick="mhMonthPicked(this,' + d.getFullYear() + ',' + d.getMonth() + ')">'
+                     + '<input type="radio" name="mhMonthPick" value="' + k + '">'
+                     + '<span>' + mhMonthName(d.getMonth()) + ' ' + d.getFullYear() + '</span></label>';
+            }
+            grid.innerHTML = html;
+            grid.dataset.init = '1';
+        }
+    }
+    function mhPickModeChanged() {
+        const m = (document.querySelector('input[name="mhPickMode"]:checked') || {}).value || 'date';
+        if (m === 'date') {
+            document.querySelectorAll('.mh-mchip').forEach(function (c) {
+                c.classList.remove('on');
+                const r = c.querySelector('input');
+                if (r) r.checked = false;
+            });
+            window.__mhSelMonth = null;
+        }
+        const db = document.getElementById('mhDateBox');
+        const mg = document.getElementById('mhMonthGrid');
+        if (db) db.style.display = (m === 'date') ? 'block' : 'none';
+        if (mg) mg.style.display = (m === 'month') ? 'grid' : 'none';
+        window.__mhReady = false;
+        const box = document.getElementById('mhResults');
+        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        const btn = document.querySelector('.mh-check-btn');
+        if (btn) btn.classList.remove('pressed');
+    }
+    function mhOpenDatePicker() {
+        const di = document.getElementById('mhDateInput');
+        if (!di) return;
+        try { if (di.showPicker) { di.showPicker(); return; } } catch (e) { }
+        di.style.position = 'static'; di.style.opacity = '1'; di.style.width = '100%'; di.style.height = 'auto'; di.style.pointerEvents = 'auto';
+        di.focus(); try { di.click(); } catch (e) { }
+    }
+    function mhDateSynced() {
+        const di = document.getElementById('mhDateInput');
+        const dt = document.getElementById('mhDateText');
+        if (di && dt && di.value) {
+            const p = di.value.split('-');
+            dt.value = p[2] + '-' + p[1] + '-' + p[0];
+        }
+        mhDatePicked();
+    }
+    function mhParseTypedDate() {
+        const dt = document.getElementById('mhDateText');
+        const raw = (dt && dt.value || '').trim();
+        const m = raw.match(/^(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{4})$/);
+        if (!m) return null;
+        const d = +m[1], mo = +m[2], y = +m[3];
+        if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+        return { y: y, m: mo, d: d };
+    }
+    function mhDatePicked() { window.__mhReady = false; }
+    function mhMonthPicked(el, y, m) {
+        const rad = document.querySelector('input[name="mhPickMode"][value="month"]');
+        if (rad) rad.checked = true;
+        window.__mhSelMonth = { y: y, m: m };
+        document.querySelectorAll('.mh-mchip').forEach(function (c) {
+            c.classList.remove('on');
+            const r = c.querySelector('input');
+            if (r) r.checked = false;
+        });
+        if (el) {
+            el.classList.add('on');
+            const r2 = el.querySelector('input');
+            if (r2) r2.checked = true;
+        }
+        const db = document.getElementById('mhDateBox');
+        const mg = document.getElementById('mhMonthGrid');
+        if (db) db.style.display = 'none';
+        if (mg) mg.style.display = 'grid';
+        window.__mhReady = false;
+        const box = document.getElementById('mhResults');
+        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        const btn = document.querySelector('.mh-check-btn');
+        if (btn) btn.classList.remove('pressed');
+    }
+
+    function mhInitCountry() {
+        const sel = document.getElementById('mhCountry');
+        if (!sel || sel.dataset.init) return;
+        let html = '<option value="">— ' + L4('దేశం ఎంచుకోండి', 'Select country', 'देश चुनें', 'ଦେଶ ବାଛନ୍ତୁ') + ' —</option>';
+        WORLD_COUNTRIES.forEach(function (c) {
+            html += '<option value="' + c.code + '">' + c.en + '</option>';
+        });
+        sel.innerHTML = html;
+        sel.dataset.init = '1';
+        const ind = WORLD_COUNTRIES.find(function (c) { return c.code === 'IN'; });
+        if (ind) { sel.value = 'IN'; mhCountryChanged(); }
+    }
+    function mhCountryChanged() {
+        const sel = document.getElementById('mhCountry');
+        if (!sel) return;
+        const c = WORLD_COUNTRIES.find(function (x) { return x.code === sel.value; });
+        if (!c) return;
+        const la = document.getElementById('mhLat'), lo = document.getElementById('mhLon');
+        if (la) la.value = c.lat;
+        if (lo) lo.value = c.lon;
+    }
+
     function mhBuildMonth(body, year, month, janmaNak, lat, lon, tz) {
+        // నెల ఎంపిక మాత్రమే — ఫలితాలు బటన్ కింద వస్తాయి
+        window.__mhSelMonth = { y: year, m: month };
+        document.querySelectorAll('#mhMonthBars .card-box').forEach(function (c) { c.style.borderColor = ''; });
+        const card = body.parentElement;
+        if (card) card.style.borderColor = '#d97706';
+        const box = document.getElementById('mhResults');
+        if (box && box.style.display !== 'none' && window.__mhReady) {
+            mhRenderMonthResult(year, month, janmaNak, lat, lon, tz);
+        }
+    }
+
+
+    function mhRenderDateResult(y, m, d, janmaNak, lat, lon, tz) {
+        const box = document.getElementById('mhResults');
+        if (!box) return;
+        box.style.display = 'block';
+        const dt = new Date(y, m - 1, d);
+        let info = null;
+        try { info = computeMuhurtaDay(y, m, d, janmaNak, lat, lon, tz, true); } catch (e) { }
+        let workRes = { work: {}, matched: false, label: '' };
+        try { workRes = resolveMuhurtaWork((document.getElementById('mhWorkInput') || {}).value || ''); } catch (e) { }
+        if (!info) {
+            box.innerHTML = '<div class="card-box" style="text-align:center;">' + L4('ఈ తేదీకి వివరాలు రావడం లేదు.', 'Could not compute this date.', 'इस तारीख की गणना नहीं हो सकी।', 'ଏହି ତାରିଖ ଗଣନା ହେଲା ନାହିଁ।') + '</div>';
+            return;
+        }
+        mhNearCtx = { found: [], janmaNak: janmaNak, lat: lat, lon: lon, tz: tz, workRes: workRes, mode: 'date' };
+        const head = '<div class="section-heading">📅 ' + fmtDateShort(dt) + ' — ' + L4('ముహూర్తం', 'muhurta', 'मुहूर्त', 'ମୁହୂର୍ତ୍ତ') + '</div>';
+        box.innerHTML = '<div id="mhMonthWrap"><div class="card-box">' + head + '</div></div><div id="mhSelectedDetail"></div>';
+        lastMuhurta = { info: info, workRes: workRes, janmaNak: janmaNak };
+        try { mhRenderDayDetail(info, workRes, janmaNak); } catch (e) { }
+        try { odiyaPass(box); } catch (e) { }
+        try { if (typeof refreshI18n === 'function') refreshI18n(); } catch (e) { }
+    }
+    function mhRenderDayDetail(info, workRes, janmaNak) {
+        const det = document.getElementById('mhSelectedDetail');
+        if (!det) return;
+        const html = muhurtaDayHtml(info, workRes, false);
+        det.innerHTML = html;
+    }
+
+    function mhRenderMonthResult(year, month, janmaNak, lat, lon, tz) {
+        const box = document.getElementById('mhResults');
+        if (!box) return;
+        box.style.display = 'block';
         const days = new Date(year, month + 1, 0).getDate();
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const found = [];
@@ -9451,23 +9703,35 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             if (!info || !info.ok) continue;
             found.push(Object.assign({}, info, { y: year, m: month + 1, d: d, refDate: dt }));
         }
+        const head = '<div class="section-heading">📅 ' + mhMonthName(month) + ' ' + year + ' — ' + L4('ముహూర్తాలు', 'muhurtas', 'मुहूर्त', 'ମୁହୂର୍ତ୍ତ') + '</div>';
         if (!found.length) {
-            body.innerHTML = '<div class="since-note">' + L4('ఈ నెలలో అనుకూలమైన ముహూర్తం లేదు.', 'No suitable muhurta in this month.', 'इस महीने में उपयुक्त मुहूर्त नहीं है।', 'ଏହି ମାସରେ ଉପଯୁକ୍ତ ମୁହୂର୍ତ୍ତ ନାହିଁ।') + '</div>';
+            box.innerHTML = '<div class="card-box" style="text-align:center;">' + head
+                + '<div class="since-note">' + L4('ఈ నెలలో అనుకూలమైన ముహూర్తం లేదు.', 'No suitable muhurta in this month.', 'इस महीने में उपयुक्त मुहूर्त नहीं है।', 'ଏହି ମାସରେ ଉପଯୁକ୍ତ ମୁହୂର୍ତ୍ତ ନାହିଁ।') + '</div></div>';
             return;
         }
         let workRes = { work: {}, matched: false, label: '' };
         try { workRes = resolveMuhurtaWork((document.getElementById('mhWorkInput') || {}).value || ''); } catch (e) { }
         mhNearCtx = { found: found, janmaNak: janmaNak, lat: lat, lon: lon, tz: tz, workRes: workRes, mode: 'month' };
-        body.innerHTML = mhNearTableHtml(found, janmaNak, 'month') + '<div id="mhSelectedDetail"></div>';
-        const hd = body.querySelector('.section-heading');
-        if (hd) hd.textContent = '📅 ' + mhMonthName(month) + ' ' + year + ' — ' + L4('ముహూర్తాలు', 'muhurtas', 'मुहूर्त', 'ମୁହୂର୍ତ୍ତ');
+        box.innerHTML = '<div id="mhMonthWrap"></div><div id="mhSelectedDetail"></div>';
+        document.getElementById('mhMonthWrap').innerHTML = mhNearTableHtml(found, janmaNak, 'month');
+        const hEl = document.querySelector('#mhMonthWrap .section-heading');
+        if (hEl) hEl.textContent = '📅 ' + mhMonthName(month) + ' ' + year + ' — ' + L4('ముహూర్తాలు', 'muhurtas', 'मुहूर्त', 'ମୁହୂର୍ତ୍ତ');
+        const nEl = document.querySelector('#mhMonthWrap .since-note');
+        if (nEl && nEl.textContent && nEl.textContent.indexOf('birth') > -1) {
+            nEl.textContent = L4('ఈ నెలలో మీ జన్మ నక్షత్రానికి అనుకూలమైన ముహూర్తాలు — పట్టికలో ఏదైనా ఎంచుకోండి.',
+                'Muhurtas suitable for your birth nakshatra this month — pick any in the table.',
+                'इस माह आपके जन्म नक्षत्र के लिए उपयुक्त मुहूर्त — तालिका में कोई चुनें।',
+                'ଏହି ମାସରେ ଆପଣଙ୍କ ଜନ୍ମ ନକ୍ଷତ୍ର ପାଇଁ ଉପଯୁକ୍ତ ମୁହୂର୍ତ୍ତ — ତାଲିକାରୁ ବାଛନ୍ତୁ।');
+        }
         try { selectMuhurtaDate(0, false); } catch (e) { }
-        try { odiyaPass(body); } catch (e) { }
+        try { odiyaPass(box); } catch (e) { }
+        try { if (typeof refreshI18n === 'function') refreshI18n(); } catch (e) { }
     }
 
     function generateMuhurtam() {
         const box = document.getElementById('mhResults');
         if (!box) return;
+        if (!mhValidate()) return;
         box.style.display = 'block';
 
         const modeEl = document.querySelector('input[name="mhMode"]:checked');
@@ -9493,16 +9757,30 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         }
 
         if (mode === 'months') {
-            mhRenderWorkGuide();
-            mhRenderMonths(janmaNak, lat, lon, tz);
-            box.innerHTML = '<div class="card-box" style="text-align:center;">'
-                + '<div class="section-heading">' + L4('నెలవారీ ముహూర్తాలు','Month-wise muhurtas','महीने के अनुसार मुहूर्त','ମାସ ଅନୁସାରେ ମୁହୂର୍ତ୍ତ') + '</div>'
-                + '<div class="since-note">' + L4('నెల పేరు మీద నొక్కితే ఆ నెలలోని అన్ని ముహూర్తాలు కనిపిస్తాయి.','Tap a month to see all its muhurtas.','महीने के नाम पर टैप करें तो उस माह के सभी मुहूर्त दिखेंगे।','ମାସ ନାମ ଉପରେ ଟ୍ୟାପ କଲେ ସେହି ମାସର ସବୁ ମୁହୂର୍ତ୍ତ ଦେଖାଯିବ।') + '</div>'
-                + '<div id="mhMonthBars"></div></div>';
-            mhRenderMonths(janmaNak, lat, lon, tz);
-            box.scrollIntoView({ behavior: 'smooth' });
+            mhInitPicker();
+            const btn = document.querySelector('.mh-check-btn');
+            if (btn) btn.classList.add('pressed');
+            window.__mhReady = true;
+            const pick = (document.querySelector('input[name="mhPickMode"]:checked') || {}).value || 'date';
+            if (pick === 'month') {
+                const sel = window.__mhSelMonth || (function () {
+                    const n = new Date();
+                    return { y: n.getFullYear(), m: n.getMonth() };
+                })();
+                mhRenderMonthResult(sel.y, sel.m, janmaNak, lat, lon, tz);
+            } else {
+                const typed = mhParseTypedDate();
+                let y, m, d;
+                if (typed) { y = typed.y; m = typed.m; d = typed.d; }
+                else {
+                    const n = new Date(); y = n.getFullYear(); m = n.getMonth() + 1; d = n.getDate();
+                }
+                mhRenderDateResult(y, m, d, janmaNak, lat, lon, tz);
+            }
+            try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
             return;
         }
+
         if (mode === 'near' || mode === 'after60' || mode === 'after120') {
             const today = new Date();
             const found = [];
@@ -11149,6 +11427,49 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఆచార్య చంద్రశేఖర్ పాణిగ్రాహి — ఒడియా · తెలుగు': 'Acharya Chandrashekhar Panigrahi — Odia · Telugu',
             '🗓️ ముహూర్తం ఏ రోజున కావాలి': '🗓️ Which day do you want the muhurta?',
             'చల': 'Movable',
+            'శుక్ల పక్షం, అభిజిత్ ముహూర్తం, అమృత ఘడియలు, సంపత్ / క్షేమ / సాధక / మిత్ర తారలు, గురు లేదా శుక్రవారం': 'Shukla paksha, Abhijit muhurta, Amrita ghadias, Sampat / Kshema / Sadhaka / Mitra taras, Thursday or Friday',
+            'శుక్ల పక్షం, అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు': 'Shukla paksha, Abhijit, Amrita ghadias, Mitra / Atimitra taras',
+            'శుక్ల పక్షం, ధ్రువం / ధృతి యోగాలు, అభిజిత్, స్థిర లగ్నాలు (వృషభ, సింహ, వృశ్చిక, కుంభ)': 'Shukla paksha, Dhruva / Dhriti yogas, Abhijit, fixed lagnas (Taurus, Leo, Scorpio, Aquarius)',
+            'అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు, శుభ యోగాలు': 'Abhijit, Amrita ghadias, Mitra / Atimitra taras, auspicious yogas',
+            'వృద్ధి / సిద్ధి / సిద్ధం యోగాలు, బుధ లేదా గురువారం, అభిజిత్': 'Vriddhi / Siddhi / Siddham yogas, Wednesday or Thursday, Abhijit',
+            'సిద్ధి / సిద్ధం / హర్షణం యోగాలు, అభిజిత్ ముహూర్తం': 'Siddhi / Siddham / Harshana yogas, Abhijit muhurta',
+            'శుక్ర లేదా గురువారం, శుభ నక్షత్రాలు, అభిజిత్': 'Friday or Thursday, auspicious nakshatras, Abhijit',
+            'ధ్రువం / ధృతి యోగాలు, స్థిర లగ్నాలు, శుక్ల పక్షం': 'Dhruva / Dhriti yogas, fixed lagnas, Shukla paksha',
+            'బ్రహ్మ / శివం / సుకర్మ యోగాలు, బ్రహ్మ ముహూర్తం, అమృత ఘడియలు': 'Brahma / Shivam / Sukarma yogas, Brahma muhurta, Amrita ghadias',
+            'ఆయుష్మాన్ యోగం, శుభ తారలు, అభిజిత్': 'Ayushman yoga, auspicious taras, Abhijit',
+            'బ్రహ్మ / సరస్వతి అనుకూల యోగాలు, శుక్ల పక్షం, అభిజిత్': 'Brahma / Saraswati favourable yogas, Shukla paksha, Abhijit',
+            'రిక్త తిథులు (4, 9, 14, 30), అమావాస్య, భద్ర కరణం, రాహుకాలం, వర్జ్యం': 'Rikta tithis (4, 9, 14, 30), Amavasya, Bhadra karana, Rahukala, Varjya',
+            'రిక్త తిథులు, అమావాస్య, భద్ర కరణం, రాహుకాలం': 'Rikta tithis, Amavasya, Bhadra karana, Rahukala',
+            'అమావాస్య, రిక్త తిథులు, భద్ర కరణం, మంగళవారం': 'Amavasya, Rikta tithis, Bhadra karana, Tuesday',
+            'రాహుకాలం, వర్జ్యం, దుర్ముహూర్తం, దిశ శూల దిక్కు, గండం / శూలం యోగాలు': 'Amavasya, Rikta tithis, Bhadra karana',
+            'అమావాస్య, రాహుకాలం, భద్ర కరణం, వర్జ్యం': 'Rikta tithis, Bhadra karana, Rahukala, Tuesday',
+            'రాహుకాలం, యమగండం, విపత్ / వధ తారలు': 'Amavasya, Rikta tithis, Bhadra karana, Saturday',
+            'రిక్త తిథులు, అమావాస్య, రాహుకాలం': 'Rikta tithis, Amavasya, Bhadra karana',
+            'అమావాస్య, మంగళవారం, రిక్త తిథులు': 'Amavasya, Bhadra karana, Rahukala',
+            'రాహుకాలం, భద్ర కరణం, వర్జ్యం': 'Rikta tithis, Amavasya, Bhadra karana, Tuesday',
+            'రాహుకాలం, విపత్ / వధ తారలు, భద్ర కరణం': 'Amavasya, Rikta tithis, Bhadra karana, Saturday',
+            'అమావాస్య, రాహుకాలం, భద్ర కరణం': 'Rikta tithis, Amavasya, Bhadra karana, Tuesday',
+            '📅 మీరు కోరిన తేదీ': '📅 Your chosen date',
+            '📅 మీరు కోరిన నెల': '📅 Your chosen month',
+            'వధ తార': 'Vadha tara',
+            'శుక్లం': 'Shukla paksha',
+            'బహుళం': 'Krishna paksha',
+            'ఈరోజు నుంచి 30 రోజుల వెనుక నుంచి 150 రోజుల ముందు వరకు — మొత్తం 180 తేదీలు ఎంచుకోవచ్చు.': 'You can pick any date from 30 days back to 150 days ahead — 180 dates in all.',
+            'విష్కంభం': 'Vishkambha',
+            'సౌభాగ్యం': 'Saubhagya',
+            'శోభనం': 'Shobhana',
+            'అతిగండం': 'Atiganda',
+            'శూలం': 'Shula',
+            'గండం': 'Ganda',
+            'ధ్రువం': 'Dhruva',
+            'వ్యాఘాతం': 'Vyaghata',
+            'హర్షణం': 'Harshana',
+            'వజ్రం': 'Vajra',
+            'వ్యతీపాతం': 'Vyatipata',
+            'పరిఘం': 'Parigha',
+            'శివం': 'Shiva',
+            'ఐంద్రం': 'Indra',
+            'ఎంచుకోండి': 'Choose',
         },
         hi: {
             'హోమ్': 'होम',
@@ -12009,6 +12330,49 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ప్రత్యేక నిషేధం లేదు.': 'कोई विशेष निषेध नहीं।',
             '🗓️ ముహూర్తం ఏ రోజున కావాలి': '🗓️ मुहूर्त किस दिन चाहिए?',
             'చల': 'चंचल',
+            'శుక్ల పక్షం, అభిజిత్ ముహూర్తం, అమృత ఘడియలు, సంపత్ / క్షేమ / సాధక / మిత్ర తారలు, గురు లేదా శుక్రవారం': 'शुक्ल पक्ष, अभिजीत मुहूर्त, अमृत घड़ी, संपात / क्षेम / साधक / मित्र तारे, गुरुवार या शुक्रवार',
+            'శుక్ల పక్షం, అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు': 'शुक्ल पक्ष, अभिजीत, अमृत घड़ी, मित्र / अतिमित्र तारे',
+            'శుక్ల పక్షం, ధ్రువం / ధృతి యోగాలు, అభిజిత్, స్థిర లగ్నాలు (వృషభ, సింహ, వృశ్చిక, కుంభ)': 'शुक्ल पक्ष, ध्रुव / धृति योग, अभिजीत, स्थिर लग्न (वृषभ, सिंह, वृश्चिक, कुंभ)',
+            'అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు, శుభ యోగాలు': 'अभिजीत, अमृत घड़ी, मित्र / अतिमित्र तारे, शुभ योग',
+            'వృద్ధి / సిద్ధి / సిద్ధం యోగాలు, బుధ లేదా గురువారం, అభిజిత్': 'वृद्धि / सिद्धि / सिद्ध योग, बुधवार या गुरुवार, अभिजीत',
+            'సిద్ధి / సిద్ధం / హర్షణం యోగాలు, అభిజిత్ ముహూర్తం': 'सिद्धि / सिद्ध / हर्षण योग, अभिजीत मुहूर्त',
+            'శుక్ర లేదా గురువారం, శుభ నక్షత్రాలు, అభిజిత్': 'शुक्र या गुरुवार, शुभ नक्षत्र, अभिजीत',
+            'ధ్రువం / ధృతి యోగాలు, స్థిర లగ్నాలు, శుక్ల పక్షం': 'ध्रुव / धृति योग, स्थिर लग्न, शुक्ल पक्ष',
+            'బ్రహ్మ / శివం / సుకర్మ యోగాలు, బ్రహ్మ ముహూర్తం, అమృత ఘడియలు': 'ब्रह्म / शिव / सुकर्म योग, ब्रह्म मुहूर्त, अमृत घड़ी',
+            'ఆయుష్మాన్ యోగం, శుభ తారలు, అభిజిత్': 'आयुष्मान योग, शुभ तारे, अभिजीत',
+            'బ్రహ్మ / సరస్వతి అనుకూల యోగాలు, శుక్ల పక్షం, అభిజిత్': 'ब्रह्म / सरस्वती अनुकूल योग, शुक्ल पक्ष, अभिजीत',
+            'రిక్త తిథులు (4, 9, 14, 30), అమావాస్య, భద్ర కరణం, రాహుకాలం, వర్జ్యం': 'रिक्ता तिथियां (4, 9, 14, 30), अमावस्या, भद्रा करण, राहुकाल, वर्ज्य',
+            'రిక్త తిథులు, అమావాస్య, భద్ర కరణం, రాహుకాలం': 'रिक्ता तिथियां, अमावस्या, भद्रा करण, राहुकाल',
+            'అమావాస్య, రిక్త తిథులు, భద్ర కరణం, మంగళవారం': 'अमावस्या, रिक्ता तिथियां, भद्रा करण, मंगलवार',
+            'రాహుకాలం, వర్జ్యం, దుర్ముహూర్తం, దిశ శూల దిక్కు, గండం / శూలం యోగాలు': 'अमावस्या, रिक्ता तिथियां, भद्रा करण',
+            'అమావాస్య, రాహుకాలం, భద్ర కరణం, వర్జ్యం': 'रिक्ता तिथियां, भद्रा करण, राहुकाल, मंगलवार',
+            'రాహుకాలం, యమగండం, విపత్ / వధ తారలు': 'अमावस्या, रिक्ता तिथियां, भद्रा करण, शनिवार',
+            'రిక్త తిథులు, అమావాస్య, రాహుకాలం': 'रिक्ता तिथियां, अमावस्या, भद्रा करण',
+            'అమావాస్య, మంగళవారం, రిక్త తిథులు': 'अमावस्या, भद्रा करण, राहुकाल',
+            'రాహుకాలం, భద్ర కరణం, వర్జ్యం': 'रिक्ता तिथियां, अमावस्या, भद्रा करण, मंगलवार',
+            'రాహుకాలం, విపత్ / వధ తారలు, భద్ర కరణం': 'अमावस्या, रिक्ता तिथियां, भद्रा करण, शनिवार',
+            'అమావాస్య, రాహుకాలం, భద్ర కరణం': 'रिक्ता तिथियां, अमावस्या, भद्रा करण, मंगलवार',
+            '📅 మీరు కోరిన తేదీ': '📅 आपने मांगी गई तारीख',
+            '📅 మీరు కోరిన నెల': '📅 आपने मांगा गया महीना',
+            'వధ తార': 'वध तारा',
+            'శుక్లం': 'शुक्ल पक्ष',
+            'బహుళం': 'कृष्ण पक्ष',
+            'ఈరోజు నుంచి 30 రోజుల వెనుక నుంచి 150 రోజుల ముందు వరకు — మొత్తం 180 తేదీలు ఎంచుకోవచ్చు.': 'आज से 30 दिन पीछे से 150 दिन आगे तक — कुल 180 तारीखें चुन सकते हैं।',
+            'విష్కంభం': 'विष्कंभ',
+            'సౌభాగ్యం': 'सौभाग्य',
+            'శోభనం': 'शोभन',
+            'అతిగండం': 'अतिगंड',
+            'శూలం': 'शूल',
+            'గండం': 'गंड',
+            'ధ్రువం': 'ध्रुव',
+            'వ్యాఘాతం': 'व्याघात',
+            'హర్షణం': 'हर्षण',
+            'వజ్రం': 'वज्र',
+            'వ్యతీపాతం': 'व्यतीपात',
+            'పరిఘం': 'परिघ',
+            'శివం': 'शिव',
+            'ఐంద్రం': 'ऐंद्र',
+            'ఎంచుకోండి': 'चुनें',
         },
         or: {
             'హోమ్': 'ହୋମ୍',
@@ -12871,6 +13235,49 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ప్రత్యేక నిషేధం లేదు.': 'କୌଣସି ସ୍ୱତନ୍ତ୍ର ନିଷେଧାଦେଶ ନାହିଁ।',
             '🗓️ ముహూర్తం ఏ రోజున కావాలి': '🗓️ ମୁହୂର୍ତ୍ତ କେଉଁ ଦିନ ଦରକାର?',
             'చల': 'ଚଞ୍ଚଳ',
+            'శుక్ల పక్షం, అభిజిత్ ముహూర్తం, అమృత ఘడియలు, సంపత్ / క్షేమ / సాధక / మిత్ర తారలు, గురు లేదా శుక్రవారం': 'ଶୁକ୍ଳ ପକ୍ଷ, ଅଭିଜିତ ମୁହୂର୍ତ୍ତ, ଅମୃତ ଘଡ଼ିଆ, ସମ୍ପତ / କ୍ଷେମ / ସାଧକ / ମିତ୍ର ତାରା, ଗୁରୁ କିମ୍ବା ଶୁକ୍ରବାର',
+            'శుక్ల పక్షం, అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు': 'ଶୁକ୍ଳ ପକ୍ଷ, ଅଭିଜିତ, ଅମୃତ ଘଡ଼ିଆ, ମିତ୍ର / ଅତିମିତ୍ର ତାରା',
+            'శుక్ల పక్షం, ధ్రువం / ధృతి యోగాలు, అభిజిత్, స్థిర లగ్నాలు (వృషభ, సింహ, వృశ్చిక, కుంభ)': 'ଶୁକ୍ଳ ପକ୍ଷ, ଧ୍ରୁବ / ଧୃତି ଯୋଗ, ଅଭିଜିତ, ସ୍ଥିର ଲଗ୍ନ (ବୃଷଭ, ସିଂହ, ବୃଶ୍ଚିକ, କୁମ୍ଭ)',
+            'అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు, శుభ యోగాలు': 'ଅଭିଜିତ, ଅମୃତ ଘଡ଼ିଆ, ମିତ୍ର / ଅତିମିତ୍ର ତାରା, ଶୁଭ ଯୋଗ',
+            'వృద్ధి / సిద్ధి / సిద్ధం యోగాలు, బుధ లేదా గురువారం, అభిజిత్': 'ବୃଦ୍ଧି / ସିଦ୍ଧି / ସିଦ୍ଧମ୍ ଯୋଗ, ବୁଧ କିମ୍ବା ଗୁରୁବାର, ଅଭିଜିତ',
+            'సిద్ధి / సిద్ధం / హర్షణం యోగాలు, అభిజిత్ ముహూర్తం': 'ସିଦ୍ଧି / ସିଦ୍ଧମ୍ / ହର୍ଷଣମ୍ ଯୋଗ, ଅଭିଜିତ ମୁହୂର୍ତ୍ତ',
+            'శుక్ర లేదా గురువారం, శుభ నక్షత్రాలు, అభిజిత్': 'ଶୁକ୍ର କିମ୍ବା ଗୁରୁବାର, ଶୁଭ ନକ୍ଷତ୍ର, ଅଭିଜିତ',
+            'ధ్రువం / ధృతి యోగాలు, స్థిర లగ్నాలు, శుక్ల పక్షం': 'ଧ୍ରୁବ / ଧୃତି ଯୋଗ, ସ୍ଥିର ଲଗ୍ନ, ଶୁକ୍ଳ ପକ୍ଷ',
+            'బ్రహ్మ / శివం / సుకర్మ యోగాలు, బ్రహ్మ ముహూర్తం, అమృత ఘడియలు': 'ବ୍ରହ୍ମ / ଶିବମ୍ / ସୁକର୍ମ ଯୋଗ, ବ୍ରହ୍ମ ମୁହୂର୍ତ୍ତ, ଅମୃତ ଘଡ଼ିଆ',
+            'ఆయుష్మాన్ యోగం, శుభ తారలు, అభిజిత్': 'ଆୟୁଷ୍ମାନ୍ ଯୋଗ, ଶୁଭ ତାରା, ଅଭିଜିତ',
+            'బ్రహ్మ / సరస్వతి అనుకూల యోగాలు, శుక్ల పక్షం, అభిజిత్': 'ବ୍ରହ୍ମ / ସରସ୍ୱତୀ ଅନୁକୂଳ ଯୋଗ, ଶୁକ୍ଳ ପକ୍ଷ, ଅଭିଜିତ',
+            'రిక్త తిథులు (4, 9, 14, 30), అమావాస్య, భద్ర కరణం, రాహుకాలం, వర్జ్యం': 'ରିକ୍ତ ତିଥି (4, 9, 14, 30), ଅମାବାସ୍ୟା, ଭଦ୍ର କରଣ, ରାହୁକାଳ, ବାରଜ୍ୟମ୍',
+            'రిక్త తిథులు, అమావాస్య, భద్ర కరణం, రాహుకాలం': 'ରିକ୍ତ ତିଥି, ଅମାବାସ୍ୟା, ଭଦ୍ର କରଣ, ରାହୁକାଳ',
+            'అమావాస్య, రిక్త తిథులు, భద్ర కరణం, మంగళవారం': 'ଅମାବାସ୍ୟା, ରିକ୍ତ ତିଥି, ଭଦ୍ର କରଣ, ମଙ୍ଗଳବାର',
+            'రాహుకాలం, వర్జ్యం, దుర్ముహూర్తం, దిశ శూల దిక్కు, గండం / శూలం యోగాలు': 'ଅମାବାସ୍ୟା, ରିକ୍ତ ତିଥି, ଭଦ୍ର କରଣ',
+            'అమావాస్య, రాహుకాలం, భద్ర కరణం, వర్జ్యం': 'ରିକ୍ତ ତିଥି, ଭଦ୍ର କରଣ, ରାହୁକାଳ, ମଙ୍ଗଳବାର',
+            'రాహుకాలం, యమగండం, విపత్ / వధ తారలు': 'ଅମାବାସ୍ୟା, ରିକ୍ତ ତିଥି, ଭଦ୍ର କରଣ, ଶନିବାର',
+            'రిక్త తిథులు, అమావాస్య, రాహుకాలం': 'ରିକ୍ତ ତିଥି, ଅମାବାସ୍ୟା, ଭଦ୍ର କରଣ',
+            'అమావాస్య, మంగళవారం, రిక్త తిథులు': 'ଅମାବାସ୍ୟା, ଭଦ୍ର କରଣ, ରାହୁକାଳ',
+            'రాహుకాలం, భద్ర కరణం, వర్జ్యం': 'ରିକ୍ତ ତିଥି, ଅମାବାସ୍ୟା, ଭଦ୍ର କରଣ, ମଙ୍ଗଳବାର',
+            'రాహుకాలం, విపత్ / వధ తారలు, భద్ర కరణం': 'ଅମାବାସ୍ୟା, ରିକ୍ତ ତିଥି, ଭଦ୍ର କରଣ, ଶନିବାର',
+            'అమావాస్య, రాహుకాలం, భద్ర కరణం': 'ରିକ୍ତ ତିଥି, ଅମାବାସ୍ୟା, ଭଦ୍ର କରଣ, ମଙ୍ଗଳବାର',
+            '📅 మీరు కోరిన తేదీ': '📅 ଆପଣ ଅନୁରୋଧ କରିଥିବା ତାରିଖ',
+            '📅 మీరు కోరిన నెల': '📅 ଆପଣ ଅନୁରୋଧ କରିଥିବା ମାସ',
+            'వధ తార': 'ବଧ ତାରା',
+            'శుక్లం': 'ଶୁକ୍ଳ ପକ୍ଷ',
+            'బహుళం': 'କୃଷ୍ଣ ପକ୍ଷ',
+            'ఈరోజు నుంచి 30 రోజుల వెనుక నుంచి 150 రోజుల ముందు వరకు — మొత్తం 180 తేదీలు ఎంచుకోవచ్చు.': 'ଆଜିଠାରୁ 30 ଦିନ ପୂର୍ବରୁ 150 ଦିନ ପର୍ଯ୍ୟନ୍ତ — ମୋଟ 180 ତାରିଖ ବାଛିପାରିବେ।',
+            'విష్కంభం': 'ବିଷ୍କମ୍ଭ',
+            'సౌభాగ్యం': 'ସୌଭାଗ୍ୟ',
+            'శోభనం': 'ଶୋଭନ',
+            'అతిగండం': 'ଅତିଗଣ୍ଡ',
+            'శూలం': 'ଶୂଳ',
+            'గండం': 'ଗଣ୍ଡ',
+            'ధ్రువం': 'ଧ୍ରୁବ',
+            'వ్యాఘాతం': 'ବ୍ୟାଘାତ',
+            'హర్షణం': 'ହର୍ଷଣ',
+            'వజ్రం': 'ବଜ୍ର',
+            'వ్యతీపాతం': 'ବ୍ୟତୀପାତ',
+            'పరిఘం': 'ପରିଘ',
+            'శివం': 'ଶିବ',
+            'ఐంద్రం': 'ଐନ୍ଦ୍ର',
+            'ఎంచుకోండి': 'ବାଛନ୍ତୁ',
         }
     };
 
@@ -13076,8 +13483,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 wl.innerHTML = '';
                 MUHURTA_WORKS.filter(function (w) { return w.key !== 'other'; }).forEach(function (w) {
                     const o = document.createElement('option');
-                    o.setAttribute('value', w.label);
-                    o.value = w.label;
+                    o.value = tv(w.label);
                     o.textContent = tv(w.label);
                     wl.appendChild(o);
                 });
