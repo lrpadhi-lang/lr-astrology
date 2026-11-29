@@ -1372,6 +1372,29 @@
             cursor: pointer;
             max-width: 108px;
         }
+        .saved-card { display: flex; gap: 10px; background: #fffaf0; border: 1px solid #e6c79b; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+        .saved-serial { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #f59e0b; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+        .saved-body { flex: 1; min-width: 0; }
+        .saved-name { font-weight: 800; color: #7a3b12; font-size: 1rem; }
+        .saved-addr { color: #6b7280; font-size: 0.84rem; margin-top: 2px; }
+        .saved-meta { color: #9ca3af; font-size: 0.78rem; margin-top: 2px; }
+        .saved-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .saved-call { color: #166534; font-weight: 700; font-size: 0.86rem; text-decoration: none; }
+        .saved-call-empty { color: #9ca3af; }
+        .saved-kundali { border: none; background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; font-weight: 800; font-size: 0.8rem; padding: 6px 12px; border-radius: 10px; cursor: pointer; }
+        .saved-del { border: 1px solid #e6c79b; background: #fff; color: #b3221f; border-radius: 10px; padding: 5px 9px; cursor: pointer; }
+        .home-icon-btn {
+            width: 42px; height: 42px; flex: 0 0 auto;
+            margin-left: auto; margin-right: 4px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 50%; border: 1px solid #e6c79b;
+            background: #fffaf0; color: #7a3b12; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(122, 59, 18, 0.14);
+            transition: transform .15s ease, background .15s ease;
+        }
+        .home-icon-btn svg { width: 21px; height: 21px; }
+        .home-icon-btn:hover { background: #fff1d6; transform: translateY(-1px); }
+        .home-icon-btn:active { transform: translateY(0); }
         .back-btn { margin-left: 6px !important; }
 
         /* భాష ప్రకారం ఫాంట్లు */
@@ -2184,9 +2207,9 @@
         .about-contact a:hover { background: #f0f9ff; }
         .visit-strip {
             display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px;
-            padding: 16px 26px; font-size: 0.82rem; color: #bfe3f5; font-weight: 700;
+            padding: 16px 26px; font-size: 1.23rem; color: #bfe3f5; font-weight: 700;
         }
-        .visit-strip b { color: #ffffff; font-size: 0.95rem; }
+        .visit-strip b { color: #ffffff; font-size: 1.42rem; }
         @media (max-width: 700px) {
             .about-card { grid-template-columns: 1fr; padding: 24px; text-align: left; }
             .about-avatar { width: 84px; height: 84px; border-radius: 20px; font-size: 1.8rem; }
@@ -3655,13 +3678,13 @@
 
     <nav class="drawer-nav">
         <a class="drawer-link active" data-page="homePage" onclick="drawerGo('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg> హోమ్</a>
-        <a class="drawer-link" onclick="toggleDrawerLang(event)" style="cursor:pointer;"><span style="margin-right:10px;">🌐</span><span>ఎంచుకోండి</span></a>
+        <a class="drawer-link" onclick="toggleDrawerLang(event)" style="cursor:pointer;"><span style="margin-right:10px;">🌐</span><span>భాషను ఎంచుకోండి</span></a>
         <div id="drawerLang" style="display:none;padding:2px 18px 12px 18px;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" onclick="pickLang('te');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">తెలుగు</button>
-                <button type="button" onclick="pickLang('en');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">English</button>
-                <button type="button" onclick="pickLang('hi');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">हिन्दी</button>
-                <button type="button" onclick="pickLang('or');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">ଓଡ଼ିଆ</button>
+                <button type="button" class="no-translate" onclick="pickLang('te');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">తెలుగు</button>
+                <button type="button" class="no-translate" onclick="pickLang('en');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">English</button>
+                <button type="button" class="no-translate" onclick="pickLang('hi');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">हिन्दी</button>
+                <button type="button" class="no-translate" onclick="pickLang('or');toggleDrawerLang()" style="padding:10px;border-radius:10px;border:1px solid #e6c79b;background:#fffaf0;color:#7a3b12;font-weight:800;cursor:pointer;">ଓଡ଼ିଆ</button>
             </div>
         </div>
         <a class="drawer-link" data-page="jatakamPage" onclick="drawerGo('jatakamPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12h17M12 3.5v17M3.5 3.5 20.5 20.5M20.5 3.5 3.5 20.5"/></svg> జాతకం</a>
@@ -3669,13 +3692,13 @@
         <a class="drawer-link" data-page="muhurtamPage" onclick="drawerGo('muhurtamPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> ముహూర్త దర్పణం</a>
         <a class="drawer-link" href="https://lr-astrology.lrpadhi.workers.dev/Astrology" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20.5c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg> జ్యోతిష్కులు</a>
         <a class="drawer-link" data-page="karmaPage" onclick="drawerGo('karmaPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M7.5 12h9"/></svg> కర్మ రహస్యం</a>
+        <a class="drawer-link" onclick="openAbout()" style="cursor:pointer;"><span style="margin-right:10px;">ℹ️</span><span>మా గురించి</span></a>
         <a class="drawer-link" data-page="booksPage" onclick="drawerGo('booksPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M50 24C40 16 24 16 14 21v57c10-5 26-5 36 3 10-8 26-8 36-3V21C76 16 60 16 50 24z" transform="scale(0.4)"/></svg> పుస్తకాలు</a>
         <div class="drawer-sep"></div>
         <div class="drawer-saved">
-            <a class="drawer-link drawer-saved-toggle" onclick="toggleDrawerSaved(this)">
+            <a class="drawer-link drawer-saved-toggle" onclick="openSavedPage()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4.2L6 21V4a1 1 0 0 1 1-1z"/></svg>
                 <span class="drawer-saved-label">సేవ్ చేసిన జాతకాలు</span>
-                <span class="drawer-saved-arrow" id="drawerSavedArrow">▼</span>
             </a>
             <div id="drawerSavedList" class="drawer-saved-list" style="display: none;">
                 <div class="hint-text" style="padding: 6px 14px; font-size: 0.78rem;">ఇంకా సేవ్ చేసిన జాతకాలు లేవు.</div>
@@ -3715,7 +3738,7 @@
                 <span></span><span></span><span></span>
             </button>
             <a class="site-brand" href="#home" onclick="showPage('homePage'); return false;">
-                <div class="logo-sun-lr" role="img" aria-label="బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి">
+                <div class="logo-sun-lr" role="img" aria-label="బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ">
                 <svg class="logo-rays" viewBox="0 0 100 100" aria-hidden="true">
                 <g fill="none" stroke="#b45309" stroke-linecap="round" opacity="0.92">
                 <line x1="50.0" y1="12.0" x2="50.0" y2="1.0" stroke-width="3.4"/>
@@ -3759,11 +3782,58 @@
             </nav>
 
             <button type="button" class="header-cta" onclick="showPage('jatakamPage')">జాతకం చూడండి</button>
+            <button type="button" class="home-icon-btn" onclick="showPage('homePage'); window.scrollTo({top:0,behavior:'smooth'});"
+                    aria-label="హోమ్" title="హోమ్">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>
+                </svg>
+            </button>
         </div>
     </header>
 
     <main class="site-main">
-    <div class="main-body">
+        <div id="aboutPage" style="display:none;">
+            <section class="about-card" id="aboutSection">
+                <div class="about-avatar about-avatar-photo"><img class="about-photo" alt="బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ" src="data:image/jpeg;base64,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"></div>
+                <div class="about-body">
+                    <div class="about-name">బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ</div>
+                    
+                    <p class="about-text">
+                        నా మనస్సులో ఎప్పుడూ మెదులుతూ ఉండే ప్రశ్నలు చాలా సరళమైనవి, కానీ ఎంతో లోతైనవి —
+                        మనం ఎందుకు జన్మిస్తాము? మన జీవితంలోని సుఖదుఃఖాలు ఎక్కడి నుంచి వస్తాయి? ఈ ప్రశ్నలకు
+                        సమాధానాలను అన్వేషించాలనే ఆసక్తే నన్ను జ్యోతిషశాస్త్రం మరియు కర్మ సిద్ధాంతం వైపు నడిపించింది.
+                    </p>
+                    <p class="about-text">
+                        నేను రచించిన పుస్తకాలలో ‘జ్యోతిష కర్మఫల రహస్యం’ అనే పుస్తకం ద్వారా నా అవగాహన మరింత
+                        లోతుగా పెరిగింది. జాతకం అనేది విధి శాసనం కాదని, అది మన గత కర్మల ఆధారంగా ఏర్పడిన జీవన
+                        స్థితిని తెలియజేస్తుందని, ఈ జ్ఞానం మనకు జీవితంపై సరైన అవగాహనతో పాటు స్వేచ్ఛను
+                        ప్రసాదిస్తుందని నేను విశ్వసిస్తున్నాను.
+                    </p>
+                    <p class="about-text about-creed">
+                        నా నమ్మకం చాలా సరళమైనది: గ్రహాలు మనల్ని శాసించవు, మన కర్మలే మన జీవిత ఫలితాలను
+                        నిర్ణయిస్తాయి. ధర్మం, సేవ, భక్తి ద్వారా కర్మభారాన్ని తగ్గించుకోవచ్చని నా విశ్వాసం.
+                    </p>
+                    <p class="about-text">
+                        ఈ వెబ్‌సైట్ ద్వారా ఈ అవగాహనను ప్రతి తెలుగు కుటుంబానికి చేరువ చేయాలన్నదే నా ఆశయం.
+                    </p>
+                    <div class="about-meta">
+                        <span class="about-chip">📖 రచనలు: ‘జ్యోతిష తత్వశాస్త్రం’, ‘జ్యోతిష కర్మఫల రహస్యం’</span>
+                        <span class="about-chip" style="cursor:pointer;" onclick="showPage('booksPage')">పుస్తకాలు చూడండి →</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+            <div id="savedPage" style="display:none;">
+            <div class="page-banner">
+                <h2>సేవ్ చేసిన జాతకాలు</h2>
+                <p>మీరు సేవ్ చేసిన జన్మ వివరాలు — సీరియల్ క్రమంలో.</p>
+            </div>
+            <div class="card-box">
+                <input type="text" id="savedSearch" class="input-field" placeholder="పేరు / మొబైల్ నంబర్ తో వెతకండి" oninput="renderSavedDiary(this.value)">
+            </div>
+            <div id="savedList"></div>
+        </div>
+<div class="main-body">
 
         <!-- HOME PAGE -->
         <div id="homePage">
@@ -3895,35 +3965,7 @@
                 </div>
             </section>
 
-            <section class="about-card" id="aboutSection">
-                <div class="about-avatar about-avatar-photo"><img class="about-photo" alt="బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి" src="data:image/jpeg;base64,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"></div>
-                <div class="about-body">
-                    <div class="about-name">బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి</div>
-                    
-                    <p class="about-text">
-                        నా మనస్సులో ఎప్పుడూ మెదులుతూ ఉండే ప్రశ్నలు చాలా సరళమైనవి, కానీ ఎంతో లోతైనవి —
-                        మనం ఎందుకు జన్మిస్తాము? మన జీవితంలోని సుఖదుఃఖాలు ఎక్కడి నుంచి వస్తాయి? ఈ ప్రశ్నలకు
-                        సమాధానాలను అన్వేషించాలనే ఆసక్తే నన్ను జ్యోతిషశాస్త్రం మరియు కర్మ సిద్ధాంతం వైపు నడిపించింది.
-                    </p>
-                    <p class="about-text">
-                        నేను రచించిన పుస్తకాలలో ‘జ్యోతిష కర్మఫల రహస్యం’ అనే పుస్తకం ద్వారా నా అవగాహన మరింత
-                        లోతుగా పెరిగింది. జాతకం అనేది విధి శాసనం కాదని, అది మన గత కర్మల ఆధారంగా ఏర్పడిన జీవన
-                        స్థితిని తెలియజేస్తుందని, ఈ జ్ఞానం మనకు జీవితంపై సరైన అవగాహనతో పాటు స్వేచ్ఛను
-                        ప్రసాదిస్తుందని నేను విశ్వసిస్తున్నాను.
-                    </p>
-                    <p class="about-text about-creed">
-                        నా నమ్మకం చాలా సరళమైనది: గ్రహాలు మనల్ని శాసించవు, మన కర్మలే మన జీవిత ఫలితాలను
-                        నిర్ణయిస్తాయి. ధర్మం, సేవ, భక్తి ద్వారా కర్మభారాన్ని తగ్గించుకోవచ్చని నా విశ్వాసం.
-                    </p>
-                    <p class="about-text">
-                        ఈ వెబ్‌సైట్ ద్వారా ఈ అవగాహనను ప్రతి తెలుగు కుటుంబానికి చేరువ చేయాలన్నదే నా ఆశయం.
-                    </p>
-                    <div class="about-meta">
-                        <span class="about-chip">📖 రచనలు: ‘జ్యోతిష తత్వశాస్త్రం’, ‘జ్యోతిష కర్మఫల రహస్యం’</span>
-                        <span class="about-chip" style="cursor:pointer;" onclick="showPage('booksPage')">పుస్తకాలు చూడండి →</span>
-                    </div>
-                </div>
-            </section>
+            
 
 
         </div>
@@ -3977,8 +4019,6 @@
                     </div>
                 </div>
 
-                <div class="hint-text">జన్మ సమయంలోని స్థానిక సమయాన్ని నమోదు చేయండి. సరైన సమయం, ప్రదేశం అవసరం.</div>
-
                 <div class="input-group">
                     <label class="input-label">దేశం</label>
                     <select id="inCountry" class="select-field" onchange="onCountryChanged('in')"></select>
@@ -3989,7 +4029,7 @@
                     <div id="inCitySuggestions" class="autocomplete-list"></div>
                 </div>
 
-                <div class="hint-text">ప్రపంచంలోని ఏ గ్రామం లేదా పట్టణం పేరు టైప్ చేసినా అక్షాంశం, రేఖాంశం, టైమ్ జోన్ స్వయంచాలకంగా సెట్ అవుతాయి.</div>
+                <div class="hint-text">మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.</div>
 
                 <div class="coords-toggle" onclick="toggleCoordsPanel('in')">
                     <span>▶ అక్షాంశం, రేఖాంశం & టైమ్ జోన్</span>
@@ -4014,6 +4054,10 @@
                     </div>
                 </div>
 
+                <div class="input-group">
+                    <label class="input-label">జాతకుని వ్యక్తిగత మొబైల్ నంబర్ <span class="name-req">(ఐచ్ఛికం)</span></label>
+                    <input type="tel" id="inMobile" class="input-field" inputmode="numeric" maxlength="15" placeholder="ఉదా. 9876543210">
+                </div>
                 <div class="action-row action-row-jk">
                     <button type="button" class="save-btn" onclick="saveBirthDetails()">💾 Save</button>
                     <button type="button" class="primary-btn" onclick="generateHoroscope()">✨ జాతకం చూపించు</button>
@@ -4763,13 +4807,27 @@
                 <div class="section-heading" style="margin-bottom: 8px;">ఈ విషయాలు పుస్తకంలో విస్తరించి ఉన్నాయి</div>
                 <button type="button" class="primary-btn" onclick="showPage('booksPage')">📖 పుస్తకాలు చూడండి</button>
             </div>
+
+            <div class="card-box" style="background: linear-gradient(150deg,#3b2314 0%,#5a3a22 100%); color:#f5e8d6; text-align:center; border:none;">
+                <div style="font-family:'Italianno',cursive; font-size:2.1rem; color:#f7d9a8; line-height:1.1;">LR Astrology</div>
+                <div style="font-weight:800; color:#e9c98f; margin-bottom:10px;">వేద జ్యోతిష్య వేదిక</div>
+                <p style="color:#e6d3bb; line-height:1.7; font-size:0.95rem; margin:0 0 12px 0;">జాతకం, పంచాంగం, గోచారం, ముహూర్తం — ఖచ్చితమైన గ్రహ గణనతో కూడిన సంపూర్ణ జ్యోతిష్య వేదిక.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                    <span style="background:rgba(255,255,255,0.12); padding:6px 12px; border-radius:20px; font-size:0.85rem;">జాతకం</span>
+                    <span style="background:rgba(255,255,255,0.12); padding:6px 12px; border-radius:20px; font-size:0.85rem;">పంచాంగం &amp; గోచారం</span>
+                    <span style="background:rgba(255,255,255,0.12); padding:6px 12px; border-radius:20px; font-size:0.85rem;">ముహూర్త దర్పణం</span>
+                    <span style="background:rgba(255,255,255,0.12); padding:6px 12px; border-radius:20px; font-size:0.85rem;">జ్యోతిష్కులు</span>
+                    <span style="background:rgba(255,255,255,0.12); padding:6px 12px; border-radius:20px; font-size:0.85rem;">కర్మ రహస్యం</span>
+                    <span style="background:rgba(255,255,255,0.12); padding:6px 12px; border-radius:20px; font-size:0.85rem;">పుస్తకాలు</span>
+                </div>
+            </div>
         </div>
 
         <!-- BOOKS PAGE -->
         <div id="booksPage" style="display: none;">
             <div class="page-banner">
                 <h2>పుస్తకాలు</h2>
-                <p>బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.</p>
+                <p>బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.</p>
             </div>
 
             <div class="card-box">
@@ -4777,14 +4835,14 @@
                     <div class="book-card">
                         <div class="book-cover">జ్యోతిష తత్వశాస్త్రం</div>
                         <div class="book-title">జ్యోతిష తత్వశాస్త్రం</div>
-                        <div class="book-author">రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి</div>
+                        <div class="book-author">రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ</div>
                         <div class="book-desc">జ్యోతిష్య శాస్త్రం వెనుక ఉన్న తత్వం, కర్మ సిద్ధాంతం మరియు గ్రహాల ప్రభావం గురించిన లోతైన వివరణ.</div>
                         <button type="button" class="primary-btn book-buy" onclick="buyBook(1)">📘 కొనండి</button>
                     </div>
                     <div class="book-card">
                         <div class="book-cover">జ్యోతిష కర్మఫల రహస్యం</div>
                         <div class="book-title">జ్యోతిష కర్మఫల రహస్యం</div>
-                        <div class="book-author">రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి</div>
+                        <div class="book-author">రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ</div>
                         <div class="book-desc">జాతకం విధి శాసనం కాదు — అది గత కర్మల ప్రతిబింబం. కర్మ భారాన్ని తగ్గించుకునే మార్గాన్ని వివరించే గ్రంథం.</div>
                         <button type="button" class="primary-btn book-buy" onclick="buyBook(2)">📘 కొనండి</button>
                     </div>
@@ -4824,6 +4882,7 @@
             <span>👥 ఈరోజు సందర్శకులు: <b id="visToday">—</b></span>
             <span>మొత్తం సందర్శకులు: <b id="visTotal">—</b></span>
         </div>
+        <div id="visChart" style="padding: 0 18px 18px 18px;"></div>
         <div class="footer-bottom">
             © 2026 LR Astrology · సర్వ హక్కులు కలవు<br>
             జ్యోతిష్య ఫలితాలు సూచనాత్మకమే — ముఖ్యమైన నిర్ణయాలకు నిపుణుల సలహా తీసుకోండి.
@@ -4831,6 +4890,8 @@
     </footer>
 
     </div>
+
+        
     </main>
 </div>
 
@@ -5467,6 +5528,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     function initAllForms() {
         initFormSelectors('in');
+        try { initGeoOnce(); } catch (e) { }
         initFormSelectors('gc');
         initFormSelectors('mh');
         initMuhurtaForm();
@@ -5493,6 +5555,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         if (bar) bar.style.display = 'flex';
     }
 
+    function openAbout() {
+        try { closeDrawer(); } catch (e) { }
+        showPage('aboutPage');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     function toggleDrawerLang(ev) {
         if (ev) ev.stopPropagation();
         const d = document.getElementById('drawerLang');
@@ -5526,10 +5593,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             city: document.getElementById('inCityInput').value,
             lat: document.getElementById('inLat').value,
             lon: document.getElementById('inLon').value,
-            tz: document.getElementById('inTz').value
+            tz: document.getElementById('inTz').value,
+            mobile: ((document.getElementById('inMobile') || {}).value || '').trim()
         };
 
         let existing = JSON.parse(localStorage.getItem('vedic_saved_profiles') || '[]');
+        profile.serial = existing.reduce(function (mx, x) { return Math.max(mx, Number(x.serial) || 0); }, 0) + 1;
         existing.unshift(profile);
         localStorage.setItem('vedic_saved_profiles', JSON.stringify(existing));
 
@@ -5569,6 +5638,63 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         }).join('');
     }
 
+
+    // ================= సేవ్ చేసిన జాతకాల డైరీ =================
+    function openSavedPage() {
+        try { closeDrawer(); } catch (e) { }
+        showPage('savedPage');
+        renderSavedDiary('');
+        const sb = document.getElementById('savedSearch');
+        if (sb) sb.value = '';
+    }
+    function savedAll() {
+        try { return JSON.parse(localStorage.getItem('vedic_saved_profiles') || '[]'); } catch (e) { return []; }
+    }
+    function renderSavedDiary(filter) {
+        const host = document.getElementById('savedList');
+        if (!host) return;
+        let items = savedAll().slice().sort(function (a, b) {
+            return (Number(a.serial) || 0) - (Number(b.serial) || 0);
+        });
+        const q = (filter || '').trim().toLowerCase();
+        if (q) {
+            items = items.filter(function (p) {
+                return (p.name || '').toLowerCase().indexOf(q) > -1
+                    || (p.mobile || '').indexOf(q) > -1
+                    || (p.city || '').toLowerCase().indexOf(q) > -1;
+            });
+        }
+        if (!items.length) {
+            host.innerHTML = '<div class="card-box" style="text-align:center;"><div class="since-note">'
+                + L4('సేవ్ చేసిన జాతకాలు ఇంకా లేవు.', 'No saved horoscopes yet.', 'अभी कोई सहेजी गई कुंडली नहीं है।', 'ଏପର୍ଯ୍ୟନ୍ତ ସଞ୍ଚିତ ଜାତକ ନାହିଁ।')
+                + '</div></div>';
+            return;
+        }
+        host.innerHTML = items.map(function (p) {
+            const mob = (p.mobile || '').trim();
+            const callRow = mob
+                ? '<a href="tel:' + mob + '" class="saved-call" onclick="event.stopPropagation()">📞 ' + mob + '</a>'
+                : '<span class="saved-call saved-call-empty">📞 —</span>';
+            return '<div class="saved-card">'
+                + '<div class="saved-serial">' + (p.serial || '') + '</div>'
+                + '<div class="saved-body">'
+                + '<div class="saved-name">' + (p.name || '') + '</div>'
+                + '<div class="saved-addr">' + (p.city || '') + '</div>'
+                + '<div class="saved-meta">' + p.day + '-' + p.month + '-' + p.year + ' · ' + p.hour + ':' + p.min + '</div>'
+                + '<div class="saved-foot">' + callRow
+                + '<button type="button" class="saved-kundali" onclick="loadSavedProfile(' + p.id + ')" title="' + L4('జాతకం చూడండి', 'Open horoscope', 'कुंडली देखें', 'ଜାତକ ଦେଖନ୍ତୁ') + '">🪔 ' + L4('జాతకం', 'Chart', 'कुंडली', 'ଜାତକ') + '</button>'
+                + '<button type="button" class="saved-del" onclick="deleteSavedFromDiary(' + p.id + ')">🗑</button>'
+                + '</div></div></div>';
+        }).join('');
+        try { if (typeof odiyaPass === 'function') odiyaPass(host); } catch (e) { }
+    }
+    function deleteSavedFromDiary(id) {
+        if (!confirm(L4('ఈ జాతకాన్ని తొలగించాలా?', 'Delete this horoscope?', 'क्या यह कुंडली हटाएँ?', 'ଏହି ଜାତକ ହଟାଇବେ?'))) return;
+        let list = savedAll().filter(function (x) { return x.id !== id; });
+        localStorage.setItem('vedic_saved_profiles', JSON.stringify(list));
+        renderSavedDiary((document.getElementById('savedSearch') || {}).value || '');
+    }
+
     function loadSavedProfile(id) {
         let existing = JSON.parse(localStorage.getItem('vedic_saved_profiles') || '[]');
         let p = existing.find(item => item.id === id);
@@ -5586,6 +5712,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         document.getElementById('inLat').value = p.lat;
         document.getElementById('inLon').value = p.lon;
         document.getElementById('inTz').value = p.tz;
+        const mob = document.getElementById('inMobile');
+        if (mob) mob.value = p.mobile || '';
         updateCoordsBadge(parseFloat(p.lat), parseFloat(p.lon));
         if (typeof closeDrawer === 'function') closeDrawer();
         showPage('jatakamPage');
@@ -5638,11 +5766,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             return;
         }
 
-        listBox.innerHTML = '<div class="search-status">ప్రపంచ స్థానాల జాబితాలో వెతుకుతోంది...</div>';
+        listBox.innerHTML = '<div class="search-status">' + L4('ప్రపంచ స్థానాల జాబితాలో వెతుకుతోంది...','Searching the world places list...','विश्व स्थान सूची में खोज रहे हैं...','ବିଶ୍ୱ ସ୍ଥାନ ତାଲିକାରେ ଖୋଜୁଛୁ...') + '</div>';
         listBox.style.display = 'block';
 
         try {
-            let url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=te&format=json`;
+            let url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=${(currentLang === 'en' ? 'en' : (currentLang === 'hi' ? 'hi' : (currentLang === 'or' ? 'or' : 'te')))}&format=json`;
             let response = await fetch(url);
             let data = await response.json();
             let results = data.results || [];
@@ -5658,7 +5786,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             let finalResults = countryMatches.length > 0 ? countryMatches : results;
 
             if (finalResults.length === 0) {
-                listBox.innerHTML = '<div class="search-status">సరిపోయే ప్రదేశాలు కనుగొనబడలేదు. వేరే పదంతో ప్రయత్నించండి.</div>';
+                listBox.innerHTML = '<div class="search-status">' + L4('సరిపోయే ప్రదేశాలు కనుగొనబడలేదు. వేరే పదంతో ప్రయత్నించండి.','No matching places found. Please try another word.','कोई मेल खाता स्थान नहीं मिला। कृपया दूसरा शब्द आज़माएँ।','ମେଳ ଖାଉଥିବା ସ୍ଥାନ ମିଳିଲା ନାହିଁ। ଅନ୍ୟ ଶବ୍ଦ ଚେଷ୍ଟା କରନ୍ତୁ।') + '</div>';
                 return;
             }
 
@@ -5742,7 +5870,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     function showPage(pageId) {
         if (pageId === 'muhurtamPage') { setTimeout(function () { try { mhInitPicker(); } catch (e) { } }, 60); }
-        if (pageId === 'jatakamPage') { try { profPrefillJatakam(); } catch (e) { } }
+        if (pageId === 'jatakamPage') { try { profPrefillJatakam(); } catch (e) { }
+            try { jatakamRefreshNow(); } catch (e) { } }
         if (pageId === 'gocharamPage') {
             const gcRes = document.getElementById('gcResultsContainer');
             if (gcRes) gcRes.style.display = 'none';
@@ -5753,7 +5882,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         }
         if (typeof renderKarmaTables === 'function') renderKarmaTables();
         if (typeof renderTatvaTables === 'function') renderTatvaTables();
-        ['homePage', 'jatakamPage', 'gocharamPage', 'muhurtamPage', 'booksPage', 'karmaPage', 'astroPanelPage'].forEach(id => {
+        ['homePage', 'jatakamPage', 'gocharamPage', 'muhurtamPage', 'booksPage', 'karmaPage', 'astroPanelPage', 'aboutPage', 'savedPage'].forEach(id => {
             document.getElementById(id).style.display = 'none';
         });
         document.getElementById(pageId).style.display = 'block';
@@ -7257,10 +7386,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         return `${label}${deg}${tagStr}`;
     }
 
-    function renderPlanetStack(planets, x, startY, lineGap, anchor = "middle") {
+    function renderPlanetStack(planets, x, startY, lineGap, anchor = "middle", fs) {
+        const n = planets.length;
+        const size = fs || (n >= 5 ? 7 : n === 4 ? 7.8 : n === 3 ? 8.6 : n === 2 ? 9.4 : 10);
+        const gap = n >= 3 ? Math.min(lineGap, size + 2.6) : lineGap;
         return planets.map((p, idx) => {
             let cls = p.isLagna ? "lagna-entry" : "planet-entry";
-            return `<text x="${x}" y="${startY + idx * lineGap}" class="${cls}" text-anchor="${anchor}">${formatPlanetChartLabel(p)}</text>`;
+            return `<text x="${x}" y="${startY + idx * gap}" class="${cls}" text-anchor="${anchor}" style="font-size:${size}px">${formatPlanetChartLabel(p)}</text>`;
         }).join("");
     }
 
@@ -7330,25 +7462,25 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                     ${renderPlanetStack(rasiMap[1], 75, 32, 13)}
 
                     <text x="14" y="65" class="bhava-num" text-anchor="start">${getBhavaNumber(2, lagna)}</text>
-                    ${renderPlanetStack(rasiMap[2], 38, 80, 13)}
+                    ${renderPlanetStack(rasiMap[2], 36, 80, 12, 'start')}
 
                     <text x="60" y="138" class="bhava-num" text-anchor="middle">${getBhavaNumber(3, lagna)}</text>
                     ${renderPlanetStack(rasiMap[3], 60, 156, 14)}
 
                     <text x="14" y="275" class="bhava-num" text-anchor="start">${getBhavaNumber(4, lagna)}</text>
-                    ${renderPlanetStack(rasiMap[4], 42, 288, 13)}
+                    ${renderPlanetStack(rasiMap[4], 34, 286, 12, 'start')}
 
                     <text x="75" y="348" class="bhava-num" text-anchor="middle">${getBhavaNumber(5, lagna)}</text>
-                    ${renderPlanetStack(rasiMap[5], 75, 315, 13)}
+                    ${renderPlanetStack(rasiMap[5], 75, 312, 12)}
 
                     <text x="180" y="258" class="bhava-num" text-anchor="middle">${getBhavaNumber(6, lagna)}</text>
                     ${renderPlanetStack(rasiMap[6], 180, 276, 14)}
 
                     <text x="285" y="348" class="bhava-num" text-anchor="middle">${getBhavaNumber(7, lagna)}</text>
-                    ${renderPlanetStack(rasiMap[7], 285, 315, 13)}
+                    ${renderPlanetStack(rasiMap[7], 285, 312, 12)}
 
                     <text x="346" y="275" class="bhava-num" text-anchor="end">${getBhavaNumber(8, lagna)}</text>
-                    ${renderPlanetStack(rasiMap[8], 315, 288, 13)}
+                    ${renderPlanetStack(rasiMap[8], 324, 286, 12, 'end')}
 
                     <text x="300" y="138" class="bhava-num" text-anchor="middle">${getBhavaNumber(9, lagna)}</text>
                     ${renderPlanetStack(rasiMap[9], 300, 156, 14)}
@@ -9033,7 +9165,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             ? `${fmtClock(free[0][0])} ${L4('నుండి','from','से','ରୁ')} ${fmtClock(free[0][1])} ${L4('వరకు','to','तक','ପର୍ଯ୍ୟନ୍ତ')}`
             : `${fmtClock(startHour)} ${L4('నుండి','from','से','ରୁ')}`;
         const lagna = RASI_FULL[lastMuhurta.lagnaRasi !== undefined ? lastMuhurta.lagnaRasi : res.lagnaRasi];
-        const bless = (workRes.work.bless || []).map(b => `<li>${b}</li>`).join('');
+        const bless = (workRes.work.bless || []).map(b => `<li>${tv(b)}</li>`).join('');
 
         return `
         <div class="pk-page">
@@ -9053,11 +9185,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                     <div class="pk-logo">${PATRIKA_LOGO_SVG}</div>
                     <div class="pk-title">LR జ్యోతిశాలయం</div>
                 </div>
-                <div class="pk-sub">బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి</div>
+                <div class="pk-sub">బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ</div>
                 <div class="pk-banner2">శుభ ముహూర్త నిర్ణయ పత్రం</div>
 
                 <div class="pk-box">
-                    <div class="pk-line"><b>కార్యక్రమము పేరు</b><span>:</span><span class="pk-val">${workRes.label}</span></div>
+                    <div class="pk-line"><b>కార్యక్రమము పేరు</b><span>:</span><span class="pk-val">${tv(workRes.label)}</span></div>
                     <div class="pk-line"><b>ఉద్దేశం</b><span>:</span><span class="pk-val">${tv(workRes.work.purpose || workRes.label)}</span></div>
                     <div class="pk-line"><b>వ్యక్తి పేరు</b><span>:</span><span class="pk-val">${person || '—'}</span></div>
                     <div class="pk-line"><b>జన్మ నక్షత్రం</b><span>:</span><span class="pk-val">${janmaNak}</span></div>
@@ -9103,7 +9235,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 <div class="pk-bottom">
                     <div class="pk-acharya">
                         ఆశీస్సులతో,<br>
-                        <b>బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి</b><br>
+                        <b>బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ</b><br>
                         ఫోన్ : ____________
                     </div>
                 </div>
@@ -9130,19 +9262,19 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         const v = (text, x, y, size) => '<div class="lp-val" style="left:' + x + '%;top:' + y + '%;'
             + (size ? 'font-size:' + size + 'mm;' : '') + '">' + (text || '') + '</div>';
         return '<div class="lagna-page">'
-            + v(work, 37, 25.3)
+            + v(tv(work), 37, 25.3)
             + v('', 78, 30.4)
             + v(dateStr, 27, 33.4)
             + v(timeStr, 74, 33.4)
             + '<div class="lp-chart"><div id="patrikaChartSlot" style="width:100%;height:100%"></div></div>'
-            + v(res.tithi || '', 73, 44.4, 3.6)
-            + v(res.vara || '', 73, 48.45, 3.6)
-            + v(nakName, 73, 52.5, 3.6)
-            + v(res.yoga || '', 73, 56.55, 3.6)
-            + v(res.karana || '', 73, 60.6, 3.6)
-            + v(lagnaName, 73, 64.65, 3.6)
+            + v(tv(res.tithi || ''), 73, 44.4, 3.6)
+            + v(tv(res.vara || ''), 73, 48.45, 3.6)
+            + v(tv(nakName), 73, 52.5, 3.6)
+            + v(tv(res.yoga || ''), 73, 56.55, 3.6)
+            + v(tv(res.karana || ''), 73, 60.6, 3.6)
+            + v(tv(lagnaName), 73, 64.65, 3.6)
             + v(timeStr, 73, 65.4, 3.6)
-            + '<div class="lp-note">ఈ ముహూర్తం శుభ కార్యాలకు అనుకూలం. కుటుంబ పంచాంగం ప్రకారం పురోహితులను సంప్రదించి నిర్ణయించుకోండి.</div>'
+            + '<div class="lp-note">' + L4('ఈ ముహూర్తం శుభ కార్యాలకు అనుకూలం. కుటుంబ పంచాంగం ప్రకారం పురోహితులను సంప్రదించి నిర్ణయించుకోండి.','This muhurta is favourable for auspicious ceremonies. Confirm with the family priest and your family panchangam before fixing the date.','यह मुहूर्त शुभ कार्यों के लिए अनुकूल है। तिथि तय करने से पहले परिवार के पुरोहित और पारिवारिक पंचांग से पुष्टि करें।','ଏହି ମୁହୂର୍ତ୍ତ ଶୁଭ କାର୍ଯ୍ୟ ପାଇଁ ଅନୁକୂଳ। ତାରିଖ ସ୍ଥିର କରିବା ପୂର୍ବରୁ ପରିବାର ପୁରୋହିତ ଓ ପାରିବାରିକ ପଞ୍ଜିକାରୁ ନିଶ୍ଚିତ କରନ୍ତୁ।') + '</div>'
             + '</div>';
     }
 
@@ -9156,9 +9288,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     function patrikaHtmlDoc() {
         const area = document.getElementById('printArea');
         const styles = Array.from(document.querySelectorAll('style')).map(function (s) { return s.outerHTML; }).join('\n');
-        return '<!DOCTYPE html><html lang="te"><head><meta charset="utf-8">'
+        return '<!DOCTYPE html><html lang="' + (currentLang || 'te') + '"><head><meta charset="utf-8">'
             + '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            + '<title>LR Astrology — ముహూర్త పత్రం</title>' + styles
+            + '<title>' + L4('LR Astrology — ముహూర్త పత్రం','LR Astrology — Muhurta patrika','LR Astrology — मुहूर्त पत्रिका','LR Astrology — ମୁହୂର୍ତ୍ତ ପତ୍ରିକା') + '</title>' + styles
             + '<style>body{background:#fff;margin:0;padding:14px;}#printArea{display:block !important;}</style>'
             + '</head><body><div id="printArea">' + (area ? area.innerHTML : '') + '</div></body></html>';
     }
@@ -9169,7 +9301,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         }
         const area = document.getElementById('printArea');
         if (!area || !area.innerHTML.trim()) {
-            printMsg('ముందుగా మీ నక్షత్రం ఎంచుకుని "ముహూర్తం చూడండి" నొక్కండి.');
+            printMsg(L4('ముందుగా మీ నక్షత్రం ఎంచుకుని "ముహూర్తం చూడండి" నొక్కండి.','First pick your nakshatra and press "Check muhurtam".','पहले अपना नक्षत्र चुनें और "मुहूर्त देखें" दबाएँ।','ପ୍ରଥମେ ଆପଣଙ୍କ ନକ୍ଷତ୍ର ବାଛି "ମୁହୂର୍ତ୍ତ ଦେଖନ୍ତୁ" ଦବାନ୍ତୁ।'));
             return;
         }
         const blob = new Blob([patrikaHtmlDoc()], { type: 'text/html;charset=utf-8' });
@@ -9190,9 +9322,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             return;
         }
         const styles = Array.from(document.querySelectorAll('style')).map(function (s) { return s.outerHTML; }).join('\n');
-        const html = '<!DOCTYPE html><html lang="te"><head><meta charset="utf-8">'
+        const html = '<!DOCTYPE html><html lang="' + (currentLang || 'te') + '"><head><meta charset="utf-8">'
             + '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            + '<title>LR Astrology — ముహూర్త పత్రం</title>' + styles
+            + '<title>' + L4('LR Astrology — ముహూర్త పత్రం','LR Astrology — Muhurta patrika','LR Astrology — मुहूर्त पत्रिका','LR Astrology — ମୁହୂର୍ତ୍ତ ପତ୍ରିକା') + '</title>' + styles
             + '<style>body{background:#fff;margin:0;padding:14px;}#printArea{display:block !important;}</style>'
             + '</head><body><div id="printArea">' + area.innerHTML + '</div></body></html>';
         const w = window.open('', '_blank');
@@ -9233,8 +9365,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 </div>`;
             area.appendChild(clone);
             setTimeout(function () {
-                try { window.print(); printMsg('ప్రింట్ విండో తెరిచాం — అందులో "Save as PDF" ఎంచుకోండి.', true); }
-                catch (e) { printMsg('ప్రింట్ తెరవలేదు — ఈ పేజీని Chrome బ్రౌజర్‌లో తెరిచి మళ్లీ ప్రయత్నించండి.'); }
+                try { window.print(); printMsg(L4('ప్రింట్ విండో తెరిచాం — అందులో "Save as PDF" ఎంచుకోండి.','Print window opened — choose "Save as PDF" in it.','प्रिंट विंडो खुल गई — उसमें "Save as PDF" चुनें।','ପ୍ରିଣ୍ଟ ୱିଣ୍ଡୋ ଖୋଲିଲା — ସେଥିରେ "Save as PDF" ବାଛନ୍ତୁ।'), true); }
+                catch (e) { printMsg(L4('ప్రింట్ తెరవలేదు — ఈ పేజీని Chrome బ్రౌజర్‌లో తెరిచి మళ్లీ ప్రయత్నించండి.','Print did not open — open this page in Chrome browser and try again.','प्रिंट नहीं खुला — इस पेज को Chrome ब्राउज़र में खोलकर फिर कोशिश करें।','ପ୍ରିଣ୍ଟ ଖୋଲିଲା ନାହିଁ — ଏହି ପୃଷ୍ଠାକୁ Chrome ବ୍ରାଉଜରରେ ଖୋଲି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।')); }
             }, 150);
             return;
         }
@@ -9245,7 +9377,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             try { generateMuhurtam(); } catch (e) { }
         }
         if (!lastMuhurta) {
-            printMsg('ముందుగా మీ జన్మ నక్షత్రం ఎంచుకుని "ముహూర్తం చూడండి" నొక్కండి, తర్వాత పత్రం నొక్కండి.');
+            printMsg(L4('ముందుగా మీ జన్మ నక్షత్రం ఎంచుకుని "ముహూర్తం చూడండి" నొక్కండి, తర్వాత పత్రం నొక్కండి.','First pick your birth nakshatra and press "Check muhurtam", then press the patrika button.','पहले अपना जन्म नक्षत्र चुनें और "मुहूर्त देखें" दबाएँ, फिर पत्रिका बटन दबाएँ।','ପ୍ରଥମେ ଆପଣଙ୍କ ଜନ୍ମ ନକ୍ଷତ୍ର ବାଛି "ମୁହୂର୍ତ୍ତ ଦେଖନ୍ତୁ" ଦବାନ୍ତୁ, ତାପରେ ପତ୍ରିକା ବଟନ ଦବାନ୍ତୁ।'));
             return;
         }
 
@@ -9265,6 +9397,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
         lastMuhurta.lagnaRasi = mres.lagnaRasi;
         area.innerHTML = buildPatrikaHtml();
+        try { if (typeof refreshI18n === 'function') refreshI18n(); } catch (e) { }
+        try { if (typeof applyLang === 'function') { const _sv = window.__reRendering; window.__reRendering = true; applyLang(currentLang); window.__reRendering = _sv; } } catch (e) { }
 
         const slot = document.getElementById('patrikaChartSlot');
         if (slot) {
@@ -9282,9 +9416,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         setTimeout(function () {
             try {
                 window.print();
-                printMsg('ప్రింట్ విండో తెరిచాం — అందులో "Save as PDF" ఎంచుకోండి.', true);
+                printMsg(L4('ప్రింట్ విండో తెరిచాం — అందులో "Save as PDF" ఎంచుకోండి.','Print window opened — choose "Save as PDF" in it.','प्रिंट विंडो खुल गई — उसमें "Save as PDF" चुनें।','ପ୍ରିଣ୍ଟ ୱିଣ୍ଡୋ ଖୋଲିଲା — ସେଥିରେ "Save as PDF" ବାଛନ୍ତୁ।'), true);
             } catch (e) {
-                printMsg('ప్రింట్ తెరవలేదు — ఈ పేజీని Chrome బ్రౌజర్‌లో తెరిచి మళ్లీ ప్రయత్నించండి.');
+                printMsg(L4('ప్రింట్ తెరవలేదు — ఈ పేజీని Chrome బ్రౌజర్‌లో తెరిచి మళ్లీ ప్రయత్నించండి.','Print did not open — open this page in Chrome browser and try again.','प्रिंट नहीं खुला — इस पेज को Chrome ब्राउज़र में खोलकर फिर कोशिश करें।','ପ୍ରିଣ୍ଟ ଖୋଲିଲା ନାହିଁ — ଏହି ପୃଷ୍ଠାକୁ Chrome ବ୍ରାଉଜରରେ ଖୋଲି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।'));
             }
         }, 150);
     }
@@ -10161,6 +10295,92 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     // ================= ప్రొఫైల్ ↔ జాతకం పేజీ =================
+
+    // జాతకం పేజీ తెరిచినప్పుడు — ఈరోజు తేదీ/సమయం మరియు ప్రదేశం ఆటో సెట్
+
+    // ---- ప్రదేశం ఒకసారి మాత్రమే సెట్ (యాప్ మొదటిసారి తెరిచినప్పుడు) ----
+    function applySavedGeo() {
+        let g = null;
+        try { g = JSON.parse(localStorage.getItem('lrGeo') || 'null'); } catch (e) { g = null; }
+        if (!g) return;
+        ['in', 'gc', 'mh'].forEach(function (pf) {
+            const la = document.getElementById(pf + 'Lat');
+            const lo = document.getElementById(pf + 'Lon');
+            const tz = document.getElementById(pf + 'Tz');
+            const city = document.getElementById(pf + 'CityInput');
+            if (la && !la.dataset.userSet) la.value = Number(g.lat).toFixed(4);
+            if (lo && !lo.dataset.userSet) lo.value = Number(g.lon).toFixed(4);
+            if (tz && !tz.dataset.userSet && g.tz !== undefined) tz.value = g.tz;
+            if (city && !city.value.trim() && g.place) city.value = g.place;
+            const badge = document.getElementById(pf + 'CoordsSummaryText');
+            if (badge) badge.innerText = Math.abs(g.lat).toFixed(2) + '° ' + (g.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(g.lon).toFixed(2) + '° ' + (g.lon >= 0 ? 'E' : 'W');
+        });
+    }
+    function initGeoOnce() {
+        try {
+            if (localStorage.getItem('lrGeo')) { applySavedGeo(); return; }
+            if (localStorage.getItem('lrGeoAsked')) return;   // ఇప్పటికే ఒకసారి అడిగాం — మళ్లీ అడగము
+            if (!navigator.geolocation) return;
+            localStorage.setItem('lrGeoAsked', '1');
+            navigator.geolocation.getCurrentPosition(async function (pos) {
+                const lat = pos.coords.latitude, lon = pos.coords.longitude;
+                let tz = null;
+                try { tz = await resolveTimezoneOffset(lat, lon, Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { }
+                let place = '';
+                try {
+                    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=en');
+                    const j = await r.json();
+                    const parts = [j.city || j.locality || '', j.principalSubdivision || '', j.countryName || ''].filter(Boolean);
+                    place = parts.join(', ');
+                } catch (e) { }
+                try { localStorage.setItem('lrGeo', JSON.stringify({ lat: lat, lon: lon, tz: tz, place: place })); } catch (e) { }
+                applySavedGeo();
+            }, function () { }, { timeout: 8000, maximumAge: 86400000 });
+        } catch (e) { }
+    }
+
+    function jatakamRefreshNow() {
+        try {
+            const p = (typeof profLoad === 'function') ? profLoad() : null;
+            if (p && p.dob) return;               // సేవ్ చేసిన జన్మ వివరాలు ఉంటే అవి మార్చకూడదు
+            const now = new Date();
+            const d = document.getElementById('inDay'), m = document.getElementById('inMonth'), y = document.getElementById('inYear');
+            const hh = document.getElementById('inHour'), mm = document.getElementById('inMin');
+            if (d) d.value = now.getDate();
+            if (m) m.value = now.getMonth() + 1;
+            if (y) y.value = now.getFullYear();
+            if (hh) hh.value = now.getHours();
+            if (mm) mm.value = now.getMinutes();
+        } catch (e) { }
+    }
+    function jatakamAutoLocation() {
+        try {
+            const p = (typeof profLoad === 'function') ? profLoad() : null;
+            if (p && p.place) return;
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(async function (pos) {
+                const lat = pos.coords.latitude, lon = pos.coords.longitude;
+                const la = document.getElementById('inLat'), lo = document.getElementById('inLon'), tz = document.getElementById('inTz');
+                if (la) la.value = lat.toFixed(4);
+                if (lo) lo.value = lon.toFixed(4);
+                try {
+                    const off = await resolveTimezoneOffset(lat, lon, Intl.DateTimeFormat().resolvedOptions().timeZone);
+                    if (tz) tz.value = off;
+                } catch (e) { }
+                try {
+                    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=en');
+                    const j = await r.json();
+                    const city = j.city || j.locality || j.principalSubdivision || '';
+                    const parts = [city, j.principalSubdivision, j.countryName].filter(Boolean);
+                    const c = document.getElementById('inCityInput');
+                    if (c && !c.value.trim() && parts.length) c.value = parts.join(', ');
+                    const badge = document.getElementById('inCoordsSummaryText');
+                    if (badge) badge.innerText = Math.abs(lat).toFixed(2) + '° ' + (lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(lon).toFixed(2) + '° ' + (lon >= 0 ? 'E' : 'W');
+                } catch (e) { }
+            }, function () { }, { timeout: 6000, maximumAge: 600000 });
+        } catch (e) { }
+    }
+
     function profPrefillJatakam() {
         const p = profLoad();
         if (!p) return;
@@ -10837,7 +11057,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'GPS ఆధారిత స్థానం': 'GPS based location',
             'ప్రొఫైల్స్ సేవ్': 'Save profiles',
             'PDF డౌన్‌లోడ్': 'PDF download',
-            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి': 'Brahmashri Lingaraj Suryaram Shastri',
+            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ': 'Brahmashri Lingaraj Suryaram Sharma',
             'జన్మ వివరాలు': 'Birth details',
             '▶ అక్షాంశం, రేఖాంశం & టైమ్ జోన్': '▶ Latitude, longitude & time zone',
             '📍 ప్రస్తుత ప్రాంతాన్ని గుర్తించు': '📍 Detect my current location',
@@ -11029,8 +11249,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'దేహమే దేవాలయం — గ్రహాల తత్వాలకు అనుగుణంగా సాత్విక ఆహారం తీసుకోవడం ఒక శారీరక పరిహారం.': 'The body is a temple — taking sattvic food suited to the planetary natures is a physical remedy.',
             'రాహువు ఇచ్చే భ్రమలను పక్కన పెట్టి, కేతువు ఇచ్చే వివేకాన్ని (విచక్షణను) ఆశ్రయించడం.': 'Setting aside the illusions Rahu gives and taking refuge in the discernment Ketu gives.',
             'మీ జాతకంలో ఈ శాస్త్రం ఎలా పనిచేస్తుందో చూడండి': 'See how this science works in your chart',
-            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.': 'Astrology books written by Brahmashri Lingaraj Suryaram Shastri — as e-books.',
-            'రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి': 'By: Brahmashri Lingaraj Suryaram Shastri',
+            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.': 'Astrology books written by Brahmashri Lingaraj Suryaram Sharma — as e-books.',
+            'రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ': 'By: Brahmashri Lingaraj Suryaram Sharma',
             'జ్యోతిష్య శాస్త్రం వెనుక ఉన్న తత్వం, కర్మ సిద్ధాంతం మరియు గ్రహాల ప్రభావం గురించిన లోతైన వివరణ.': 'A deep explanation of the philosophy behind astrology, karma theory and planetary influence.',
             'జాతకం విధి శాసనం కాదు — అది గత కర్మల ప్రతిబింబం. కర్మ భారాన్ని తగ్గించుకునే మార్గాన్ని వివరించే గ్రంథం.': 'A horoscope is not a fate decree — it is a reflection of past karma. A work explaining the way to lighten the karma burden.',
             'చెల్లింపు Razorpay సురక్షిత లింక్ ద్వారా జరుగుతుంది. చెల్లింపు పూర్తయ్యాక ఈ-బుక్ డౌన్‌లోడ్ లింక్ పంపబడుతుంది.': 'Payment is made through the secure Razorpay link. After payment the e-book download link is sent.',
@@ -11413,7 +11633,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఉదా. 750': 'e.g. 750',
             'యోగం వివరాలు': 'Yoga details',
             'కరణం వివరాలు': 'Karana details',
-            'పండిత కృష్ణమూర్తి శాస్త్రి — తెలుగు · హిందీ': 'Pandit Krishnamurti Shastri — Telugu · Hindi',
+            'పండిత కృష్ణమూర్తి శాస్త్రి — తెలుగు · హిందీ': 'Pandit Krishnamurti Sharma — Telugu · Hindi',
             'శ్రీమతి లక్ష్మీ దేవి — తెలుగు': 'Smt. Lakshmi Devi — Telugu',
             'పండిత రాజేంద్ర శర్మ — హిందీ': 'Pandit Rajendra Sharma — Hindi',
             'డా. మీనాక్షి అయ్యర్ — తమిళ్ · ఇంగ్లిష్': 'Dr. Meenakshi Iyer — Tamil · English',
@@ -11470,6 +11690,70 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'శివం': 'Shiva',
             'ఐంద్రం': 'Indra',
             'ఎంచుకోండి': 'Choose',
+            'మా గురించి': 'About us',
+            'పంచాంగం &amp; గోచారం': 'Panchangam &amp; Gochara',
+            'శుభమస్తు': 'Shubhamastu',
+            'అవిఘ్నమస్తు': 'Avighnamastu',
+            'ఓం శ్రీ భగవతే వాసుదేవాయ నమః': 'Om Sri Bhagavate Vasudevaya Namah',
+            'LR జ్యోతిశాలయం': 'LR Jyotishalayam',
+            'శుభ ముహూర్త నిర్ణయ పత్రం': 'Auspicious muhurta patrika',
+            'కార్యక్రమము పేరు': 'Name of the ceremony',
+            'ఉద్దేశం': 'Purpose',
+            'వ్యక్తి పేరు': 'Name of the person',
+            'జన్మ నక్షత్రం': 'Birth nakshatra',
+            'కోరిన తేది': 'Requested date',
+            'ముహూర్త విశేషాలు': 'Muhurta details',
+            'లగ్న సమయం': 'Lagna time',
+            'పక్షం': 'Paksha',
+            'వివాహ కార్యక్రమం — వధూవరుల కల్యాణం': 'Marriage ceremony — wedding of the bride and groom',
+            'నిశ్చితార్థం — పెండ్లి పొందిక': 'Engagement — fixing the match',
+            'గృహప్రవేశం — కొత్త ఇంటిలో ప్రవేశం': 'Housewarming — first entry into the new house',
+            'ప్రయాణం — కొత్త ప్రదేశానికి వెళ్లడం': 'Travel — going to a new place',
+            'వ్యాపార ప్రారంభం': 'Starting a business',
+            'అక్షరాభ్యాసం / చదువు ప్రారంభం': 'First writing ceremony / starting education',
+            'ఇతర ముహూర్త కార్యక్రమం': 'Other muhurta ceremony',
+            'వివాహ బంధం శాశ్వతంగా, సుఖంగా సాగుతుంది.': 'The marriage bond lasts long and happily.',
+            'దంపతులకు ఐక్యత, శ్రేయస్సు కలుగుతుంది.': 'Unity and wellbeing for the couple.',
+            'కుటుంబంలో ఆనందం, అభివృద్ధి సిద్ధిస్తాయి.': 'Joy and progress in the family.',
+            'పొందిక శుభంగా నెరవేరుతుంది.': 'The alliance is fulfilled auspiciously.',
+            'ఇరు కుటుంబాలకు ఆనందం కలుగుతుంది.': 'Happiness for both families.',
+            'తర్వాతి కార్యక్రమాలకు ఇది మంచి ప్రారంభం.': 'A good beginning for the ceremonies that follow.',
+            'కొత్త ఇంటిలో శుభం, ఐశ్వర్యం నెలకొంటాయి.': 'Auspiciousness and prosperity settle in the new house.',
+            'కుటుంబానికి ఆరోగ్యం, సుఖం కలుగుతాయి.': 'Health and comfort for the family.',
+            'గృహంలో దైవ అనుగ్రహం ఉంటుంది.': 'Divine grace in the home.',
+            'ప్రయాణం సురక్షితంగా, ఫలప్రదంగా సాగుతుంది.': 'The journey is safe and fruitful.',
+            'కార్యం విజయవంతమవుతుంది.': 'The work succeeds.',
+            'మార్గంలో అడ్డంకులు తొలగిపోతాయి.': 'Obstacles on the way are cleared.',
+            'వ్యాపారం అభివృద్ధి చెందుతుంది.': 'The business grows.',
+            'లాభాలు, కీర్తి కలుగుతాయి.': 'Profit and reputation.',
+            'కొత్త అవకాశాలు వస్తాయి.': 'New opportunities come.',
+            'ఉద్యోగ ప్రయత్నం సఫలమవుతుంది.': 'The job effort succeeds.',
+            'మంచి అవకాశం కలిసి వస్తుంది.': 'A good opportunity comes along.',
+            'ఆర్థిక స్థితి మెరుగుపడుతుంది.': 'The financial position improves.',
+            'వాహనం శుభప్రదంగా ఉంటుంది.': 'The vehicle is auspicious.',
+            'ప్రయాణాలు సురక్షితంగా సాగుతాయి.': 'Journeys are safe.',
+            'అనుకోని ఇబ్బందులు తొలగుతాయి.': 'Unexpected troubles clear away.',
+            'ఆస్తి అభివృద్ధి చెందుతుంది.': 'Property grows.',
+            'భూమి లేదా ఇల్లు శుభప్రదంగా ఉంటుంది.': 'The land or house is auspicious.',
+            'కుటుంబానికి స్థిరత్వం కలుగుతుంది.': 'Stability for the family.',
+            'దైవ అనుగ్రహం లభిస్తుంది.': 'Divine grace is received.',
+            'కార్యాలు నిర్విఘ్నంగా సాగుతాయి.': 'Work proceeds without hindrance.',
+            'మనస్సుకు శాంతి కలుగుతుంది.': 'Peace of mind.',
+            'చికిత్స విజయవంతమవుతుంది.': 'The treatment succeeds.',
+            'ఆరోగ్యం మెరుగుపడుతుంది.': 'Health improves.',
+            'శీఘ్రంగా కోలుకోవడం జరుగుతుంది.': 'Quick recovery.',
+            'చదువు బాగా సాగుతుంది.': 'Studies go well.',
+            'జ్ఞానం, మంచి ఫలితాలు కలుగుతాయి.': 'Knowledge and good results.',
+            'ఏకాగ్రత పెరుగుతుంది.': 'Concentration increases.',
+            'కార్యారంభానికి ఉత్తమమైన ముహూర్తం ఇది.': 'This is the best muhurta to begin the work.',
+            'శుభ ఫలితాలు కలుగును.': 'Auspicious results.',
+            'విజయము, అభివృద్ధి, శ్రేయస్సు సిద్ధించును.': 'Victory, progress and wellbeing.',
+            'గమనిక': 'Note',
+            'ఆశీస్సులతో,': 'With blessings,',
+            'ఫోన్ : __________': 'Phone : __________',
+            'ఫోన్ : ____________': 'Phone : ____________',
+            'జాతకుని వ్యక్తిగత మొబైల్ నంబర్': 'Jataka person\'s personal mobile number',
+            'మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.': 'If your place does not appear in the list, type the name of a village or town near you — latitude, longitude and time zone are set automatically.',
         },
         hi: {
             'హోమ్': 'होम',
@@ -11740,7 +12024,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'GPS ఆధారిత స్థానం': 'जीपीएस आधारित स्थिति',
             'ప్రొఫైల్స్ సేవ్': 'प्रोफाइल सेव करें',
             'PDF డౌన్‌లోడ్': 'पीडीएफ डाउनलोड',
-            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి': 'ब्रह्मश्री लिंगराज सूर्यरम शास्त्री',
+            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ': 'ब्रह्मश्री लिंगराज सूर्यरम शर्मा',
             'జన్మ వివరాలు': 'जन्म विवरण',
             '▶ అక్షాంశం, రేఖాంశం & టైమ్ జోన్': '▶ अक्षांश, देशांतर और टाइम ज़ोन',
             '📍 ప్రస్తుత ప్రాంతాన్ని గుర్తించు': '📍 वर्तमान क्षेत्र की पहचान करें',
@@ -11932,8 +12216,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'దేహమే దేవాలయం — గ్రహాల తత్వాలకు అనుగుణంగా సాత్విక ఆహారం తీసుకోవడం ఒక శారీరక పరిహారం.': 'शरीर ही मंदिर है — ग्रहों के तत्वों के अनुसार सात्विक आहार लेना एक शारीरिक उपाय है।',
             'రాహువు ఇచ్చే భ్రమలను పక్కన పెట్టి, కేతువు ఇచ్చే వివేకాన్ని (విచక్షణను) ఆశ్రయించడం.': 'राहु से मिलने वाले भ्रमों को छोड़कर केतु से मिलने वाली विवेक बुद्धि (विवेक) को अपनाना।',
             'మీ జాతకంలో ఈ శాస్త్రం ఎలా పనిచేస్తుందో చూడండి': 'देखें कि यह शास्त्र आपकी कुंडली में कैसे काम करता है',
-            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.': 'ब्रह्मश्री लिंगराज सूर्यरम शास्त्री द्वारा रचित ज्योतिष ग्रंथ — ई-बुक के रूप में।',
-            'రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి': 'लेखक: ब्रह्मश्री लिंगराज सूर्यरम शास्त्री',
+            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.': 'ब्रह्मश्री लिंगराज सूर्यरम शर्मा द्वारा रचित ज्योतिष ग्रंथ — ई-बुक के रूप में।',
+            'రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ': 'लेखक: ब्रह्मश्री लिंगराज सूर्यरम शर्मा',
             'జ్యోతిష్య శాస్త్రం వెనుక ఉన్న తత్వం, కర్మ సిద్ధాంతం మరియు గ్రహాల ప్రభావం గురించిన లోతైన వివరణ.': 'ज्योतिष शास्त्र के पीछे के दर्शन, कर्म सिद्धांत और ग्रहों के प्रभाव का गहरा विवरण।',
             'జాతకం విధి శాసనం కాదు — అది గత కర్మల ప్రతిబింబం. కర్మ భారాన్ని తగ్గించుకునే మార్గాన్ని వివరించే గ్రంథం.': 'कुंडली भाग्य का विधान नहीं है — यह पिछले कर्मों का प्रतिबिंब है। कर्म का बोझ कम करने का तरीका बताने वाला ग्रंथ।',
             'చెల్లింపు Razorpay సురక్షిత లింక్ ద్వారా జరుగుతుంది. చెల్లింపు పూర్తయ్యాక ఈ-బుక్ డౌన్‌లోడ్ లింక్ పంపబడుతుంది.': 'भुगतान Razorpay सुरक्षित लिंक के माध्यम से किया जाता है। भुगतान पूरा होने के बाद ई-बुक डाउनलोड लिंक भेज दिया जाएगा।',
@@ -12211,7 +12495,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఉదా. 750': 'उदा. 750',
             'యోగం వివరాలు': 'योग विवरण',
             'కరణం వివరాలు': 'करण विवरण',
-            'పండిత కృష్ణమూర్తి శాస్త్రి — తెలుగు · హిందీ': 'पंडित कृष्णमूर्ति शास्त्री — तेलुगु · हिंदी',
+            'పండిత కృష్ణమూర్తి శాస్త్రి — తెలుగు · హిందీ': 'पंडित कृष्णमूर्ति शर्मा — तेलुगु · हिंदी',
             'శ్రీమతి లక్ష్మీ దేవి — తెలుగు': 'श्रीमती लक्ष्मी देवी — तेलुगु',
             'పండిత రాజేంద్ర శర్మ — హిందీ': 'पंडित राजेंद्र शर्मा — हिंदी',
             'డా. మీనాక్షి అయ్యర్ — తమిళ్ · ఇంగ్లిష్': 'डॉ. मीनाक्षी अय्यर — तमिल · अंग्रेज़ी',
@@ -12373,6 +12657,70 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'శివం': 'शिव',
             'ఐంద్రం': 'ऐंद्र',
             'ఎంచుకోండి': 'चुनें',
+            'మా గురించి': 'हमारे बारे में',
+            'పంచాంగం &amp; గోచారం': 'पंचांग &amp; गोचर',
+            'శుభమస్తు': 'शुभमस्तु',
+            'అవిఘ్నమస్తు': 'अविघ्नमस्तु',
+            'ఓం శ్రీ భగవతే వాసుదేవాయ నమః': 'ॐ श्री भगवते वासुदेवाय नमः',
+            'LR జ్యోతిశాలయం': 'LR ज्योतिषालय',
+            'శుభ ముహూర్త నిర్ణయ పత్రం': 'शुभ मुहूर्त निर्णय पत्र',
+            'కార్యక్రమము పేరు': 'कार्य का नाम',
+            'ఉద్దేశం': 'उद्देश्य',
+            'వ్యక్తి పేరు': 'व्यक्ति का नाम',
+            'జన్మ నక్షత్రం': 'जन्म नक्षत्र',
+            'కోరిన తేది': 'चुनी गई तारीख',
+            'ముహూర్త విశేషాలు': 'मुहूर्त विवरण',
+            'లగ్న సమయం': 'लग्न समय',
+            'పక్షం': 'पक्ष',
+            'వివాహ కార్యక్రమం — వధూవరుల కల్యాణం': 'विवाह समारोह — दूल्हा और दुल्हन का विवाह',
+            'నిశ్చితార్థం — పెండ్లి పొందిక': 'सगाई — शादी की तैयारी',
+            'గృహప్రవేశం — కొత్త ఇంటిలో ప్రవేశం': 'गृह प्रवेश — नए घर में प्रवेश',
+            'ప్రయాణం — కొత్త ప్రదేశానికి వెళ్లడం': 'यात्रा — नई जगह पर जाना',
+            'వ్యాపార ప్రారంభం': 'व्यापार शुरू करना',
+            'అక్షరాభ్యాసం / చదువు ప్రారంభం': 'अक्षरारंभ / पढ़ाई शुरू करना',
+            'ఇతర ముహూర్త కార్యక్రమం': 'अन्य शुभ कार्य',
+            'వివాహ బంధం శాశ్వతంగా, సుఖంగా సాగుతుంది.': 'विवाह का बंधन स्थायी और सुखद रहेगा।',
+            'దంపతులకు ఐక్యత, శ్రేయస్సు కలుగుతుంది.': 'दंपति में एकता और समृद्धि आएगी।',
+            'కుటుంబంలో ఆనందం, అభివృద్ధి సిద్ధిస్తాయి.': 'परिवार में खुशी और विकास होगा।',
+            'పొందిక శుభంగా నెరవేరుతుంది.': 'तयशुदा काम शुभ रूप से पूरे होंगे।',
+            'ఇరు కుటుంబాలకు ఆనందం కలుగుతుంది.': 'दोनों परिवारों को खुशी मिलेगी।',
+            'తర్వాతి కార్యక్రమాలకు ఇది మంచి ప్రారంభం.': 'अगले कार्यक्रमों के लिए यह एक अच्छी शुरुआत है।',
+            'కొత్త ఇంటిలో శుభం, ఐశ్వర్యం నెలకొంటాయి.': 'नए घर में शुभता और धन-संपत्ति रहेगी।',
+            'కుటుంబానికి ఆరోగ్యం, సుఖం కలుగుతాయి.': 'परिवार को स्वास्थ्य और सुख मिलेगा।',
+            'గృహంలో దైవ అనుగ్రహం ఉంటుంది.': 'घर में ईश्वर का आशीर्वाद रहेगा।',
+            'ప్రయాణం సురక్షితంగా, ఫలప్రదంగా సాగుతుంది.': 'यात्रा सुरक्षित और फलदायी रहेगी।',
+            'కార్యం విజయవంతమవుతుంది.': 'कार्य सफल होगा।',
+            'మార్గంలో అడ్డంకులు తొలగిపోతాయి.': 'रास्ते में आने वाली बाधाएं दूर होंगी।',
+            'వ్యాపారం అభివృద్ధి చెందుతుంది.': 'व्यापार में विकास होगा।',
+            'లాభాలు, కీర్తి కలుగుతాయి.': 'लाभ और प्रसिद्धि मिलेगी।',
+            'కొత్త అవకాశాలు వస్తాయి.': 'नए अवसर मिलेंगे।',
+            'ఉద్యోగ ప్రయత్నం సఫలమవుతుంది.': 'नौकरी की कोशिश सफल होगी।',
+            'మంచి అవకాశం కలిసి వస్తుంది.': 'अच्छा अवसर मिलेगा।',
+            'ఆర్థిక స్థితి మెరుగుపడుతుంది.': 'आर्थिक स्थिति में सुधार होगा।',
+            'వాహనం శుభప్రదంగా ఉంటుంది.': 'वाहन शुभ रहेगा।',
+            'ప్రయాణాలు సురక్షితంగా సాగుతాయి.': 'यात्राएं सुरक्षित रहेंगी।',
+            'అనుకోని ఇబ్బందులు తొలగుతాయి.': 'अनचाही परेशानियां दूर होंगी।',
+            'ఆస్తి అభివృద్ధి చెందుతుంది.': 'संपत्ति में वृद्धि होगी।',
+            'భూమి లేదా ఇల్లు శుభప్రదంగా ఉంటుంది.': 'भूमि या घर शुभ रहेगा।',
+            'కుటుంబానికి స్థిరత్వం కలుగుతుంది.': 'परिवार को स्थिरता मिलेगी।',
+            'దైవ అనుగ్రహం లభిస్తుంది.': 'ईश्वर का आशीर्वाद मिलेगा।',
+            'కార్యాలు నిర్విఘ్నంగా సాగుతాయి.': 'कार्य बिना किसी बाधा के पूरे होंगे।',
+            'మనస్సుకు శాంతి కలుగుతుంది.': 'मन को शांति मिलेगी।',
+            'చికిత్స విజయవంతమవుతుంది.': 'उपचार सफल होगा।',
+            'ఆరోగ్యం మెరుగుపడుతుంది.': 'स्वास्थ्य में सुधार होगा।',
+            'శీఘ్రంగా కోలుకోవడం జరుగుతుంది.': 'जल्दी ठीक होने की संभावना है।',
+            'చదువు బాగా సాగుతుంది.': 'पढ़ाई अच्छी चलेगी।',
+            'జ్ఞానం, మంచి ఫలితాలు కలుగుతాయి.': 'ज्ञान और अच्छे परिणाम मिलेंगे।',
+            'ఏకాగ్రత పెరుగుతుంది.': 'एकाग्रता बढ़ेगी।',
+            'కార్యారంభానికి ఉత్తమమైన ముహూర్తం ఇది.': 'कार्य शुरू करने के लिए यह सबसे अच्छा समय है।',
+            'శుభ ఫలితాలు కలుగును.': 'शुभ परिणाम मिलेंगे।',
+            'విజయము, అభివృద్ధి, శ్రేయస్సు సిద్ధించును.': 'विजय, विकास और समृद्धि प्राप्त होगी।',
+            'గమనిక': 'नोट',
+            'ఆశీస్సులతో,': 'आशीर्वाद सहित,',
+            'ఫోన్ : __________': 'फ़ोन : __________',
+            'ఫోన్ : ____________': 'फ़ोन : ____________',
+            'జాతకుని వ్యక్తిగత మొబైల్ నంబర్': 'जातक का व्यक्तिगत मोबाइल नंबर',
+            'మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.': 'यदि आपका स्थान सूची में न दिखे, तो अपने पास के गाँव या कस्बे का नाम लिखें — अक्षांश, देशांतर और टाइम ज़ोन स्वतः सेट हो जाएंगे।',
         },
         or: {
             'హోమ్': 'ହୋମ୍',
@@ -12643,7 +12991,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'GPS ఆధారిత స్థానం': 'GPS ଆଧାରିତ ସ୍ଥାନ',
             'ప్రొఫైల్స్ సేవ్': 'ପ୍ରୋଫାଇଲ୍ ସେଭ୍ କରନ୍ତୁ',
             'PDF డౌన్‌లోడ్': 'PDF ଡାଉନଲୋଡ୍ କରନ୍ତୁ',
-            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి': 'ବ୍ରାହ୍ମଶ୍ରୀ ଲିଙ୍ଗରାଜ ସୂର୍ଯ୍ୟରାମ ଶାସ୍ତ୍ରୀ',
+            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ': 'ବ୍ରାହ୍ମଶ୍ରୀ ଲିଙ୍ଗରାଜ ସୂର୍ଯ୍ୟରାମ ଶର୍ମା',
             'జన్మ వివరాలు': 'ଜନ୍ମ ବିବରଣୀ',
             '▶ అక్షాంశం, రేఖాంశం & టైమ్ జోన్': '▶ ଅକ୍ଷାଂଶ, ଦ୍ରାଘିମା ଏବଂ ଟାଇମ୍ ଜୋନ୍',
             '📍 ప్రస్తుత ప్రాంతాన్ని గుర్తించు': '📍 ବର୍ତ୍ତମାନର ଅଞ୍ଚଳ ଚିହ୍ନଟ କରନ୍ତୁ',
@@ -12835,8 +13183,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'దేహమే దేవాలయం — గ్రహాల తత్వాలకు అనుగుణంగా సాత్విక ఆహారం తీసుకోవడం ఒక శారీరక పరిహారం.': 'ଦେହ ହିଁ ମନ୍ଦିର — ଗ୍ରହମାନଙ୍କର ତତ୍ତ୍ୱ ଅନୁଯାୟୀ ସାତ୍ତ୍ୱିକ ଖାଦ୍ୟ ଖାଇବା ଏକ ଶାରୀରିକ ପ୍ରତିକାର।',
             'రాహువు ఇచ్చే భ్రమలను పక్కన పెట్టి, కేతువు ఇచ్చే వివేకాన్ని (విచక్షణను) ఆశ్రయించడం.': 'ରାହୁ ଦେଉଥିବା ଭ୍ରମକୁ ଛାଡ଼ି କେତୁ ଦେଉଥିବା ବିବେକ (ବିଚକ୍ଷଣତା) କୁ ଆଶ୍ରୟ ଦେବା।',
             'మీ జాతకంలో ఈ శాస్త్రం ఎలా పనిచేస్తుందో చూడండి': 'ଆପଣଙ୍କ ଜାତକରେ ଏହି ଶାସ୍ତ୍ର କିପରି କାମ କରେ ଦେଖନ୍ତୁ',
-            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.': 'ବ୍ରହ୍ମଶ୍ରୀ ଲିଙ୍ଗରାଜ ସୂର୍ଯ୍ୟରାମ ଶାସ୍ତ୍ରୀଙ୍କ ଦ୍ୱାରା ରଚିତ ଜ୍ୟୋତିଷ ଗ୍ରନ୍ଥ — ଇ-ବୁକ୍ ଆକାରରେ।',
-            'రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శాస్త్రి': 'ରଚନା: ବ୍ରହ୍ମଶ୍ରୀ ଲିଙ୍ଗରାଜ ସୂର୍ଯ୍ୟରାମ ଶାସ୍ତ୍ରୀ',
+            'బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ రచించిన జ్యోతిష్య గ్రంథాలు — ఈ-బుక్ రూపంలో.': 'ବ୍ରହ୍ମଶ୍ରୀ ଲିଙ୍ଗରାଜ ସୂର୍ଯ୍ୟରାମ ଶର୍ମାଙ୍କ ଦ୍ୱାରା ରଚିତ ଜ୍ୟୋତିଷ ଗ୍ରନ୍ଥ — ଇ-ବୁକ୍ ଆକାରରେ।',
+            'రచన: బ్రాహ్మశ్రీ లింగరాజ్ సూర్యరామ్ శర్మ': 'ରଚନା: ବ୍ରହ୍ମଶ୍ରୀ ଲିଙ୍ଗରାଜ ସୂର୍ଯ୍ୟରାମ ଶର୍ମା',
             'జ్యోతిష్య శాస్త్రం వెనుక ఉన్న తత్వం, కర్మ సిద్ధాంతం మరియు గ్రహాల ప్రభావం గురించిన లోతైన వివరణ.': 'ଜ୍ୟୋତିଷ ଶାସ୍ତ୍ର ପଛରେ ଥିବା ତତ୍ତ୍ୱ, କର୍ମ ସିଦ୍ଧାନ୍ତ ଏବଂ ଗ୍ରହମାନଙ୍କର ପ୍ରଭାବ ବିଷୟରେ ଗଭୀର ବ୍ୟାଖ୍ୟା।',
             'జాతకం విధి శాసనం కాదు — అది గత కర్మల ప్రతిబింబం. కర్మ భారాన్ని తగ్గించుకునే మార్గాన్ని వివరించే గ్రంథం.': 'ଜାତକ ଭାଗ୍ୟର ଲିଖନ ନୁହେଁ — ଏହା ଅତୀତ କର୍ମର ପ୍ରତିଫଳନ। କର୍ମର ବୋଝ କମାଇବାର ମାର୍ଗ ବର୍ଣ୍ଣନା କରୁଥିବା ଗ୍ରନ୍ଥ।',
             'చెల్లింపు Razorpay సురక్షిత లింక్ ద్వారా జరుగుతుంది. చెల్లింపు పూర్తయ్యాక ఈ-బుక్ డౌన్‌లోడ్ లింక్ పంపబడుతుంది.': 'Razorpay ସୁରକ୍ଷିତ ଲିଙ୍କ୍ ମାଧ୍ୟମରେ ପେମେଣ୍ଟ କରାଯାଏ। ପେମେଣ୍ଟ ସମ୍ପୂର୍ଣ୍ଣ ହେବା ପରେ ଇ-ବୁକ୍ ଡାଉନଲୋଡ୍ ଲିଙ୍କ୍ ପଠାଯିବ।',
@@ -13116,7 +13464,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఉదా. 750': 'ଉଦା. 750',
             'యోగం వివరాలు': 'ଯୋଗ ବିବରଣୀ',
             'కరణం వివరాలు': 'କରଣ ବିବରଣୀ',
-            'పండిత కృష్ణమూర్తి శాస్త్రి — తెలుగు · హిందీ': 'ପଣ୍ଡିତ କୃଷ୍ଣମୂର୍ତ୍ତୀ ଶାସ୍ତ୍ରୀ — ତେଲୁଗୁ · ହିନ୍ଦୀ',
+            'పండిత కృష్ణమూర్తి శాస్త్రి — తెలుగు · హిందీ': 'ପଣ୍ଡିତ କୃଷ୍ଣମୂର୍ତ୍ତୀ ଶର୍ମା — ତେଲୁଗୁ · ହିନ୍ଦୀ',
             'శ్రీమతి లక్ష్మీ దేవి — తెలుగు': 'ଶ୍ରୀମତୀ ଲକ୍ଷ୍ମୀ ଦେବୀ — ତେଲୁଗୁ',
             'పండిత రాజేంద్ర శర్మ — హిందీ': 'ପଣ୍ଡିତ ରାଜେନ୍ଦ୍ର ଶର୍ମା — ହିନ୍ଦୀ',
             'డా. మీనాక్షి అయ్యర్ — తమిళ్ · ఇంగ్లిష్': 'ଡା. ମୀନାକ୍ଷୀ ଅୟର — ତାମିଲ · ଇଂରାଜୀ',
@@ -13278,6 +13626,70 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'శివం': 'ଶିବ',
             'ఐంద్రం': 'ଐନ୍ଦ୍ର',
             'ఎంచుకోండి': 'ବାଛନ୍ତୁ',
+            'మా గురించి': 'ଆମ ବିଷୟରେ',
+            'పంచాంగం &amp; గోచారం': 'ପଞ୍ଜିକା &amp; ଗୋଚର',
+            'శుభమస్తు': 'ଶୁଭମସ୍ତୁ',
+            'అవిఘ్నమస్తు': 'ଅବିଘ୍ନମସ୍ତୁ',
+            'ఓం శ్రీ భగవతే వాసుదేవాయ నమః': 'ଓଁ ଶ୍ରୀ ଭଗବତେ ବାସୁଦେବାୟ ନମଃ',
+            'LR జ్యోతిశాలయం': 'LR ଜ୍ୟୋତିଷାଳୟ',
+            'శుభ ముహూర్త నిర్ణయ పత్రం': 'ଶୁଭ ମୁହୂର୍ତ୍ତ ନିର୍ଣ୍ଣୟ ପତ୍ର',
+            'కార్యక్రమము పేరు': 'କାର୍ଯ୍ୟର ନାମ',
+            'ఉద్దేశం': 'ଉଦ୍ଦେଶ୍ୟ',
+            'వ్యక్తి పేరు': 'ବ୍ୟକ୍ତିଙ୍କ ନାମ',
+            'జన్మ నక్షత్రం': 'ଜନ୍ମ ନକ୍ଷତ୍ର',
+            'కోరిన తేది': 'ଅନୁରୋଧିତ ତାରିଖ',
+            'ముహూర్త విశేషాలు': 'ମୁହୂର୍ତ୍ତ ବିବରଣୀ',
+            'లగ్న సమయం': 'ଲଗ୍ନ ସମୟ',
+            'పక్షం': 'ପକ୍ଷ',
+            'వివాహ కార్యక్రమం — వధూవరుల కల్యాణం': 'ବିବାହ କାର୍ଯ୍ୟକ୍ରମ — ବରକନ୍ୟା କଲ୍ୟାଣ',
+            'నిశ్చితార్థం — పెండ్లి పొందిక': 'ନିଶ୍ଚିନ୍ତାମ — ବିବାହ ପ୍ରସ୍ତାବ',
+            'గృహప్రవేశం — కొత్త ఇంటిలో ప్రవేశం': 'ଗୃହପ୍ରବେଶ — ନୂଆ ଘରେ ପ୍ରବେଶ',
+            'ప్రయాణం — కొత్త ప్రదేశానికి వెళ్లడం': 'ଯାତ୍ରା — ନୂଆ ସ୍ଥାନକୁ ଯିବା',
+            'వ్యాపార ప్రారంభం': 'ବ୍ୟବସାୟ ଆରମ୍ଭ',
+            'అక్షరాభ్యాసం / చదువు ప్రారంభం': 'ଅକ୍ଷରାଭ୍ୟାସ / ଶିକ୍ଷା ଆରମ୍ଭ',
+            'ఇతర ముహూర్త కార్యక్రమం': 'ଅନ୍ୟାନ୍ୟ ଶୁଭ କାର୍ଯ୍ୟ',
+            'వివాహ బంధం శాశ్వతంగా, సుఖంగా సాగుతుంది.': 'ବିବାହ ବନ୍ଧନ ସ୍ଥାୟୀ ଏବଂ ସୁଖମୟ ହେବ।',
+            'దంపతులకు ఐక్యత, శ్రేయస్సు కలుగుతుంది.': 'ଦମ୍ପତିଙ୍କ ମଧ୍ୟରେ ଏକତା ଏବଂ କଲ୍ୟାଣ ହେବ।',
+            'కుటుంబంలో ఆనందం, అభివృద్ధి సిద్ధిస్తాయి.': 'ପରିବାରରେ ସୁଖ ଏବଂ ଉନ୍ନତି ପ୍ରାପ୍ତି ହେବ।',
+            'పొందిక శుభంగా నెరవేరుతుంది.': 'ପ୍ରସ୍ତାବ ଶୁଭମୟ ଭାବରେ ସମ୍ପନ୍ନ ହେବ।',
+            'ఇరు కుటుంబాలకు ఆనందం కలుగుతుంది.': 'ଉଭୟ ପରିବାରରେ ସୁଖ ଆସିବ।',
+            'తర్వాతి కార్యక్రమాలకు ఇది మంచి ప్రారంభం.': 'ପରବର୍ତ୍ତୀ କାର୍ଯ୍ୟକ୍ରମ ପାଇଁ ଏହା ଏକ ଭଲ ଆରମ୍ଭ।',
+            'కొత్త ఇంటిలో శుభం, ఐశ్వర్యం నెలకొంటాయి.': 'ନୂଆ ଘରେ ଶୁଭ ଏବଂ ଐଶ୍ୱର୍ଯ୍ୟ ପ୍ରତିଷ୍ଠା ହେବ।',
+            'కుటుంబానికి ఆరోగ్యం, సుఖం కలుగుతాయి.': 'ପରିବାରକୁ ସ୍ୱାସ୍ଥ୍ୟ ଏବଂ ସୁଖ ମିଳିବ।',
+            'గృహంలో దైవ అనుగ్రహం ఉంటుంది.': 'ଘରେ ଦେବତାଙ୍କ ଆଶୀର୍ବାଦ ରହିବ।',
+            'ప్రయాణం సురక్షితంగా, ఫలప్రదంగా సాగుతుంది.': 'ଯାତ୍ରା ନିରାପଦ ଏବଂ ଫଳପ୍ରଦ ହେବ।',
+            'కార్యం విజయవంతమవుతుంది.': 'କାର୍ଯ୍ୟ ସଫଳ ହେବ।',
+            'మార్గంలో అడ్డంకులు తొలగిపోతాయి.': 'ପଥରେ ଥିବା ବାଧାବିଘ୍ନ ଦୂର ହେବ।',
+            'వ్యాపారం అభివృద్ధి చెందుతుంది.': 'ବ୍ୟବସାୟରେ ଉନ୍ନତି ହେବ।',
+            'లాభాలు, కీర్తి కలుగుతాయి.': 'ଲାଭ ଏବଂ ଖ୍ୟାତି ପ୍ରାପ୍ତି ହେବ।',
+            'కొత్త అవకాశాలు వస్తాయి.': 'ନୂଆ ସୁଯୋଗ ଆସିବ।',
+            'ఉద్యోగ ప్రయత్నం సఫలమవుతుంది.': 'ଚାକିରି ପ୍ରୟାସ ସଫଳ ହେବ।',
+            'మంచి అవకాశం కలిసి వస్తుంది.': 'ଭଲ ସୁଯୋଗ ମିଳିବା ସହ ଯୋଗ ଆସିବ।',
+            'ఆర్థిక స్థితి మెరుగుపడుతుంది.': 'ଆର୍ଥିକ ସ୍ଥିତିରେ ଉନ୍ନତି ହେବ।',
+            'వాహనం శుభప్రదంగా ఉంటుంది.': 'ଗାଡ଼ି ଶୁଭମୟ ହେବ।',
+            'ప్రయాణాలు సురక్షితంగా సాగుతాయి.': 'ଯାତ୍ରା ନିରାପଦ ହେବ।',
+            'అనుకోని ఇబ్బందులు తొలగుతాయి.': 'ଅପ୍ରତ୍ୟାଶିତ ଅସୁବିଧା ଦୂର ହେବ।',
+            'ఆస్తి అభివృద్ధి చెందుతుంది.': 'ସମ୍ପତ୍ତିରେ ଉନ୍ନତି ହେବ।',
+            'భూమి లేదా ఇల్లు శుభప్రదంగా ఉంటుంది.': 'ଜମି କିମ୍ବା ଘର ଶୁଭମୟ ହେବ।',
+            'కుటుంబానికి స్థిరత్వం కలుగుతుంది.': 'ପରିବାରକୁ ସ୍ଥିରତା ମିଳିବ।',
+            'దైవ అనుగ్రహం లభిస్తుంది.': 'ଦେବତାଙ୍କ ଆଶୀର୍ବାଦ ପ୍ରାପ୍ତ ହେବ।',
+            'కార్యాలు నిర్విఘ్నంగా సాగుతాయి.': 'କାର୍ଯ୍ୟ ବିନା ବାଧାରେ ସମ୍ପନ୍ନ ହେବ।',
+            'మనస్సుకు శాంతి కలుగుతుంది.': 'ମନକୁ ଶାନ୍ତି ମିଳିବ।',
+            'చికిత్స విజయవంతమవుతుంది.': 'ଚିକିତ୍ସା ସଫଳ ହେବ।',
+            'ఆరోగ్యం మెరుగుపడుతుంది.': 'ସ୍ୱାସ୍ଥ୍ୟରେ ଉନ୍ନତି ହେବ।',
+            'శీఘ్రంగా కోలుకోవడం జరుగుతుంది.': 'ଶୀଘ୍ର ସୁସ୍ଥ ହେବା ସମ୍ଭବ।',
+            'చదువు బాగా సాగుతుంది.': 'ଶିକ୍ଷା ଭଲରେ ଆଗେଇବ।',
+            'జ్ఞానం, మంచి ఫలితాలు కలుగుతాయి.': 'ଜ୍ଞାନ ଏବଂ ଭଲ ଫଳ ପ୍ରାପ୍ତି ହେବ।',
+            'ఏకాగ్రత పెరుగుతుంది.': 'ଏକାଗ୍ରତା ବୃଦ୍ଧି ପାଇବ।',
+            'కార్యారంభానికి ఉత్తమమైన ముహూర్తం ఇది.': 'କାର୍ଯ୍ୟ ଆରମ୍ଭ ପାଇଁ ଏହା ସର୍ବୋତ୍ତମ ଶୁଭ ସମୟ।',
+            'శుభ ఫలితాలు కలుగును.': 'ଶୁଭ ଫଳ ପ୍ରାପ୍ତି ହେବ।',
+            'విజయము, అభివృద్ధి, శ్రేయస్సు సిద్ధించును.': 'ବିଜୟ, ଉନ୍ନତି ଏବଂ କଲ୍ୟାଣ ପ୍ରାପ୍ତି ହେବ।',
+            'గమనిక': 'ଟିପ୍ପଣୀ',
+            'ఆశీస్సులతో,': 'ଆଶୀର୍ବାଦ ସହ,',
+            'ఫోన్ : __________': 'ଫୋନ : __________',
+            'ఫోన్ : ____________': 'ଫୋନ : ____________',
+            'జాతకుని వ్యక్తిగత మొబైల్ నంబర్': 'ଜାତକଙ୍କ ବ୍ୟକ୍ତିଗତ ମୋବାଇଲ ନମ୍ବର',
+            'మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.': 'ଯଦି ଆପଣଙ୍କ ସ୍ଥାନ ତାଲିକାରେ ନ ଦେଖାଯାଏ, ତେବେ ଆପଣଙ୍କ ପାଖ ଗାଁ କିମ୍ବା ସହରର ନାମ ଲେଖନ୍ତୁ — ଅକ୍ଷାଂଶ, ରେଖାଂଶ ଓ ଟାଇମ ଜୋନ ସ୍ୱୟଂ ସେଟ ହେବ।',
         }
     };
 
@@ -13401,6 +13813,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         nodes.forEach(function (node) {
             const parent = node.parentNode;
             if (parent && (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.tagName === 'OPTION')) return;
+            if (parent && parent.closest && parent.closest('.no-translate')) return;
             if (!node.__te) node.__te = node.nodeValue;
             const raw = node.__te;
             if (!raw.trim()) return;
@@ -14697,6 +15110,35 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     // ================= సందర్శకుల లెక్క =================
+    function saveVisitHistory(todayVal) {
+        try {
+            const ist = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+            let hist = {};
+            try { hist = JSON.parse(localStorage.getItem('lrVisitsHist') || '{}') || {}; } catch (e) { hist = {}; }
+            const v = Number(todayVal || 0);
+            if (v > 0) hist[ist] = v;
+            localStorage.setItem('lrVisitsHist', JSON.stringify(hist));
+            renderVisitChart(hist);
+        } catch (e) { }
+    }
+    function renderVisitChart(hist) {
+        const host = document.getElementById('visChart');
+        if (!host) return;
+        const days = Object.keys(hist || {}).sort().slice(-7);
+        if (!days.length) { host.innerHTML = ''; return; }
+        const max = Math.max.apply(null, days.map(function (d) { return Number(hist[d]) || 0; }).concat([1]));
+        const W = 320, H = 96, bw = W / days.length;
+        let bars = '';
+        days.forEach(function (d, i) {
+            const v = Number(hist[d]) || 0;
+            const bh = Math.max(3, (v / max) * (H - 34));
+            const x = i * bw + 5, y = H - 22 - bh;
+            bars += '<rect x="' + x + '" y="' + y + '" width="' + (bw - 10) + '" height="' + bh + '" rx="3" fill="#f59e0b"/>';
+            bars += '<text x="' + (x + (bw - 10) / 2) + '" y="' + (y - 4) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#7a3b12">' + v + '</text>';
+            bars += '<text x="' + (x + (bw - 10) / 2) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="8.5" fill="#9ca3af">' + d.slice(5) + '</text>';
+        });
+        host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;">' + bars + '</svg>';
+    }
     async function loadVisits() {
         const todayEl = document.getElementById('visToday');
         const totalEl = document.getElementById('visTotal');
@@ -14721,9 +15163,19 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                     : (data.todayVisits !== undefined ? data.todayVisits
                     : (data.todayCount !== undefined ? data.todayCount : null));
                 if (totalVal === null && todayVal === null) throw new Error('bad shape');
+                if (todayVal === null) {
+                    // ఈరోజు లెక్క వర్కర్ ఇవ్వకపోతే — రోజు కౌంటర్ నుంచి తీసుకోవడం
+                    try {
+                        const ist0 = new Date(Date.now() + 5.5 * 3600 * 1000);
+                        const dk = 'day-' + ist0.toISOString().slice(0, 10);
+                        const rr = await fetch('https://abacus.jasoncameron.dev/hit/lr-astrology-lrpadhi/' + dk, { cache: 'no-store' });
+                        if (rr.ok) { const dd = await rr.json(); if (dd && dd.value !== undefined) todayVal = dd.value; }
+                    } catch (e2) { }
+                }
                 todayEl.textContent = todayVal === null ? '—' : Number(todayVal).toLocaleString('en-IN');
                 totalEl.textContent = totalVal === null ? '—' : Number(totalVal).toLocaleString('en-IN');
                 ok = true;
+                saveVisitHistory(todayVal);
             } catch (e1) { ok = false; }
 
             if (!ok) {
@@ -14739,6 +15191,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 const d2 = await r2.json();
                 todayEl.textContent = Number(d2.value || 0).toLocaleString('en-IN');
                 totalEl.textContent = Number(d1.value || 0).toLocaleString('en-IN');
+                saveVisitHistory(Number(d2.value || 0));
             }
         } catch (e) {
             todayEl.textContent = '—';
