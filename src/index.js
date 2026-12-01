@@ -23,12 +23,209 @@ export default {
         status: 204,
         headers: {
           "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type"
         }
       });
     }
+// 1. Razorpay Order Create Route
+    if (url.pathname === "/api/razorpay/create-order" && request.method === "POST") {
+      if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+        return new Response(
+          JSON.stringify({ error: "Razorpay keys not configured in Cloudflare" }),
+          {
+            status: 500,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        );
+      }
 
+      try {
+        const body = await request.json();
+        const amountRupees = Number(body.amount);
+        if (!amountRupees || amountRupees <= 0) {
+          return new Response(
+            JSON.stringify({ error: "Invalid amount" }),
+            {
+              status: 400,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*"
+              }
+            }
+          );
+        }
+
+        const amountPaise = Math.round(amountRupees * 100);
+        const basicAuth = btoa(`${env.RAZORPAY_KEY_ID.trim()}:${env.RAZORPAY_KEY_SECRET.trim()}`);
+
+        const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
+          method: "POST",
+          headers: {
+            "Authorization": `Basic ${basicAuth}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            amount: amountPaise,
+            currency: "INR",
+            receipt: `rcpt_${Date.now()}`,
+            notes: {
+              purpose: body.purpose || "wallet_recharge",
+              page: "/visitor"
+            }
+          })
+        });
+
+        const orderData = await rzpRes.json();
+        if (!rzpRes.ok) {
+          return new Response(
+            JSON.stringify({ error: "Failed to create Razorpay order", details: orderData }),
+            {
+              status: rzpRes.status,
+              headers: {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*"
+              }
+            }
+          );
+        }
+
+        return new Response(
+          JSON.stringify({
+            orderId: orderData.id,
+            amount: orderData.amount,
+            currency: orderData.currency,
+            keyId: env.RAZORPAY_KEY_ID.trim()
+          }),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+              "Cache-Control": "no-store"
+            }
+          }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: "Order creation error", details: err.message }),
+          {
+            status: 500,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        );
+      }
+    }
+
+    // 2. Razorpay Payment Signature Verification Route
+    if (url.pathname === "/api/razorpay/verify-payment" && request.method === "POST") {
+      if (!env.RAZORPAY_KEY_SECRET) {
+        return new Response(
+          JSON.stringify({ error: "RAZORPAY_KEY_SECRET not set" }),
+          {
+            status: 500,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        );
+      }
+
+      try {
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await request.json();
+        const payload = `${razorpay_order_id}|${razorpay_payment_id}`;
+
+        const encoder = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+          "raw",
+          encoder.encode(env.RAZORPAY_KEY_SECRET.trim()),
+          { name: "HMAC", hash: "SHA-256" },
+          false,
+          ["sign"]
+        );
+        const sigBuf = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+        const expectedHex = Array.from(new Uint8Array(sigBuf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+
+        const isValid = expectedHex === razorpay_signature;
+
+        return new Response(
+          JSON.stringify({
+            verified: isValid,
+            paymentId: razorpay_payment_id,
+            orderId: razorpay_order_id
+          }),
+          {
+            status: isValid ? 200 : 400,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: "Verification error", details: err.message }),
+          {
+            status: 500,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        );
+      }
+    }
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+async function startVisitorRecharge(amountRupees) {
+  const res = await fetch("/api/razorpay/create-order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ amount: amountRupees, purpose: "visitor_wallet_recharge" })
+  });
+  const order = await res.json();
+  if (!res.ok || !order.orderId) {
+    alert("ఆర్డర్ ప్రారంభించడంలో సమస్య వచ్చింది.");
+    return;
+  }
+
+  const options = {
+    key: order.keyId,
+    amount: order.amount,
+    currency: order.currency,
+    name: "LR Astrology",
+    description: "వాలెట్ రీఛార్జ్",
+    order_id: order.orderId,
+    handler: async function (response) {
+      const verifyRes = await fetch("/api/razorpay/verify-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(response)
+      });
+      const verifyData = await verifyRes.json();
+      if (verifyData.verified) {
+        alert("చెల్లింపు విజయవంతమైంది! Payment ID: " + verifyData.paymentId);
+        // ఇక్కడ మీ వాలెట్ బ్యాలెన్స్ పెంచే కోడ్ జత చేయండి
+      } else {
+        alert("చెల్లింపు నిర్ధారణ విఫలమైంది.");
+      }
+    },
+    theme: { color: "#b71c1c" }
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.open();
+}
+</script>
     if (url.pathname === "/api/agora-token") {
       const channel = (url.searchParams.get("channel") || "astrology-room").trim();
       const uidStr = (url.searchParams.get("uid") || "0").trim();
