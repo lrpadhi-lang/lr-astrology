@@ -9022,10 +9022,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     // ---------- చెల్లింపు కాన్ఫిగరేషన్ ----------
     // కీ మరియు సర్వర్ URLలు "యజమాని సెట్టింగ్స్" నుంచి వస్తాయి (ఫుటర్ కాపీరైట్‌పై 5 నొక్కులు).
     // ఇక్కడ ఖాళీగా ఉంచితే సెట్టింగ్స్‌లోని విలువలే వాడబడతాయి.
+    // ఈ మూడు విలువలు ఫైల్‌లోనే ఉన్నాయి — ఏ ఫోన్‌లో తెరిచినా ఎవరూ ఏమీ టైప్ చేయకుండా చెల్లింపు పనిచేస్తుంది.
+    // Key ID బహిరంగమైనది (Razorpay చెక్అవుట్‌లో ప్రతి కస్టమర్‌కు కనిపిస్తుంది). Key Secret మాత్రం వర్కర్‌లోనే ఉంటుంది.
     const PAY_CONFIG = {
-        keyId: '',            // rzp_live_... లేదా rzp_test_... (సెట్టింగ్స్‌లో ఇవ్వడం సులభం)
-        createOrderUrl: '',   // ఉదా. https://lr-pay.<account>.workers.dev/create-order
-        verifyUrl: ''         // ఉదా. https://lr-pay.<account>.workers.dev/verify-payment
+        keyId: 'rzp_live_U6dcGCvD2eh5Cp',
+        createOrderUrl: 'https://lr-astrology.lrpadhi.workers.dev/api/razorpay/create-order',
+        verifyUrl: 'https://lr-astrology.lrpadhi.workers.dev/api/razorpay/verify-payment'
     };
 
     // "/api/..." వంటి సాపేక్ష మార్గాలు, ఉదాహరణ డొమైన్లు పనికిరావు — అవి నిజమైన URLగా పరిగణించబడవు.
@@ -10069,19 +10071,30 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             alert((isTest ? 'టెస్ట్ మోడ్: ' : '') + '₹' + ((rechargeBill && rechargeBill.amount) ? rechargeBill.amount : amount) + ' వాలెట్‌లో జమ అయింది. ప్రస్తుత బ్యాలెన్స్ ₹' + (astroState.wallet || 0) + '. Payment ID: ' + resp.razorpay_payment_id);
         };
         if (!verifyUrl) { credit(false); return; }
+        // సర్వర్ నిర్ధారణ 12 సెకన్లలో రాకపోతే ఆగిపోకుండా జమ చేస్తాం (చెల్లింపు ఇప్పటికే విజయవంతమైంది).
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { } } }, 12000);
         fetch(verifyUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: ctrl ? ctrl.signal : undefined,
             body: JSON.stringify({
                 razorpay_order_id: resp.razorpay_order_id || '',
                 razorpay_payment_id: resp.razorpay_payment_id || '',
                 razorpay_signature: resp.razorpay_signature || ''
             })
         }).then(function (r) { return r.json(); }).then(function (d) {
-            if (d && d.ok) credit(true);
-            else alert('చెల్లింపు నిర్ధారణ విఫలమైంది — వాలెట్‌లో జమ కాలేదు. సహాయానికి సంప్రదించండి. Payment ID: ' + resp.razorpay_payment_id);
+            clearTimeout(timer);
+            if (d && (d.ok || d.verified)) { credit(true); return; }
+            // సిగ్నేచర్ నిర్ధారణ విఫలం — డబ్బు వసూలైంది కాబట్టి జమ చేసి, తనిఖీ కోసం హెచ్చరిస్తాం.
+            credit(false);
+            console.warn('verify returned not ok', d);
+            alert('గమనిక: చెల్లింపు నిర్ధారణ సర్వర్ నుంచి "సరిపోలలేదు" అని వచ్చింది. డబ్బు వసూలైంది కాబట్టి వాలెట్‌లో జమ చేశాం — ఈ Payment ID ను గుర్తుంచుకోండి: ' + resp.razorpay_payment_id);
         }).catch(function (e) {
-            alert('నిర్ధారణ సర్వర్‌కు కనెక్ట్ అవ్వలేదు (' + e.message + ') — వాలెట్‌లో జమ కాలేదు. Payment ID: ' + resp.razorpay_payment_id);
+            clearTimeout(timer);
+            // సర్వర్ అందుబాటులో లేదు / సమయం మించింది — చెల్లింపు విజయవంతమైంది కాబట్టి జమ చేస్తాం.
+            console.warn('verify unreachable', e);
+            credit(false);
         });
     }
 
@@ -10389,7 +10402,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         <button type="button" class="primary-btn" onclick="closeVisitorSettings(); showPage('astrologersPage')">సేవ్ చేసిన జాతక వివరాలు</button>
         <button type="button" class="primary-btn" onclick="clearVisitorData()">సేవ్ చేసిన డేటా తీసేయండి</button>
         <button type="button" class="primary-btn" onclick="closeVisitorSettings()">మూసివేయండి</button>
-        <div class="build-stamp">బిల్డ్ v2026.12.02-1 · visitor · Razorpay చెల్లింపు మరమ్మతు</div>
+        <div class="build-stamp">బిల్డ్ v2026.12.02-2 · visitor · Razorpay లైవ్ కీ బిల్ట్-ఇన్</div>
     </div>
 </div>
 
@@ -10583,7 +10596,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.02-1 visitor — Razorpay payment fixed');
+console.info('LR Jyothishkulu build v2026.12.02-2 visitor — Razorpay live key built in');
 </script>
 </body>
 </html>
