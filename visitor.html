@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -3264,6 +3263,7 @@
             color: #fff9ec; border-radius: 10px; padding: 6px 12px;
             font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer;
         }
+        .pay-status { font-size: .72rem; color: #4a5568; background: #f3ecdc; border: 1px solid #e0d3b8; border-radius: 10px; padding: 7px 10px; margin: 8px 0 4px; line-height: 1.45; }
         .visitor-modal { position: fixed; inset: 0; background: rgba(40,22,10,.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 18px; }
         .visitor-modal.open { display: flex; }
         .visitor-card { background: #fdf7ec; border-radius: 18px; padding: 18px; width: 100%; max-width: 430px; border: 2px solid #b3221f; }
@@ -3510,10 +3510,35 @@
         .photo-edit { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
         .photo-edit .pe-pic { width:60px; height:60px; border-radius:50%; overflow:hidden; background:#fdf7ec; border:1px solid rgba(201,162,39,.55); display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
         .photo-edit .pe-pic img { width:100%; height:100%; object-fit:cover; }
+.rc-ic{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.72rem;flex:0 0 auto;}
+.rc-ic.gpay{background:conic-gradient(#4285F4 0 25%,#EA4335 25% 50%,#FBBC05 50% 75%,#34A853 75% 100%);}
+.rc-ic.phonepe{background:#5f259f;}
+.rc-ic.paytm{background:#00baf2;}
+.rc-ic.card{background:#1a73e8;font-size:.9rem;}
+.rc-ic.upi{background:#097939;font-size:.6rem;}
+.rc-ic.qr{background:#3f3f46;font-size:.95rem;}
+.rc-ic.bank{background:#0f9d58;font-size:.85rem;}
+.rc-ic.wallet{background:#f57c00;font-size:.9rem;}
+.rc-methods{grid-template-columns:1fr 1fr !important;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;800&family=Noto+Sans+Devanagari:wght@400;700;800&family=Noto+Sans+Oriya:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+.rc-bill{background:#fffaf0;border:1px solid #e6c79b;border-radius:14px;padding:12px 14px;margin:10px 0;}
+.rc-row{display:flex;justify-content:space-between;font-size:.9rem;color:#6b7280;padding:4px 0;}
+.rc-row b{color:#7a3b12;}
+.rc-total{border-top:1px dashed #e6c79b;margin-top:6px;padding-top:8px;font-weight:800;color:#7a3b12;}
+.rc-total b{font-size:1.05rem;}
+.rc-coupon{display:flex;gap:8px;margin:10px 0;}
+.rc-coupon-btn{padding:0 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;cursor:pointer;}
+.rc-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px;}
+.rc-method{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #e6c79b;border-radius:12px;background:#fffaf0;font-weight:700;color:#7a3b12;cursor:pointer;font-size:.9rem;}
+.rc-method.active{border-color:#d97706;box-shadow:0 0 0 2px rgba(217,119,6,.15);}
+.rc-dot{width:16px;height:16px;border-radius:50%;border:2px solid #cbb08c;display:inline-block;}
+.rc-method.active .rc-dot{border-color:#d97706;background:radial-gradient(circle,#d97706 0 45%,transparent 46%);}
+.rc-pay-btn{width:100%;margin-top:12px;}
+</style>
 </head>
 <body>
 
@@ -3743,19 +3768,6 @@
                     <button type="button" class="rc2" onclick="profRecharge()">రీచార్జ్</button>
                 </div>
 
-                <input type="text" id="astroSearch" class="input-field" placeholder="జ్యోతిష్కుడి పేరు లేదా భాష వెతకండి" style="margin:12px 0;" oninput="filterAstroList(this.value)">
-                <div class="section-heading">జ్యోతిష్కులను ఎంచుకోండి</div>
-                <div class="lang-chips" id="langChips"></div>
-                <div class="astro-tools">
-                    <select id="astroSort" class="select-field" onchange="setAstroSort(this.value)">
-                        <option value="rating">రేటింగ్ — ఎక్కువ నుంచి</option>
-                        <option value="priceLow">ధర — తక్కువ నుంచి</option>
-                        <option value="priceHigh">ధర — ఎక్కువ నుంచి</option>
-                        <option value="exp">అనుభవం — ఎక్కువ నుంచి</option>
-                    </select>
-                    <div class="lang-chips" id="priceChips"></div>
-                    <label class="avail-toggle"><input type="checkbox" id="astroOnlyOnline" onchange="setAstroOnlyOnline(this.checked)"> ఇప్పుడు అందుబాటులో ఉన్నవారు మాత్రమే</label>
-                </div>
                 <div class="astro-grid" id="astroGrid"></div>
             </div>
 
@@ -9007,19 +9019,33 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     const DENOMS = [100, 250, 500, 1000, 2000];
     // ============ చెల్లింపు గేట్‌వే కాన్ఫిగరేషన్ (నిజమైన Razorpay) ============
     // డెమో లేదు — కీ ఇవ్వకపోతే రీచార్జ్ జరగదు.
+    // ---------- చెల్లింపు కాన్ఫిగరేషన్ ----------
+    // కీ మరియు సర్వర్ URLలు "యజమాని సెట్టింగ్స్" నుంచి వస్తాయి (ఫుటర్ కాపీరైట్‌పై 5 నొక్కులు).
+    // ఇక్కడ ఖాళీగా ఉంచితే సెట్టింగ్స్‌లోని విలువలే వాడబడతాయి.
     const PAY_CONFIG = {
-        keyId: '',            // ఇక్కడ లేదా సెట్టింగ్స్‌లో మీ Razorpay Key ID (rzp_live_... / rzp_test_...)
-        createOrderUrl: '',   // మీ సర్వర్: POST {amount, currency} → {order_id}
-        verifyUrl: ''         // మీ సర్వర్: POST {razorpay_order_id, razorpay_payment_id, razorpay_signature} → {ok:true}
+        keyId: '',            // rzp_live_... లేదా rzp_test_... (సెట్టింగ్స్‌లో ఇవ్వడం సులభం)
+        createOrderUrl: '',   // ఉదా. https://lr-pay.<account>.workers.dev/create-order
+        verifyUrl: ''         // ఉదా. https://lr-pay.<account>.workers.dev/verify-payment
     };
+
+    // "/api/..." వంటి సాపేక్ష మార్గాలు, ఉదాహరణ డొమైన్లు పనికిరావు — అవి నిజమైన URLగా పరిగణించబడవు.
+    function isRealUrl(u) {
+        const v = String(u || '').trim();
+        if (!v) return false;
+        if (!/^https?:\/\//i.test(v)) return false;
+        if (/yourserver\.in|your-worker\.workers\.dev|example\.com|<|>/i.test(v)) return false;
+        return true;
+    }
     function payKey() {
-        return (PAY_CONFIG.keyId || getSettings().razorpayKey || '').trim();
+        return String(PAY_CONFIG.keyId || getSettings().razorpayKey || '').trim();
     }
     function payOrderUrl() {
-        return (PAY_CONFIG.createOrderUrl || getSettings().orderUrl || '').trim();
+        const u = PAY_CONFIG.createOrderUrl || getSettings().orderUrl || '';
+        return isRealUrl(u) ? String(u).trim() : '';
     }
     function payVerifyUrl() {
-        return (PAY_CONFIG.verifyUrl || getSettings().verifyUrl || '').trim();
+        const u = PAY_CONFIG.verifyUrl || getSettings().verifyUrl || '';
+        return isRealUrl(u) ? String(u).trim() : '';
     }
 
     const RECHARGE_GW = [
@@ -9038,7 +9064,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     // ఎంచుకున్న గేట్‌వే మాత్రమే హైలైట్ అయ్యి, క్రింద ఏది ఎంచుకున్నారో రాయబడుతుంది
     function syncGatewayChips() {
-        document.querySelectorAll('#gatewayChips .amount-chip').forEach(function (x) {
+        document.querySelectorAll('#gatewayChips .rc-method, #gatewayChips .amount-chip').forEach(function (x) {
             x.classList.toggle('active', x.dataset.gw === rechargeGateway);
         });
         const out = document.getElementById('gwPicked');
@@ -9061,11 +9087,26 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         if (custom) custom.value = String(rechargePick);
         syncGatewayChips();
         renderWallet();
+        updateRechargeSummary();
+        updatePayStatus();
         document.getElementById('rechargeModal').classList.add('open');
         document.body.style.overflow = 'hidden';
     }
 
     // డినామినేషన్ నొక్కగానే ఆ మొత్తం నమోదు గడిలో నింపబడుతుంది (మార్చుకోవచ్చు కూడా)
+    let rechargeBill = { amount: 0, gst: 0, discount: 0, payable: 0, coupon: '' };
+    function updateRechargeSummary() {
+        const custom = document.getElementById('rechargeCustom');
+        const amt = Math.max(0, parseInt(((custom && custom.value) || '').replace(/\D/g, ''), 10) || 0);
+        const gst = Math.round(amt * 0.18);
+        const payable = amt > 0 ? (amt + gst) : 0;
+        rechargeBill = { amount: amt, gst: gst, discount: 0, payable: payable, coupon: '' };
+        const set = function (id, v) { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set('rcAmount', '₹' + amt);
+        set('rcGst', '₹' + gst);
+        set('rcTotal', '₹' + payable);
+        return rechargeBill;
+    }
     function pickRecharge(v) {
         rechargePick = v;
         const custom = document.getElementById('rechargeCustom');
@@ -9073,6 +9114,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         document.querySelectorAll('#amountChips .amount-chip').forEach(function (el) {
             el.classList.toggle('active', parseInt(el.dataset.amt, 10) === v);
         });
+        updateRechargeSummary();
     }
 
     function onRechargeCustom() {
@@ -9082,6 +9124,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         document.querySelectorAll('#amountChips .amount-chip').forEach(function (el) {
             el.classList.toggle('active', v > 0 && parseInt(el.dataset.amt, 10) === v);
         });
+        updateRechargeSummary();
     }
 
     // చెల్లింపు విజయవంతంగా నిర్ధారణ అయిన తర్వాత మాత్రమే ఈ ఫంక్షన్ పిలవబడుతుంది.
@@ -9114,18 +9157,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     function doRecharge() {
-        const custom = document.getElementById('rechargeCustom');
-        let amount = rechargePick;
-        const typed = parseInt((custom.value || '').replace(/\D/g, ''), 10);
-        if (typed > 0) amount = typed;
-        if (!amount || amount < 10) { alert('దయచేసి కనీసం ₹10 ఇవ్వండి.'); return; }
-        if (!payKey()) {
-            alert('చెల్లింపు గేట్‌వే కాన్ఫిగర్ అవలేదు.\n\nసెట్టింగ్స్ → "Razorpay Key ID" లో మీ rzp_live_... కీ ఇవ్వండి. కీ ఇచ్చేవరకు డబ్బు జమ కాదు (డెమో జమ లేదు).');
-            closeRecharge();
-            openSettings();
+        const b = updateRechargeSummary();
+        if (!b.amount || b.amount < 10) {
+            alert('దయచేసి కనీసం ₹10 ఇవ్వండి.');
             return;
         }
-        payWithRazorpay(amount);
+        payWithRazorpay(b.payable);
     }
 
     function closeRecharge() {
@@ -9903,28 +9940,61 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         return rzpLoading;
     }
 
+    // గేట్‌వే చిప్ → Razorpay చెక్అవుట్‌లో ముందుగా తెరిచే విధానం
+    const GW_METHOD = {
+        upi: 'upi', upi2: 'upi', upiqr: 'upi', phonepe: 'upi',
+        card: 'card', netbanking: 'netbanking', paytm: 'wallet', wallet: 'wallet'
+    };
+
+    function updatePayStatus() {
+        const el = document.getElementById('payStatus');
+        if (!el) return;
+        const k = payKey(), o = payOrderUrl(), v = payVerifyUrl();
+        if (!k) {
+            el.textContent = '⚠ Razorpay Key ID ఇవ్వలేదు — ఫుటర్ కాపీరైట్‌పై 5 నొక్కులు → ⚙ యజమాని సెట్టింగ్స్.';
+            return;
+        }
+        const mode = k.indexOf('rzp_test') === 0 ? 'టెస్ట్' : 'లైవ్';
+        el.textContent = 'Razorpay ' + mode + ' మోడ్ · ' +
+            (o ? 'ఆర్డర్ సర్వర్ సెట్' : 'ఆర్డర్ సర్వర్ లేదు — నేరుగా చెక్అవుట్') +
+            (v ? ' · సిగ్నేచర్ నిర్ధారణ ఆన్' : ' · సిగ్నేచర్ నిర్ధారణ లేదు');
+    }
+
     function payWithRazorpay(amount) {
-        const key = payKey();
+        let key = payKey();
+        if (!key) {
+            alert('Razorpay Key ID ఇంకా ఇవ్వలేదు.\n\nఫుటర్ కాపీరైట్‌పై వరుసగా 5 సార్లు నొక్కి ⚙ యజమాని సెట్టింగ్స్ తెరవండి → "Razorpay Key ID" గడిలో rzp_test_... లేదా rzp_live_... పెట్టి సేవ్ చేయండి.\n\nఏ మొత్తం జమ కాలేదు.');
+            return;
+        }
+        if (key.indexOf('rzp_live') === 0 && location.protocol !== 'https:') {
+            alert('లైవ్ కీతో చెల్లింపు జరగాలంటే పేజీ https:// చిరునామా నుంచి తెరవాలి. ఇప్పుడు పేజీ "' + location.protocol + '" నుంచి నడుస్తోంది — Razorpay చెక్అవుట్ తెరవకపోవచ్చు.');
+        }
         loadRazorpayScript().then(function (ok) {
             if (!ok || !window.Razorpay) {
                 alert('Razorpay చెక్అవుట్ లోడ్ కాలేదు — ఇంటర్నెట్ కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి. ఏ మొత్తం జమ కాలేదు.');
                 return;
             }
-            const isTest = key.indexOf('rzp_test') === 0;
-            const orderUrl = payOrderUrl();
             const startCheckout = function (orderId) {
+                key = (key || '').trim();
+                if (!key) {
+                    alert('చెల్లింపు కీ అందలేదు — సెట్టింగ్స్ చూడండి. ఏ మొత్తం జమ కాలేదు.');
+                    return;
+                }
+                const isTest = key.indexOf('rzp_test') === 0;
                 const opts = {
                     key: key,
-                    amount: amount * 100,
+                    amount: Math.round(amount * 100),
                     currency: 'INR',
                     name: 'LR Astrology',
                     description: 'వాలెట్ రీచార్జ్' + (isTest ? ' (టెస్ట్ మోడ్)' : ''),
-                    prefill: { contact: '+91' + (astroState.mobile || '') },
-                    notes: { gateway: rechargeGateway },
-                    theme: { color: '#0369a1' },
-                    handler: function (resp) {
-                        finishPayment(amount, resp, isTest);
+                    prefill: {
+                        contact: (astroState && astroState.mobile) ? ('+91' + astroState.mobile) : '',
+                        method: GW_METHOD[rechargeGateway] || 'upi'
                     },
+                    notes: { gateway: rechargeGateway, source: 'wallet-recharge' },
+                    theme: { color: '#0369a1' },
+                    retry: { enabled: true, max_count: 3 },
+                    handler: function (resp) { finishPayment(amount, resp, isTest); },
                     modal: {
                         ondismiss: function () {
                             alert('చెల్లింపు రద్దు చేయబడింది — వాలెట్ బ్యాలెన్స్ మారలేదు.');
@@ -9934,22 +10004,33 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 if (orderId) opts.order_id = orderId;
                 const rzp = new window.Razorpay(opts);
                 rzp.on('payment.failed', function (resp) {
-                    alert('చెల్లింపు విఫలమైంది — వాలెట్‌లో ఏ మొత్తం జమ కాలేదు.\n' + ((resp.error && (resp.error.description || resp.error.reason)) || 'దయచేసి మళ్లీ ప్రయత్నించండి.'));
+                    const why = (resp && resp.error && (resp.error.description || resp.error.reason)) || 'దయచేసి మళ్లీ ప్రయత్నించండి.';
+                    alert('చెల్లింపు విఫలమైంది — వాలెట్‌లో ఏ మొత్తం జమ కాలేదు.\n' + why);
                 });
                 rzp.open();
             };
 
+            const orderUrl = payOrderUrl();
             if (!orderUrl) { startCheckout(''); return; }
-            // మీ సర్వర్‌లో ఆర్డర్ సృష్టించడం
+
+            // ఆర్డర్ సర్వర్ ఉంటే ఆర్డర్ సృష్టించి, లేకపోతే నేరుగా చెక్అవుట్.
             fetch(orderUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount: amount * 100, currency: 'INR' })
+                body: JSON.stringify({ amount: Math.round(amount * 100), amountRupees: amount, currency: 'INR' })
             }).then(function (r) { return r.json(); }).then(function (d) {
-                if (!d || !d.order_id) { alert('ఆర్డర్ సృష్టించడం విఫలమైంది — ఏ మొత్తం జమ కాలేదు.'); return; }
-                startCheckout(d.order_id);
+                if (!d || (!d.order_id && !d.orderId)) {
+                    console.warn('order create failed', d);
+                    alert('ఆర్డర్ సృష్టించడం విఫలమైంది — నేరుగా చెక్అవుట్ తెరుస్తున్నాం.' + (d && d.error ? '\n' + d.error : ''));
+                    startCheckout('');
+                    return;
+                }
+                key = String(d.keyId || d.key || d.key_id || key || '').trim();
+                startCheckout(d.order_id || d.orderId || '');
             }).catch(function (e) {
-                alert('ఆర్డర్ సర్వర్‌కు కనెక్ట్ అవ్వలేదు (' + e.message + ') — ఏ మొత్తం జమ కాలేదు.');
+                console.warn('order server unreachable', e);
+                alert('ఆర్డర్ సర్వర్ అందుబాటులో లేదు (' + e.message + ') — నేరుగా Razorpay చెక్అవుట్ తెరుస్తున్నాం. చెల్లింపు విజయవంతమైతే వాలెట్‌లో జమ అవుతుంది.');
+                startCheckout('');
             });
         });
     }
@@ -9958,7 +10039,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     function finishPayment(amount, resp, isTest) {
         const verifyUrl = payVerifyUrl();
         const credit = function (verified) {
-            creditWallet(amount, {
+            creditWallet((rechargeBill && rechargeBill.amount) ? rechargeBill.amount : amount, {
                 gateway: 'razorpay',
                 paymentId: resp.razorpay_payment_id,
                 orderId: resp.razorpay_order_id || '',
@@ -9966,7 +10047,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 test: isTest
             });
             closeRecharge();
-            alert((isTest ? 'టెస్ట్ మోడ్: ' : '') + '₹' + amount + ' వాలెట్‌లో జమ అయింది. ప్రస్తుత బ్యాలెన్స్ ₹' + (astroState.wallet || 0) + '. Payment ID: ' + resp.razorpay_payment_id);
+            alert((isTest ? 'టెస్ట్ మోడ్: ' : '') + '₹' + ((rechargeBill && rechargeBill.amount) ? rechargeBill.amount : amount) + ' వాలెట్‌లో జమ అయింది. ప్రస్తుత బ్యాలెన్స్ ₹' + (astroState.wallet || 0) + '. Payment ID: ' + resp.razorpay_payment_id);
         };
         if (!verifyUrl) { credit(false); return; }
         fetch(verifyUrl, {
@@ -10129,13 +10210,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
         <div class="input-group">
             <label class="input-label">Order API URL (ఐచ్ఛికం)</label>
-            <input type="url" id="setOrderUrl" class="input-field" placeholder="https://yourserver.in/api/create-order" autocomplete="off">
+            <input type="url" id="setOrderUrl" class="input-field" placeholder="https://lr-pay.workers.dev/create-order" autocomplete="off">
             <div class="hint-text">మీ సర్వర్ ఇక్కడ ఉంటే Razorpay ఆర్డర్ సృష్టించి, ఆ ఆర్డర్‌తో చెక్అవుట్ తెరుస్తుంది.</div>
         </div>
 
         <div class="input-group">
             <label class="input-label">Payment Verify URL (ఐచ్ఛికం)</label>
-            <input type="url" id="setVerifyUrl" class="input-field" placeholder="https://yourserver.in/api/verify-payment" autocomplete="off">
+            <input type="url" id="setVerifyUrl" class="input-field" placeholder="https://lr-pay.workers.dev/verify-payment" autocomplete="off">
             <div class="hint-text">సిగ్నేచర్ నిర్ధారణ జరిగిన తర్వాత మాత్రమే వాలెట్‌లో జమ అవుతుంది (సిఫార్సు చేయబడింది).</div>
         </div>
 
@@ -10223,25 +10304,36 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     <div class="recharge-card">
         <button type="button" class="consult-close" onclick="closeRecharge()" aria-label="మూసివేయి">&#10005;</button>
         <h3>వాలెట్ రీచార్జ్</h3>
-        <div class="hint-text">మీ వాలెట్‌లో డబ్బు జోడించండి. ప్రస్తుత బ్యాలెన్స్: <b id="rechargeBalance">₹0</b></div>
+        <div class="hint-text">ప్రస్తుత బ్యాలెన్స్: <b id="rechargeBalance">₹0</b></div>
+
         <div class="amount-chips" id="amountChips"></div>
         <div class="input-group">
-            <label class="input-label">రీఛార్జ్ అమౌంట్ (₹)</label>
+            <label class="input-label">రీచార్జ్ అమౌంట్ (₹)</label>
             <input type="number" id="rechargeCustom" class="input-field" placeholder="ఉదా. 750" min="10" step="10" inputmode="numeric" oninput="onRechargeCustom()">
-            <div class="hint-text" style="margin-top:6px;">మొత్తాన్ని నొక్కితే ఇక్కడ నింపబడుతుంది; కావాలంటే మీరే టైప్ చేయవచ్చు.</div>
         </div>
-        <div class="input-group">
-            <label class="input-label">చెల్లింపు గేట్‌వే</label>
-            <div class="amount-chips" id="gatewayChips">
-                <div class="amount-chip active" data-gw="upi" onclick="pickGateway('upi', this)">UPI</div>
-                <div class="amount-chip" data-gw="razorpay" onclick="pickGateway('razorpay', this)">Razorpay</div>
-                <div class="amount-chip" data-gw="phonepe" onclick="pickGateway('phonepe', this)">PhonePe</div>
-                <div class="amount-chip" data-gw="paytm" onclick="pickGateway('paytm', this)">Paytm</div>
-            </div>
-            <div class="gw-picked" id="gwPicked">ఎంపిక: UPI</div>
+
+        <div class="rc-bill">
+            <div class="rc-row"><span>రీచార్జ్ అమౌంట్</span><b id="rcAmount">₹0</b></div>
+            <div class="rc-row"><span>GST (18%)</span><b id="rcGst">₹0</b></div>
+            <div class="rc-row rc-total"><span>మొత్తం చెల్లించవలసినది</span><b id="rcTotal">₹0</b></div>
         </div>
-        <button type="button" class="primary-btn" onclick="doRecharge()">గేట్‌వే ద్వారా చెల్లించి రీచార్జ్ చేయండి</button>
-        <div class="hint-text" style="margin-top:12px;">🔒 చెల్లింపు Razorpay సురక్షిత చెక్అవుట్ ద్వారా జరుగుతుంది. చెల్లింపు విజయవంతమైన తర్వాత మాత్రమే వాలెట్‌లో జమ అవుతుంది.</div>
+
+        <label class="input-label">చెల్లింపు విధానం</label>
+        <div class="rc-methods" id="gatewayChips">
+            <div class="rc-method active" data-gw="upi" onclick="pickGateway('upi', this)"><span class="rc-ic gpay">G</span><span>GPay</span></div>
+            <div class="rc-method" data-gw="phonepe" onclick="pickGateway('phonepe', this)"><span class="rc-ic phonepe">Pe</span><span>PhonePe</span></div>
+            <div class="rc-method" data-gw="paytm" onclick="pickGateway('paytm', this)"><span class="rc-ic paytm">P</span><span>Paytm</span></div>
+            <div class="rc-method" data-gw="card" onclick="pickGateway('card', this)"><span class="rc-ic card">▭</span><span>Cards</span></div>
+            <div class="rc-method" data-gw="upi2" onclick="pickGateway('upi2', this)"><span class="rc-ic upi">UPI</span><span>UPI</span></div>
+            <div class="rc-method" data-gw="upiqr" onclick="pickGateway('upiqr', this)"><span class="rc-ic qr">▦</span><span>UPI QR</span></div>
+            <div class="rc-method" data-gw="netbanking" onclick="pickGateway('netbanking', this)"><span class="rc-ic bank">₹</span><span>Net Banking</span></div>
+            <div class="rc-method" data-gw="wallet" onclick="pickGateway('wallet', this)"><span class="rc-ic wallet">◍</span><span>Wallets</span></div>
+        </div>
+        <div class="gw-picked" id="gwPicked">ఎంపిక: UPI</div>
+        <div class="pay-status" id="payStatus"></div>
+
+        <button type="button" class="primary-btn rc-pay-btn" onclick="doRecharge()">చెల్లించి రీచార్జ్ చేయండి</button>
+        <div class="hint-text" style="margin-top:10px;">🔒 చెల్లింపు Razorpay సురక్షిత చెక్అవుట్ ద్వారా జరుగుతుంది. చెల్లింపు విజయవంతమైన తర్వాత మాత్రమే వాలెట్‌లో జమ అవుతుంది.</div>
     </div>
 </div>
 
@@ -10278,7 +10370,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         <button type="button" class="primary-btn" onclick="closeVisitorSettings(); showPage('astrologersPage')">సేవ్ చేసిన జాతక వివరాలు</button>
         <button type="button" class="primary-btn" onclick="clearVisitorData()">సేవ్ చేసిన డేటా తీసేయండి</button>
         <button type="button" class="primary-btn" onclick="closeVisitorSettings()">మూసివేయండి</button>
-        <div class="build-stamp">బిల్డ్ v2026.11.29-4 · visitor · నిజమైన Razorpay గేట్‌వే (డెమో లేదు)</div>
+        <div class="build-stamp">బిల్డ్ v2026.12.02-1 · visitor · Razorpay చెల్లింపు మరమ్మతు</div>
     </div>
 </div>
 
@@ -10472,7 +10564,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.11.29-4 visitor — real Razorpay gateway');
+console.info('LR Jyothishkulu build v2026.12.02-1 visitor — Razorpay payment fixed');
 </script>
 </body>
 </html>
