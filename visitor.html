@@ -10014,15 +10014,34 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             if (!orderUrl) { startCheckout(''); return; }
 
             // ఆర్డర్ సర్వర్ ఉంటే ఆర్డర్ సృష్టించి, లేకపోతే నేరుగా చెక్అవుట్.
+            const wantPaise = Math.round(amount * 100);
             fetch(orderUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ amount: Math.round(amount * 100), amountRupees: amount, currency: 'INR' })
+                // మూడు రూపాల్లో పంపుతున్నాం: amountPaise (ఖచ్చితమైనది, పైసలు),
+                // amountRupees మరియు amount (రూపాయలు). వర్కర్ ఏది చదివినా ₹12 కే ఆర్డర్ అవ్వాలి.
+                body: JSON.stringify({
+                    amount: amount,
+                    amountRupees: amount,
+                    amountPaise: wantPaise,
+                    currency: 'INR'
+                })
             }).then(function (r) { return r.json(); }).then(function (d) {
                 if (!d || (!d.order_id && !d.orderId)) {
                     console.warn('order create failed', d);
                     alert('ఆర్డర్ సృష్టించడం విఫలమైంది — నేరుగా చెక్అవుట్ తెరుస్తున్నాం.' + (d && d.error ? '\n' + d.error : ''));
                     startCheckout('');
+                    return;
+                }
+                // ఆర్డర్ మొత్తం వంద రెట్లు తేడా ఉంటే ఆపేయడం — తప్పు మొత్తం వసూలు కాకుండా.
+                const gotRaw = (d.amount !== undefined && d.amount !== null) ? d.amount
+                    : ((d.amountPaise !== undefined && d.amountPaise !== null) ? d.amountPaise : null);
+                const gotPaise = Number(gotRaw);
+                if (gotRaw !== null && isFinite(gotPaise) && gotPaise > 0 && gotPaise !== wantPaise) {
+                    console.warn('order amount mismatch', { wantPaise: wantPaise, gotPaise: gotPaise, resp: d });
+                    alert('ఆర్డర్ మొత్తం తేడాగా ఉంది — Razorpay ఆర్డర్ ₹' + (gotPaise / 100).toLocaleString('en-IN') +
+                        ', కావలసినది ₹' + amount.toLocaleString('en-IN') + '.\n\nచెల్లింపు ఆపివేయబడింది, ఏ మొత్తం జమ కాలేదు.\n' +
+                        'వర్కర్‌లో మొత్తాన్ని పైసలలో (amountPaise) తీసుకోవాలి — రూపాయలను మళ్లీ 100తో గుణించకూడదు.');
                     return;
                 }
                 key = String(d.keyId || d.key || d.key_id || key || '').trim();
