@@ -28,8 +28,12 @@ export default {
         }
       });
     }
-// 1. Razorpay Order Create Route
-    if (url.pathname === "/api/razorpay/create-order" && request.method === "POST") {
+
+    // 1. Razorpay Order Create Route
+    if (
+      (url.pathname === "/api/razorpay/create-order" || url.pathname === "/create-order") &&
+      request.method === "POST"
+    ) {
       if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
         return new Response(
           JSON.stringify({ error: "Razorpay keys not configured in Cloudflare" }),
@@ -96,6 +100,7 @@ export default {
         return new Response(
           JSON.stringify({
             orderId: orderData.id,
+            order_id: orderData.id,
             amount: orderData.amount,
             currency: orderData.currency,
             keyId: env.RAZORPAY_KEY_ID.trim()
@@ -124,7 +129,10 @@ export default {
     }
 
     // 2. Razorpay Payment Signature Verification Route
-    if (url.pathname === "/api/razorpay/verify-payment" && request.method === "POST") {
+    if (
+      (url.pathname === "/api/razorpay/verify-payment" || url.pathname === "/verify-payment") &&
+      request.method === "POST"
+    ) {
       if (!env.RAZORPAY_KEY_SECRET) {
         return new Response(
           JSON.stringify({ error: "RAZORPAY_KEY_SECRET not set" }),
@@ -159,6 +167,7 @@ export default {
 
         return new Response(
           JSON.stringify({
+            ok: isValid,
             verified: isValid,
             paymentId: razorpay_payment_id,
             orderId: razorpay_order_id
@@ -184,48 +193,7 @@ export default {
         );
       }
     }
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>
-async function startVisitorRecharge(amountRupees) {
-  const res = await fetch("/api/razorpay/create-order", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ amount: amountRupees, purpose: "visitor_wallet_recharge" })
-  });
-  const order = await res.json();
-  if (!res.ok || !order.orderId) {
-    alert("ఆర్డర్ ప్రారంభించడంలో సమస్య వచ్చింది.");
-    return;
-  }
 
-  const options = {
-    key: order.keyId,
-    amount: order.amount,
-    currency: order.currency,
-    name: "LR Astrology",
-    description: "వాలెట్ రీఛార్జ్",
-    order_id: order.orderId,
-    handler: async function (response) {
-      const verifyRes = await fetch("/api/razorpay/verify-payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(response)
-      });
-      const verifyData = await verifyRes.json();
-      if (verifyData.verified) {
-        alert("చెల్లింపు విజయవంతమైంది! Payment ID: " + verifyData.paymentId);
-        // ఇక్కడ మీ వాలెట్ బ్యాలెన్స్ పెంచే కోడ్ జత చేయండి
-      } else {
-        alert("చెల్లింపు నిర్ధారణ విఫలమైంది.");
-      }
-    },
-    theme: { color: "#b71c1c" }
-  };
-
-  const rzp = new Razorpay(options);
-  rzp.open();
-}
-</script>
     if (url.pathname === "/api/agora-token") {
       const channel = (url.searchParams.get("channel") || "astrology-room").trim();
       const uidStr = (url.searchParams.get("uid") || "0").trim();
