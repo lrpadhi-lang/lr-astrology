@@ -960,7 +960,7 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600);
 }
-function go(id){ S.screen = id; render(); try{ window.scrollTo(0,0); }catch(e){} }
+function go(id){ S.screen = id; render(); try{ window.scrollTo(0,0); }catch(e){} if(S.unlocked && S.online) startCallPolling(); }
 function showOnly(id){
   Array.prototype.forEach.call(screens.querySelectorAll('.screen'), function(el){
     el.classList.toggle('on', el.id === 'scr-' + id);
@@ -1324,13 +1324,103 @@ function pendingConsult(){
   return null;
 }
 
+/* ---------- call worker: lets a visitor's phone ring this phone ---------- */
+var callChannel = '', callId = '', callPoll = null, callSeenAt = 0;
+var agoraClient = null, agoraMic = null;
+
+function sharedSettings(){
+  try{ return JSON.parse(localStorage.getItem('lrAppSettings') || '{}') || {}; }catch(e){ return {}; }
+}
+function callBase(){
+  var shared = sharedSettings();
+  var u = (S.settings && S.settings.callUrl) ? String(S.settings.callUrl) : (shared.callUrl || '');
+  return u.replace(/\/+$/, '');
+}
+function wPost(path, body){
+  var base = callBase();
+  if(!base) return Promise.resolve(null);
+  return fetch(base + path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})})
+    .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+}
+function startCallPolling(){
+  if(callPoll) return;
+  callSeenAt = Date.now();
+  callPoll = setInterval(function(){
+    var base = callBase();
+    if(!base || !S.online || !S.unlocked || S.call) return;
+    var id = (S.astro && S.astro.id) ? S.astro.id : '';
+    if(!id) return;
+    fetch(base + '/call/pending?astrologerId=' + encodeURIComponent(id) + '&since=' + callSeenAt, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.calls || !d.calls.length){ if(d && d.now) callSeenAt = d.now; return; }
+        var req = d.calls[d.calls.length-1];
+        callSeenAt = d.now || Date.now();
+        if(S.call || overlay.classList.contains('on')) return;
+        showIncoming(req);
+      }).catch(function(){});
+  }, 3000);
+}
+
+/* ---------- Agora voice ---------- */
+function loadAgoraSdk(){
+  return new Promise(function(resolve, reject){
+    if(window.AgoraRTC){ resolve(window.AgoraRTC); return; }
+    var sc = document.createElement('script');
+    sc.src = 'https://download.agora.io/sdk/web/AgoraRTC_N-production.js';
+    sc.async = true;
+    sc.onload = function(){ window.AgoraRTC ? resolve(window.AgoraRTC) : reject(new Error('sdk')); };
+    sc.onerror = function(){ reject(new Error('sdk')); };
+    document.head.appendChild(sc);
+  });
+}
+function joinAgora(channel){
+  var shared = sharedSettings();
+  var appId = (S.settings && S.settings.appId) ? String(S.settings.appId).trim() : String(shared.agoraId || '7f4dc900a68d4b769cf31d7f664a6678').trim();
+  if(!appId || !channel) return;
+  loadAgoraSdk().then(function(AgoraRTC){
+    var uid = Math.floor(Math.random()*100000)+1;
+    var client = AgoraRTC.createClient({mode:'rtc', codec:'vp8'});
+    agoraClient = client;
+    var tokenP = callBase()
+      ? fetch(callBase() + '/token?channel=' + encodeURIComponent(channel) + '&uid=' + uid)
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(j){ return (j && j.token) ? j.token : null; })
+          .catch(function(){ return null; })
+      : Promise.resolve(null);
+    return tokenP.then(function(token){
+      return client.join(appId, channel, token, uid);
+    }).then(function(){
+      return AgoraRTC.createMicrophoneAudioTrack();
+    }).then(function(mic){
+      agoraMic = mic;
+      return client.publish([mic]);
+    }).then(function(){
+      client.on('user-published', function(user, mediaType){
+        client.subscribe(user, mediaType).then(function(){
+          if(mediaType === 'audio' && user.audioTrack) user.audioTrack.play();
+        });
+      });
+    });
+  }).catch(function(e){ console.warn('agora join failed', e && e.message); });
+}
+function leaveAgora(){
+  try{ if(agoraMic){ agoraMic.stop(); agoraMic.close(); } }catch(e){}
+  try{ if(agoraClient){ agoraClient.leave(); agoraClient.removeAllListeners(); } }catch(e){}
+  agoraMic = null; agoraClient = null;
+}
+
 function showIncoming(req){
   var c = req
     ? { id:'c_' + (req.at || Date.now()),
         name: req.mobile ? ('కస్టమర్ ' + String(req.mobile).slice(-4)) : 'కస్టమర్',
         mobile: req.mobile || '' }
     : CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
-  S.call = {customer:c, seconds:0, muted:false, connected:false, phase:'ringing'};
+  S.call = {customer:c, seconds:0, muted:false, connected:false, phase:'ringing',
+            channel: (req && req.channel) ? req.channel : '',
+            callId: (req && req.callId) ? req.callId : ''};
+  callChannel = (req && req.channel) ? req.channel : '';
+  callId = (req && req.callId) ? req.callId : '';
   overlay.innerHTML = '<div class="full"><div class="callscr">'
     + '<div style="font-size:15px;color:var(--wheat)">ఇన్‌కమింగ్ కాల్</div>'
     + '<div class="avatar ring" style="margin:14px 0 10px">'+esc(c.name.trim().charAt(0))+'</div>'
@@ -1356,6 +1446,8 @@ function acceptCall(){
   if(!S.call) return;
   clearTimeout(ringTimeout);
   ringStop();
+  if(callId) wPost('/call/accept', {callId: callId, astrologerId: (S.astro && S.astro.id) || ''});
+  joinAgora(callChannel);
   S.call.phase = 'in';
   S.call.connected = true;
   callStartAt = Date.now();
@@ -1382,6 +1474,9 @@ function acceptCall(){
 function finishCall(status){
   if(!S.call) return;
   var call = S.call;
+  if(callId) wPost('/call/end', {callId: callId, by: 'astrologer', seconds: call.seconds || 0});
+  callId = ''; callChannel = '';
+  leaveAgora();
   S.call = null;
   clearInterval(callTimer); callTimer = null;
   clearTimeout(ringTimeout);
