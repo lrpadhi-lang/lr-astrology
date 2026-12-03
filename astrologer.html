@@ -1333,7 +1333,7 @@ function sharedSettings(){
 }
 function callBase(){
   var shared = sharedSettings();
-  var u = (S.settings && S.settings.callUrl) ? String(S.settings.callUrl) : (shared.callUrl || '');
+  var u = (S.settings && S.settings.callUrl) ? String(S.settings.callUrl) : (shared.callUrl || 'https://lr-call.lrpadhi.workers.dev');
   return u.replace(/\/+$/, '');
 }
 function wPost(path, body){

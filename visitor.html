@@ -9521,7 +9521,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  function callUrlBase() {
  const s = getSettings();
- return String(s.callUrl || '').replace(/\/+$/, '');
+ return String(s.callUrl || 'https://lr-call.lrpadhi.workers.dev').replace(/\/+$/, '');
  }
  async function callPost(path, body) {
  const base = callUrlBase();

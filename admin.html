@@ -441,7 +441,7 @@ function renderHome(){
     + '<label class="f">Agora App ID</label>'
     + '<input class="i" id="cs-appid" type="text" placeholder="32 characters" value="' + esc(cs.agoraId || '7f4dc900a68d4b769cf31d7f664a6678') + '">'
     + '<label class="f">Call worker URL</label>'
-    + '<input class="i" id="cs-callurl" type="text" placeholder="https://lr-call.workers.dev" value="' + esc(cs.callUrl || '') + '">'
+    + '<input class="i" id="cs-callurl" type="text" placeholder="https://lr-call.workers.dev" value="' + esc(cs.callUrl || 'https://lr-call.lrpadhi.workers.dev') + '">'
     + '<div class="btn-row" style="margin-top:10px"><button class="btn block green" data-act="savecall">Save call setup</button></div>'
     + '<p class="muted" style="margin:8px 0 0;font-size:13px">The App ID is public. Keep the Agora certificate in the worker only.</p>'
     + '</div>';
