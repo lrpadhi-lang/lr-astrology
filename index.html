@@ -879,6 +879,15 @@
         }
 
         .action-row-jk .save-btn,
+        .action-row-jk .reset-btn {
+            flex: 1 1 0; width: auto; min-width: 0; margin: 0;
+            padding: 13px 8px !important; border-radius: 14px !important;
+            font-size: 0.92rem !important; font-weight: 800; line-height: 1.2;
+            white-space: nowrap; cursor: pointer;
+            background-image: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+            color: #ffffff !important; border: none !important;
+            box-shadow: 0 5px 14px rgba(217, 119, 6, 0.28) !important;
+        }
         .action-row-jk .primary-btn {
             flex: 1 1 0;
             width: auto;
@@ -3966,7 +3975,7 @@
                 <div class="row-split">
                     <div class="input-group" style="flex: 1.3;">
                         <label class="input-label">పూర్తి పేరు</label>
-                        <input type="text" id="inName" class="input-field" placeholder="పూర్తి పేరు" value="సూర్యారాం">
+                        <input type="text" id="inName" class="input-field" placeholder="మీ పూర్తి పేరును టైప్ చేయండి" value="సూర్యారాం">
                     </div>
                     <div class="input-group" style="flex: 1;">
                         <label class="input-label">లింగం</label>
@@ -4009,7 +4018,7 @@
                 </div>
                 <div class="input-group">
                     <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
-                    <input type="text" id="inCityInput" class="input-field" placeholder="ప్రపంచంలోని ఏ గ్రామం లేదా నగరం పేరైనా టైప్ చేయండి..." value="ముఖలింగం, శ్రీకాకుళం, ఆంధ్రప్రదేశ్" oninput="debouncedGlobalSearch('in')" autocomplete="off">
+                    <input type="text" id="inCityInput" class="input-field" placeholder="గ్రామం లేదా పట్నం పేరు ఎంటర్ చేయండి" value="ముఖలింగం, శ్రీకాకుళం, ఆంధ్రప్రదేశ్" oninput="debouncedGlobalSearch('in')" autocomplete="off">
                     <div id="inCitySuggestions" class="autocomplete-list"></div>
                 </div>
 
@@ -4045,6 +4054,7 @@
                 <div class="action-row action-row-jk">
                     <button type="button" class="save-btn" onclick="saveBirthDetails()">💾 Save</button>
                     <button type="button" class="primary-btn" onclick="generateHoroscope()">✨ జాతకం చూపించు</button>
+                    <button type="button" class="reset-btn" onclick="resetJatakamForm()">↺ రీసెట్</button>
                 </div>
             </div>
 
@@ -5534,6 +5544,33 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         refreshI18n();
     }
 
+
+    function resetJatakamForm() {
+        try {
+            const now = new Date();
+            const set = function (id, v) { const e = document.getElementById(id); if (e) e.value = v; };
+            set('inName', '');
+            set('inMobile', '');
+            set('inCityInput', '');
+            set('inDay', now.getDate());
+            set('inMonth', now.getMonth() + 1);
+            set('inYear', now.getFullYear());
+            set('inHour', now.getHours());
+            set('inMin', now.getMinutes());
+            const g = document.getElementById('inGender'); if (g) g.selectedIndex = 0;
+            const c = document.getElementById('inCountry'); if (c) c.value = 'IN';
+            const la = document.getElementById('inLat'); if (la) la.value = '18.5900';
+            const lo = document.getElementById('inLon'); if (lo) lo.value = '83.9900';
+            const tz = document.getElementById('inTz'); if (tz) tz.value = '5.5';
+            const rb = document.getElementById('resultsBox'); if (rb) rb.style.display = 'none';
+            const pb = document.getElementById('phalaBody'); if (pb) pb.innerHTML = '';
+            const badge = document.getElementById('inCoordsSummaryText');
+            if (badge) badge.innerText = '18.59° N, 83.99° E';
+            try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
+            const nm = document.getElementById('inName'); if (nm) nm.focus();
+        } catch (e) { }
+    }
+
     function saveBirthDetails() {
         let name = document.getElementById('inName').value.trim();
         if (!name) {
@@ -5636,15 +5673,15 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             const callRow = mob
                 ? '<a href="tel:' + mob + '" class="saved-call" onclick="event.stopPropagation()">📞 ' + mob + '</a>'
                 : '<span class="saved-call saved-call-empty">📞 —</span>';
-            return '<div class="saved-card">'
+            return '<div class="saved-card" style="cursor:pointer;" onclick="loadSavedProfile(' + p.id + ')">'
                 + '<div class="saved-serial">' + (p.serial || '') + '</div>'
                 + '<div class="saved-body">'
                 + '<div class="saved-name">' + (p.name || '') + '</div>'
                 + '<div class="saved-addr">' + (p.city || '') + '</div>'
                 + '<div class="saved-meta">' + p.day + '-' + p.month + '-' + p.year + ' · ' + p.hour + ':' + p.min + '</div>'
                 + '<div class="saved-foot">' + callRow
-                + '<button type="button" class="saved-kundali" onclick="loadSavedProfile(' + p.id + ')" title="' + L4('జాతకం చూడండి', 'Open horoscope', 'कुंडली देखें', 'ଜାତକ ଦେଖନ୍ତୁ') + '">🪔 ' + L4('జాతకం', 'Chart', 'कुंडली', 'ଜାତକ') + '</button>'
-                + '<button type="button" class="saved-del" onclick="deleteSavedFromDiary(' + p.id + ')">🗑</button>'
+                + '<button type="button" class="saved-kundali" onclick="event.stopPropagation(); loadSavedProfile(' + p.id + ')" title="' + L4('జాతకం చూడండి', 'Open horoscope', 'कुंडली देखें', 'ଜାତକ ଦେଖନ୍ତୁ') + '">🪔 ' + L4('జాతకం', 'Chart', 'कुंडली', 'ଜାତକ') + '</button>'
+                + '<button type="button" class="saved-del" onclick="event.stopPropagation(); deleteSavedFromDiary(' + p.id + ')">🗑</button>'
                 + '</div></div></div>';
         }).join('');
         try { if (typeof odiyaPass === 'function') odiyaPass(host); } catch (e) { }
@@ -5658,8 +5695,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     function loadSavedProfile(id) {
         let existing = JSON.parse(localStorage.getItem('vedic_saved_profiles') || '[]');
-        let p = existing.find(item => item.id === id);
-        if (!p) return;
+        let p = existing.find(function (item) { return String(item.id) === String(id); });
+        if (!p) { p = existing.find(function (item) { return Number(item.id) === Number(id); }); }
+        if (!p) {
+            alert(L4('ఈ జాతకం వివరాలు దొరకలేదు — మళ్లీ సేవ్ చేయండి.', 'This saved horoscope could not be found — please save it again.', 'यह सहेजी गई कुंडली नहीं मिली — कृपया दोबारा सहेजें।', 'ଏହି ସଞ୍ଚିତ ଜାତକ ମିଳିଲା ନାହିଁ — ପୁଣି ସଞ୍ଚୟ କରନ୍ତୁ।'));
+            return;
+        }
 
         document.getElementById('inName').value = p.name;
         document.getElementById('inGender').value = p.gender;
@@ -5678,6 +5719,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         updateCoordsBadge(parseFloat(p.lat), parseFloat(p.lon));
         if (typeof closeDrawer === 'function') closeDrawer();
         showPage('jatakamPage');
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
         generateHoroscope();
         const rb = document.getElementById('resultsBox');
         if (rb) rb.scrollIntoView({ behavior: 'smooth' });
@@ -11461,6 +11503,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఫోన్ : ____________': 'Phone : ____________',
             'జాతకుని వ్యక్తిగత మొబైల్ నంబర్': 'Jataka person\'s personal mobile number',
             'మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.': 'If your place does not appear in the list, type the name of a village or town near you — latitude, longitude and time zone are set automatically.',
+            'మీ పూర్తి పేరును టైప్ చేయండి': 'Type your full name',
+            'గ్రామం లేదా పట్నం పేరు ఎంటర్ చేయండి': 'Enter the village or town name',
+            '↺ రీసెట్': '↺ Reset',
         },
         hi: {
             'హోమ్': 'होम',
@@ -12428,6 +12473,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఫోన్ : ____________': 'फ़ोन : ____________',
             'జాతకుని వ్యక్తిగత మొబైల్ నంబర్': 'जातक का व्यक्तिगत मोबाइल नंबर',
             'మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.': 'यदि आपका स्थान सूची में न दिखे, तो अपने पास के गाँव या कस्बे का नाम लिखें — अक्षांश, देशांतर और टाइम ज़ोन स्वतः सेट हो जाएंगे।',
+            'మీ పూర్తి పేరును టైప్ చేయండి': 'अपना पूरा नाम लिखें',
+            'గ్రామం లేదా పట్నం పేరు ఎంటర్ చేయండి': 'गाँव या कस्बे का नाम लिखें',
+            '↺ రీసెట్': '↺ रीसेट',
         },
         or: {
             'హోమ్': 'ହୋମ୍',
@@ -13397,6 +13445,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             'ఫోన్ : ____________': 'ଫୋନ : ____________',
             'జాతకుని వ్యక్తిగత మొబైల్ నంబర్': 'ଜାତକଙ୍କ ବ୍ୟକ୍ତିଗତ ମୋବାଇଲ ନମ୍ବର',
             'మీ ప్రదేశం జాబితాలో కనిపించకపోతే, మీ ఊరికి దగ్గరలో ఉన్న గ్రామం లేదా పట్టణం పేరు టైప్ చేయండి — అక్షాంశం, రేఖాంశం, టైమ్ జోన్ ఆటోమేటిక్‌గా సెట్ అవుతాయి.': 'ଯଦି ଆପଣଙ୍କ ସ୍ଥାନ ତାଲିକାରେ ନ ଦେଖାଯାଏ, ତେବେ ଆପଣଙ୍କ ପାଖ ଗାଁ କିମ୍ବା ସହରର ନାମ ଲେଖନ୍ତୁ — ଅକ୍ଷାଂଶ, ରେଖାଂଶ ଓ ଟାଇମ ଜୋନ ସ୍ୱୟଂ ସେଟ ହେବ।',
+            'మీ పూర్తి పేరును టైప్ చేయండి': 'ଆପଣଙ୍କ ପୂର୍ଣ୍ଣ ନାମ ଲେଖନ୍ତୁ',
+            'గ్రామం లేదా పట్నం పేరు ఎంటర్ చేయండి': 'ଗାଁ କିମ୍ବା ସହରର ନାମ ଲେଖନ୍ତୁ',
+            '↺ రీసెట్': '↺ ରିସେଟ',
         }
     };
 
