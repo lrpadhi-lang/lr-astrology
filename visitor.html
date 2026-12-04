@@ -4796,7 +4796,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const hasAstro = (typeof Astronomy !== 'undefined' && Astronomy.GeoVector && Astronomy.Rotation_EQJ_ECT);
  let astroDt = null;
 
+ let astroOk = false;
  if (hasAstro) {
+ try {
  const utMs = Date.UTC(1970, 0, 1) + ((jd - 2440587.5) * 86400000);
  const dt = new Date(utMs);
  astroDt = dt;
@@ -4830,7 +4832,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  rahuNirayana = norm360(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T
  + (T * T * T) / 467441 - (T * T * T * T) / 60616000 - ayanamsha);
  ketuNirayana = norm360(rahuNirayana + 180);
- } else {
+
+ astroOk = true;
+ } catch (e) { console.warn('Astronomy engine failed, using built-in math', e && e.message); astroOk = false; }
+ }
+ if (!astroOk) {
+
 
  const legacy = (function () {
  let L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
@@ -4923,7 +4930,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  let gmst;
- if (hasAstro && astroDt) {
+ if (hasAstro && astroOk && astroDt) {
  gmst = norm360(Astronomy.SiderealTime(astroDt) * 15);
  } else {
  gmst = norm360(280.46061837 + 360.98564736629 * d2000 + 0.000387933 * T * T);

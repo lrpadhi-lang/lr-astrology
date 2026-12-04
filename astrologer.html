@@ -1159,19 +1159,40 @@ function orderRow(o){
    ========================================================= */
 function renderOrders(){
   var el = document.getElementById('scr-orders');
-  var list = myOrders().slice().reverse();
-  var html = '<h1>ఆర్డర్లు</h1>';
-  if(!list.length){
-    html += '<div class="card"><p class="muted" style="margin:0">ఇంకా ఆర్డర్లు లేవు.</p></div>';
+  var tab = S.orderTab || 'chat';
+  var tabs = [['wait','వెయిట్‌లిస్ట్'],['chat','చాట్'],['call','కాల్'],['mall','ఆస్ట్రోమాల్']];
+
+  var html = '<div class="row" style="gap:8px;margin-bottom:10px">'
+    + tabs.map(function(t){
+        return '<button class="btn sm ' + (tab===t[0]?'':'ghost') + '" data-ordertab="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
+
+  var cutoff = Date.now() - 3*86400000;
+  var all = myOrders().filter(function(o){ return new Date(o.start).getTime() >= cutoff; });
+  var list = all.filter(function(o){
+    if(tab === 'call') return o.type === 'call';
+    if(tab === 'chat') return o.type === 'chat';
+    return false;
+  }).slice().reverse();
+
+  if(tab === 'wait' || tab === 'mall'){
+    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">'
+      + (tab === 'wait' ? 'వెయిట్‌లిస్ట్‌లో ఎవరూ లేరు.' : 'ఆస్ట్రోమాల్‌లో ఇంకా ఆర్డర్లు లేవు.')
+      + '</p></div>';
+  } else if(!list.length){
+    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">గత 3 రోజుల్లో ఆర్డర్లు లేవు.</p></div>';
   } else {
     html += '<div class="card">' + list.map(function(o){
+      var cust = (o.customerName || (CUSTOMERS.filter(function(x){return x.id===o.customerId;})[0]||{}).name || 'కస్టమర్');
       return '<div class="stat"><span class="k">'
-        + '<b style="color:var(--sand)">'+esc((CUSTOMERS.filter(function(x){return x.id===o.customerId;})[0]||{}).name || 'కస్టమర్')+'</b><br>'
+        + '<b style="color:var(--sand)">'+esc(cust)+'</b>'
         + '<span style="font-size:13px">'+esc(fmtDT(o.start))+' · నిడివి '+mmss(o.seconds)+'</span><br>'
         + '<span style="font-size:13px">మొత్తం '+rupee(o.amount)+' · కమిషన్ '+rupee(o.commission)+'</span></span>'
         + '<span class="v">'+rupee(o.astrologerShare)+'<br>'+statusChip(o.status)+'</span></div>';
     }).join('') + '</div>';
   }
+
+  html += '<div class="muted" style="text-align:center;font-size:13px;margin-top:8px">గత 3 రోజుల డేటా మాత్రమే చూపబడుతుంది.</div>';
   el.innerHTML = html;
 }
 
@@ -1381,24 +1402,35 @@ function wPost(path, body){
   return fetch(base + path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})})
     .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
 }
+var seenCalls = {};
 function startCallPolling(){
   if(callPoll) return;
-  callSeenAt = Date.now();
-  callPoll = setInterval(function(){
+  var tick = function(){
     var base = callBase();
-    if(!base || !S.online || !S.unlocked || S.call) return;
+    if(!base || !S.unlocked) return;
     var id = (S.astro && S.astro.id) ? S.astro.id : '';
     if(!id) return;
-    fetch(base + '/call/pending?astrologerId=' + encodeURIComponent(id) + '&since=' + callSeenAt, {cache:'no-store'})
+    fetch(base + '/call/pending?astrologerId=' + encodeURIComponent(id), {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
-        if(!d || !d.calls || !d.calls.length){ if(d && d.now) callSeenAt = d.now; return; }
-        var req = d.calls[d.calls.length-1];
-        callSeenAt = d.now || Date.now();
+        if(!d || !d.calls || !d.calls.length) return;
+        var req = null;
+        for(var i = d.calls.length - 1; i >= 0; i--){
+          var c = d.calls[i];
+          if(c && c.callId && !seenCalls[c.callId]){ req = c; break; }
+        }
+        if(!req) return;
+        seenCalls[req.callId] = true;
         if(S.call || overlay.classList.contains('on')) return;
-        showIncoming(req);
+        if(req.type === 'chat'){
+          if(S.chatOnline) openChatPanel(req.callId, (req.customer && req.customer.name) || 'కస్టమర్', req.channel || '', req.customer || {});
+          return;
+        }
+        if(S.online) showIncoming(req);
       }).catch(function(){});
-  }, 3000);
+  };
+  callPoll = setInterval(tick, 2500);
+  tick();
 }
 
 /* ---------- Agora voice ---------- */
@@ -1486,9 +1518,9 @@ function openChatPanel(id, name, channel, cust){
     + '</div>'
     + '<button class="cbtn end" id="btn-chatclose" style="padding:6px 14px">మూసివేయి</button></div>'
     + '<div id="chatList" style="width:100%;flex:1;overflow-y:auto;margin:12px 0;text-align:left"></div>'
-    + '<div class="row" style="width:100%;gap:8px">'
-    +   '<input id="chatInput" class="i grow" placeholder="సందేశం రాయండి" style="background:#fff">'
-    +   '<button class="cbtn answer" id="btn-chatsend" style="padding:10px 16px">పంపండి</button>'
+    + '<div class="row" style="width:100%;gap:8px;align-items:stretch">'
+    +   '<input id="chatInput" class="i grow" placeholder="సందేశం రాయండి…" style="background:#fff;border-radius:22px;padding:12px 16px">'
+    +   '<button class="cbtn answer" id="btn-chatsend" style="padding:10px 18px;border-radius:22px">పంపండి</button>'
     + '</div></div></div>';
   overlay.classList.add('on');
   chatLoad();
@@ -1507,11 +1539,16 @@ function chatLoad(){
       if(!box) return;
       box.innerHTML = d.messages.map(function(m){
         var mine = m.from === 'astro';
-        return '<div style="margin:6px 0;text-align:' + (mine ? 'right' : 'left') + '">'
-          + '<span style="display:inline-block;max-width:80%;padding:8px 12px;border-radius:12px;'
-          + 'background:' + (mine ? '#2f3a6b' : '#fff') + ';color:' + (mine ? '#fff' : '#3f2a1a') + ';font-size:15px">'
-          + esc(m.text) + '</span></div>';
-      }).join('');
+        var t = new Date(m.at);
+        var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+        return '<div style="margin:8px 0;text-align:' + (mine ? 'right' : 'left') + '">'
+          + '<span style="display:inline-block;max-width:82%;padding:9px 13px;border-radius:14px;'
+          + 'background:' + (mine ? '#2f3a6b' : '#fff') + ';color:' + (mine ? '#fff' : '#3f2a1a') + ';'
+          + 'font-size:15px;line-height:1.5;text-align:left">'
+          + esc(m.text)
+          + '<span style="display:block;font-size:11px;opacity:.7;margin-top:3px;text-align:right">' + hh + '</span>'
+          + '</span></div>';
+      }).join('') || '<div class="muted" style="text-align:center;padding:20px 0;color:var(--wheat)">ఇంకా సందేశాలు లేవు</div>';
       box.scrollTop = box.scrollHeight;
     }).catch(function(){});
 }
@@ -1665,11 +1702,12 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-chatsend,#btn-chatclose') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-chatsend,#btn-chatclose') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
 
+  if(el.hasAttribute('data-ordertab')){ S.orderTab = el.getAttribute('data-ordertab'); render(); return; }
   if(el.id === 'btn-chatsend'){ chatSend(); return; }
   if(el.id === 'btn-chatclose'){ closeChatPanel(); return; }
   if(el.id === 'btn-accept'){ acceptCall(); return; }
