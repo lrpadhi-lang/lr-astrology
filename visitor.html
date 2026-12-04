@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>LR Astrologers — Consultation platform</title>
+ <title>LR జ్యోతిష్కులు — సంప్రదింపు వేదిక</title>
  <meta name="description" content="LR Astrology — Telugu Vedic astrology platform. Birth Kundli, Navamsa, Vimsottari Dashas, daily Panchangam, Gochara and auspicious Muhurtams — with accurate planetary calculation.">
  <meta name="theme-color" content="#2f3a6b">
  <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
  <meta property="og:site_name" content="LR Astrology">
  <meta property="og:title" content="LR Astrology — Vedic Astrology Platform">
  <meta property="og:description" content="Horoscope, Panchangam, Gochara, Muhurtam — on one platform.">
- <meta property="og:locale" content="en_IN">
+ <meta property="og:locale" content="te_IN">
  <link rel="icon" href="assets/icon-192.png" sizes="192x192">
  <link rel="apple-touch-icon" href="assets/icon-192.png">
  <link rel="manifest" href="manifest.webmanifest">
@@ -3382,6 +3382,7 @@
  .ac2-avatar { width:62px; height:62px; border-radius:50%; background:#fdf7ec; border:2px solid rgba(201,162,39,.5); display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:800; color:#b3221f; }
  .ac2-rate { font-size:0.7rem; color:#6f4a2e; font-weight:800; margin-top:4px; }
  .ac2-mid { flex:1; min-width:0; }
+ .new-badge { display:inline-block; background:#b3221f; color:#fff; font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:6px; vertical-align:middle; margin-left:4px; }
  .ac2-name { font-weight:800; color:#3f2a1a; font-size:0.95rem; }
  .ac2-spec { font-size:0.76rem; color:#7a6250; margin-top:2px; }
  .ac2-langs { font-size:0.74rem; color:#8b5e3c; margin-top:2px; }
@@ -3623,39 +3624,39 @@
 <aside id="siteDrawer" class="site-drawer" aria-hidden="true" aria-label="Main Menu">
  <div class="drawer-head">
  <span class="brand-name">LR Astrology</span>
- <span class="brand-tag">Vedic Astrology Platform</span>
+ <span class="brand-tag">వేద జ్యోతిష్య వేదిక</span>
  <button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="Close">&#10005;</button>
  </div>
 
  <div class="drawer-user" id="drawerUser">
- <strong>You are not logged in</strong>
- Login to save horoscope details.
+ <strong>మీరు లాగిన్ అవలేదు</strong>
+ జాతక వివరాలను సేవ్ చేయడానికి లాగిన్ చేయండి.
  </div>
 
  <nav class="drawer-nav">
  <div class="drawer-sep"></div>
- <a class="drawer-link" onclick="ppOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> Profile &amp; Settings</a>
-            <a class="drawer-link" onclick="ppBooksOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8 7h7"/><path d="M8 11h7"/></svg> Books</a>
+ <a class="drawer-link" onclick="ppOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> ప్రొఫైల్ &amp; సెట్టింగ్స్</a>
+            <a class="drawer-link" onclick="ppBooksOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8 7h7"/><path d="M8 11h7"/></svg> పుస్తకాలు</a>
  </nav>
 
- <div class="drawer-foot">© 2026 LR Astrology<br>Astrology results are indicative only.</div>
+ <div class="drawer-foot">© 2026 LR Astrology<br>జ్యోతిష్య ఫలితాలు కేవలం సూచిక మాత్రమే.</div>
 </aside>
 
 <div id="loginModal" class="login-modal" onclick="if (event.target === this) closeLogin()">
  <div class="login-card">
  <button type="button" class="login-close" onclick="closeLogin()" aria-label="Close">&#10005;</button>
- <h3>Login</h3>
- <p class="login-sub">Give your name and mobile number — your profile is saved on this device.</p>
+ <h3>లాగిన్</h3>
+ <p class="login-sub">మీ పేరు మరియు మొబైల్ నంబర్ ఇవ్వండి — మీ ప్రొఫైల్ ఈ పరికరంలో సేవ్ చేయబడుతుంది.</p>
  <div class="input-group">
- <label class="input-label">Full Name</label>
+ <label class="input-label">పూర్తి పేరు</label>
  <input type="text" id="loginName" class="input-field" placeholder="Your Name" autocomplete="name">
  </div>
  <div class="input-group">
- <label class="input-label">Mobile Number</label>
+ <label class="input-label">మొబైల్ నంబర్</label>
  <input type="tel" id="loginMobile" class="input-field" placeholder="10 Mobile number in digits" maxlength="10" inputmode="numeric" autocomplete="tel">
  </div>
- <button type="button" class="primary-btn" onclick="doLogin()">Login</button>
- <p class="login-note">Note: this login works only on this device — it is not an online account.</p>
+ <button type="button" class="primary-btn" onclick="doLogin()">లాగిన్</button>
+ <p class="login-note">గమనిక: ఈ లాగిన్ ఈ పరికరంలో మాత్రమే పనిచేస్తుంది — ఇది ఆన్‌లైన్ ఖాతా కాదు.</p>
  </div>
 </div>
 
@@ -3697,15 +3698,15 @@
  </div>
  <span class="brand-text">
  <span class="brand-name">LR Astrology</span>
- <span class="brand-tag">Vedic Astrology Platform</span>
+ <span class="brand-tag">వేద జ్యోతిష్య వేదిక</span>
  </span>
  </a>
 
  <nav class="site-nav" id="siteNav" aria-label="Main Menu">
- <a class="nav-link" data-page="astrologersPage" onclick="showPage('astrologersPage')">Astrologers</a>
+ <a class="nav-link" data-page="astrologersPage" onclick="showPage('astrologersPage')">జ్యోతిష్కులు</a>
  </nav>
 
- <button type="button" class="header-cta" onclick="showPage('astrologersPage')">View Horoscope</button>
+ <button type="button" class="header-cta" onclick="showPage('astrologersPage')">జాతకం చూడండి</button>
  </div>
  </header>
 
@@ -3727,7 +3728,7 @@
 <div id="profilePage" class="pp-page" style="display:none;">
     <div class="pp-top">
         <button type="button" class="pp-back" onclick="ppBack()" aria-label="Back">&#8249;</button>
-        <h2 id="ppTitle">Profile &amp; Settings</h2>
+        <h2 id="ppTitle">ప్రొఫైల్ &amp; సెట్టింగ్స్</h2>
     </div>
     <div id="ppBody"></div>
 </div>
@@ -3736,16 +3737,16 @@
  
 
  <div class="as-steps" id="asSteps">
- <div class="as-step" data-step="3"><span>1</span> Birth Details</div>
- <div class="as-step" data-step="4"><span>2</span> Place</div>
- <div class="as-step" data-step="5"><span>3</span> Verify</div>
+ <div class="as-step" data-step="3"><span>1</span> జన్మ వివరాలు</div>
+ <div class="as-step" data-step="4"><span>2</span> స్థలం</div>
+ <div class="as-step" data-step="5"><span>3</span> సరిచూడండి</div>
  </div>
 
  
  <div class="card-box as-panel" id="asPanel1" style="display: none !important;">
- <div class="section-heading">Your account</div>
+ <div class="section-heading">మీ ఖాతా</div>
  <div class="input-group">
- <label class="input-label">Mobile Number</label>
+ <label class="input-label">మొబైల్ నంబర్</label>
  <div class="otp-row">
  <span class="otp-cc">+91</span>
  <input type="tel" id="asMobile" class="input-field" placeholder="10 Mobile number in digits" maxlength="10" inputmode="numeric">
@@ -3755,83 +3756,83 @@
 
  
  <div class="card-box as-panel" id="asPanel2" style="display: none !important;">
- <div class="section-heading">2️⃣ Enter OTP</div>
- <div class="hint-text" style="margin-bottom: 10px;">+91 <b id="asMobileEcho"></b> — enter the 6-digit code sent to this number.</div>
+ <div class="section-heading">2️⃣ OTP నమోదు చేయండి</div>
+ <div class="hint-text" style="margin-bottom: 10px;">+91 <b id="asMobileEcho"></b> — ఈ నంబర్‌కు పంపిన 6 అంకెల కోడ్‌ను నమోదు చేయండి.</div>
  <input type="tel" id="asOtp" class="input-field otp-input" placeholder="______" maxlength="6" inputmode="numeric" oninput="onAsOtpInput()">
  <div class="as-err" id="asOtpErr"></div>
- <div class="as-change-mobile" onclick="asChangeMobile()">Change mobile</div>
+ <div class="as-change-mobile" onclick="asChangeMobile()">మొబైల్ మార్చు</div>
  <div class="otp-demo" id="asOtpDemo"></div>
  </div>
 
  
  <div class="card-box as-panel" id="asPanel3" style="display: none;">
- <div class="section-heading">1️⃣ Birth Details</div>
+ <div class="section-heading">1️⃣ జన్మ వివరాలు</div>
  <div class="lang-chips" id="familyChips" style="margin-bottom:8px;"></div>
  <div class="input-group">
- <label class="input-label">Full Name</label>
+ <label class="input-label">పూర్తి పేరు</label>
  <input type="text" id="asName" class="input-field" placeholder="Your Name" autocomplete="name">
  </div>
  <div class="row-split">
  <div class="input-group">
- <label class="input-label">Date of Birth</label>
+ <label class="input-label">జన్మ తేదీ</label>
  <input type="date" id="asDob" class="input-field">
  </div>
  <div class="input-group">
- <label class="input-label">Time of Birth</label>
+ <label class="input-label">జన్మ సమయం</label>
  <input type="time" id="asTob" class="input-field">
  </div>
  </div>
  <div class="as-nav-row">
- <button type="button" class="primary-btn" onclick="asNext3()">Next →</button>
+ <button type="button" class="primary-btn" onclick="asNext3()">తర్వాత →</button>
  </div>
  </div>
 
  
  <div class="card-box as-panel" id="asPanel4" style="display: none;">
- <div class="section-heading">2️⃣ Birth Place</div>
+ <div class="section-heading">2️⃣ జన్మ స్థలం</div>
  <div class="input-group">
- <label class="input-label">Country</label>
+ <label class="input-label">దేశం</label>
  <select id="asCountry" class="select-field" onchange="onCountryChanged('as')"></select>
  </div>
  <div class="input-group">
- <label class="input-label">Village / City / Town</label>
+ <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
  <input type="text" id="asCityInput" class="input-field" placeholder="Type any village or city name in the world..." oninput="debouncedGlobalSearch('as')" autocomplete="off">
  <div id="asCitySuggestions" class="autocomplete-list"></div>
  </div>
  <div class="coords-toggle" onclick="toggleCoordsPanel('as')">
- <span>▶ Latitude, Longitude &amp; Time Zone</span>
+ <span>▶ అక్షాంశం, రేఖాంశం &amp; టైమ్ జోన్</span>
  <span id="asCoordsSummaryText">18.59° N, 83.99° E</span>
  </div>
  <div id="asCoordsPanel" style="display: none; margin-bottom: 10px;">
- <button type="button" onclick="detectGPSLocation('as')" style="width:100%; padding:8px; border-radius:10px; border:1px solid #38bdf8; background:#fff; color:#0369a1; font-weight:700; margin-bottom:8px; cursor:pointer;">📍 Detect current region</button>
+ <button type="button" onclick="detectGPSLocation('as')" style="width:100%; padding:8px; border-radius:10px; border:1px solid #38bdf8; background:#fff; color:#0369a1; font-weight:700; margin-bottom:8px; cursor:pointer;">📍 ప్రస్తుత ప్రాంతాన్ని గుర్తించు</button>
  <div class="row-split">
  <div class="input-group">
- <label class="input-label">Latitude</label>
+ <label class="input-label">అక్షాంశం</label>
  <input type="number" step="0.0001" id="asLat" class="input-field" value="18.5900">
  </div>
  <div class="input-group">
- <label class="input-label">Longitude</label>
+ <label class="input-label">రేఖాంశం</label>
  <input type="number" step="0.0001" id="asLon" class="input-field" value="83.9900">
  </div>
  <div class="input-group">
- <label class="input-label">Time Zone</label>
+ <label class="input-label">టైమ్ జోన్</label>
  <input type="number" step="0.25" id="asTz" class="input-field" value="5.5">
  </div>
  </div>
  </div>
  <div class="as-nav-row">
- <button type="button" class="primary-btn as-back-btn" onclick="asShowStep(3)">← Back</button>
- <button type="button" class="primary-btn" onclick="asNext4()">Next →</button>
+ <button type="button" class="primary-btn as-back-btn" onclick="asShowStep(3)">← వెనుకకు</button>
+ <button type="button" class="primary-btn" onclick="asNext4()">తర్వాత →</button>
  </div>
  </div>
 
  
  <div class="card-box as-panel" id="asPanel5" style="display: none;">
- <div class="section-heading">3️⃣ Verify</div>
+ <div class="section-heading">3️⃣ సరిచూడండి</div>
  <table class="info-grid" id="asReviewTable"></table>
  <div class="as-nav-row">
- <button type="button" class="primary-btn as-back-btn" onclick="asShowStep(4)">← Back</button>
- <button type="button" class="primary-btn" onclick="asSaveAll()">💾 Save</button>
+ <button type="button" class="primary-btn as-back-btn" onclick="asShowStep(4)">← వెనుకకు</button>
+ <button type="button" class="primary-btn" onclick="asSaveAll()">💾 సేవ్ చేయండి</button>
  </div>
  </div>
 
@@ -3839,17 +3840,17 @@
  <div class="card-box as-panel" id="asPanel6" style="display: none;">
  <div class="astro-head2">
  <div class="atb-pic" id="atbPic">👤</div>
- <div class="atb-name" id="atbName">Visitor</div>
+ <div class="atb-name" id="atbName">సందర్శకుడు</div>
  <div class="head-acts">
- <button type="button" class="mini-btn" onclick="openFilterSheet()">⚙ Filter</button>
+ <button type="button" class="mini-btn" onclick="openFilterSheet()">⚙ ఫిల్టర్</button>
  
  </div>
  </div>
 
  <div class="wallet-line2">
- <span class="wl2">Wallet Balance</span>
+ <span class="wl2">వాలెట్ బ్యాలెన్స్</span>
  <span class="wa2" id="atbWallet">₹0</span>
- <button type="button" class="rc2" onclick="profRecharge()">Recharge</button>
+ <button type="button" class="rc2" onclick="profRecharge()">రీచార్జ్ చేయండి</button>
  </div>
 
  <div class="astro-grid" id="astroGrid"></div>
@@ -3862,24 +3863,24 @@
  <div class="footer-inner">
  <div class="footer-brand">
  <span class="brand-name">LR Astrology</span>
- <span class="brand-tag">Vedic Astrology Platform</span>
- <p>A complete astrology platform with accurate planetary calculation.</p>
+ <span class="brand-tag">వేద జ్యోతిష్య వేదిక</span>
+ <p>ఖచ్చితమైన గ్రహ గణనలతో కూడిన పూర్తి జ్యోతిష్య వేదిక.</p>
  </div>
  <div class="footer-col">
- <h4>Services</h4>
- <a onclick="showPage('astrologersPage')">Astrologers</a>
+ <h4>సేవలు</h4>
+ <a onclick="showPage('astrologersPage')">జ్యోతిష్కులు</a>
  </div>
  <div class="footer-col">
- <h4>Information</h4>
+ <h4>సమాచారం</h4>
  </div>
  </div>
  <div class="visit-strip">
- <span>👥 Today’s visitors: <b id="visToday">—</b></span>
- <span>Total visitors: <b id="visTotal">—</b></span>
+ <span>👥 ఈరోజు సందర్శకులు: <b id="visToday">—</b></span>
+ <span>మొత్తం సందర్శకులు: <b id="visTotal">—</b></span>
  </div>
  <div class="footer-bottom">
- © 2026 LR Astrology · All rights reserved<br>
- Astrology results are indicative only — take expert advice for important decisions.
+ © 2026 LR Astrology · సర్వ హక్కులు కలవు<br>
+ జ్యోతిష్య ఫలితాలు కేవలం సూచిక మాత్రమే — ముఖ్యమైన నిర్ణయాల కోసం నిపుణుల సలహా తీసుకోండి.
  </div>
  </footer>
 
@@ -3927,7 +3928,7 @@ e.KM_PER_AU,h*c*a/e.KM_PER_AU,(6335.438815127603*f+g)*d/e.KM_PER_AU],vel:[-7.292
 l],[f,p,t],[k,q,a]]);if(b===F.Into2000)return new J([[d,f,k],[n,p,q],[l,t,a]]);throw"Invalid precess direction";}function fb(a,b,c){return c===F.Into2000?wa(xa(a,b,c),b,c):xa(wa(a,b,c),b,c)}function cc(a,b){var c=ca(a);b=xb(b,c).pos;return fb(b,a,F.Into2000)}function qd(a){if(!(a instanceof Array)||3!==a.length)return!1;for(var b=0;3>b;++b){if(!(a[b]instanceof Array)||3!==a[b].length)return!1;for(var c=0;3>c;++c)if(!Number.isFinite(a[b][c]))return!1}return!0}function yb(a,b){return new E(a[0],a[1],
 a[2],b)}function dc(a,b){b=yb(a,b);var c=b.x*b.x+b.y*b.y,d=Math.sqrt(c+b.z*b.z);if(0===c){if(0===b.z)throw"Indeterminate sky coordinates";return new gb(0,0>b.z?-90:90,d,b)}var f=e.RAD2HOUR*Math.atan2(b.y,b.x);0>f&&(f+=24);return new gb(f,e.RAD2DEG*Math.atan2(a[2],Math.sqrt(c)),d,b)}function ya(a,b){var c=a*e.DEG2RAD;a=Math.cos(c);c=Math.sin(c);return[a*b[0]+c*b[1],a*b[1]-c*b[0],b[2]]}function hb(a,b,c,d,f){a=v(a);za(b);w(c);w(d);var g=Math.sin(b.latitude*e.DEG2RAD),h=Math.cos(b.latitude*e.DEG2RAD),
 l=Math.sin(b.longitude*e.DEG2RAD),k=Math.cos(b.longitude*e.DEG2RAD);b=Math.sin(d*e.DEG2RAD);var n=Math.cos(d*e.DEG2RAD),p=Math.sin(c*e.HOUR2RAD),q=Math.cos(c*e.HOUR2RAD),t=[h*k,h*l,g];g=[-g*k,-g*l,h];l=[l,-k,0];h=-15*ca(a);a=ya(h,t);t=ya(h,g);l=ya(h,l);b=[n*q,n*p,b];p=b[0]*a[0]+b[1]*a[1]+b[2]*a[2];n=b[0]*t[0]+b[1]*t[1]+b[2]*t[2];t=b[0]*l[0]+b[1]*l[1]+b[2]*l[2];q=Math.hypot(n,t);0<q?(n=-e.RAD2DEG*Math.atan2(t,n),0>n&&(n+=360)):n=0;p=e.RAD2DEG*Math.atan2(q,p);q=d;if(f&&(d=p,f=Oa(f,90-p),p-=f,0<f&&3E-4<
-p)){c=Math.sin(p*e.DEG2RAD);q=Math.cos(p*e.DEG2RAD);t=Math.sin(d*e.DEG2RAD);d=Math.cos(d*e.DEG2RAD);f=[];for(l=0;3>l;++l)f.push((b[l]-d*a[l])/t*c+a[l]*q);q=Math.hypot(f[0],f[1]);0<q?(c=e.RAD2HOUR*Math.atan2(f[1],f[0]),0>c&&(c+=24)):c=0;q=e.RAD2DEG*Math.atan2(f[2],q)}return new ec(n,90-p,c,q)}function za(a){if(!(a instanceof zb))throw"Not an instance of the Observer class: "+a;w(a.latitude);w(a.longitude);w(a.height);if(-90>a.latitude||90<a.latitude)throw"Latitude "+a.latitude+" is out of range. Must be -90..+90.";
+p)){c=Math.sin(p*e.DEG2RAD);q=Math.cos(p*e.DEG2RAD);t=Math.sin(d*e.DEG2RAD);d=Math.cos(d*e.DEG2RAD);f=[];for(l=0;3>l;++l)f.push((b[l]-d*a[l])/t*c+a[l]*q);q=Math.hypot(f[0],f[1]);0<q?(c=e.RAD2HOUR*Math.atan2(f[1],f[0]),0>c&&(c+=24)):c=0;q=e.RAD2DEG*Math.atan2(f[2],q)}return new ec(n,90-p,c,q)}function za(a){if(!(a instanceof zb))throw"Not an instance of the Observer class: "+a;w(a.latitude);w(a.longitude);w(a.height);if(-90>a.latitude||90<a.latitude)throw"అక్షాంశం "+a.latitude+" is out of range. Must be -90..+90.";
 return a}function fc(a){a=v(a).AddDays(-1/e.C_AUDAY);var b=Aa(M.Earth,a),c=$jscomp.makeIterator(fb([-b.x,-b.y,-b.z],a,F.From2000));b=c.next().value;var d=c.next().value,f=c.next().value,g=e.DEG2RAD*da(a).tobl;c=Math.cos(g);g=Math.sin(g);a=new E(b,d,f,a);return Ab(a,c,g)}function Pa(a,b,c,d,f){za(c);A(d);A(f);b=v(b);c=cc(b,c);a=W(a,b,f);a=[a.x-c[0],a.y-c[1],a.z-c[2]];if(!d)return dc(a,b);d=fb(a,b,F.From2000);return dc(d,b)}function Ab(a,b,c){var d=a.x,f=a.y*b+a.z*c;c=-a.y*c+a.z*b;var g=Math.hypot(d,
 f);b=0;0<g&&(b=e.RAD2DEG*Math.atan2(f,d),0>b&&(b+=360));g=e.RAD2DEG*Math.atan2(c,g);a=new E(d,f,c,a.t);return new gc(a,g,b)}function Qa(a){var b=da(a.t),c=wa([a.x,a.y,a.z],a.t,F.From2000),d=$jscomp.makeIterator(xa(c,a.t,F.From2000));c=d.next().value;var f=d.next().value;d=d.next().value;a=new E(c,f,d,a.t);b=b.tobl*e.DEG2RAD;return Ab(a,Math.cos(b),Math.sin(b))}function Y(a){a=v(a);var b=ea(a),c=b.distance_au*Math.cos(b.geo_eclip_lat);b=[c*Math.cos(b.geo_eclip_lon),c*Math.sin(b.geo_eclip_lon),b.distance_au*
 Math.sin(b.geo_eclip_lat)];b=Yb(Xb(a),b);b=wa(b,a,F.Into2000);return new E(b[0],b[1],b[2],a)}function ib(a){var b=v(a);a=ea(b);var c=a.distance_au*Math.cos(a.geo_eclip_lat),d=[c*Math.cos(a.geo_eclip_lon),c*Math.sin(a.geo_eclip_lon),a.distance_au*Math.sin(a.geo_eclip_lat)];c=da(b);d=Yb(c.mobl,d);d=xa(d,b,F.From2000);b=yb(d,b);c=c.tobl*e.DEG2RAD;b=Ab(b,Math.cos(c),Math.sin(c));return new Ba(b.elat,b.elon,a.distance_au)}function Ra(a){a=v(a);var b=a.AddDays(-1E-5),c=a.AddDays(1E-5);b=Y(b);c=Y(c);return new I((b.x+
@@ -3987,7 +3988,7 @@ e.SphereFromVector=e.EquatorFromVector=e.VectorFromSphere=e.Pivot=e.IdentityMatr
 e.SearchRelativeLongitude=e.Illumination=e.IlluminationInfo=e.EclipticLongitude=e.AngleFromSun=e.PairLongitude=e.SearchSunLongitude=e.Search=e.HelioState=e.BaryState=e.GeoVector=e.BackdatePosition=e.CorrectLightTravel=e.HelioDistance=e.HelioVector=e.JupiterMoons=e.JupiterMoonsInfo=void 0;e.GravitySimulator=e.LagrangePointFast=e.LagrangePoint=e.RotationAxis=e.AxisInfo=e.NextMoonNode=e.SearchMoonNode=e.NodeEventInfo=e.NodeEventKind=e.NextTransit=e.SearchTransit=e.TransitInfo=e.NextLocalSolarEclipse=
 e.SearchLocalSolarEclipse=e.LocalSolarEclipseInfo=e.EclipseEvent=e.NextGlobalSolarEclipse=e.SearchGlobalSolarEclipse=e.NextLunarEclipse=e.GlobalSolarEclipseInfo=e.SearchLunarEclipse=e.LunarEclipseInfo=e.EclipseKind=e.Constellation=e.ConstellationInfo=e.Rotation_EQD_ECT=e.Rotation_ECT_EQD=e.Rotation_GAL_EQJ=e.Rotation_EQJ_GAL=e.Rotation_HOR_ECL=e.Rotation_ECL_HOR=e.Rotation_ECL_EQD=e.Rotation_EQD_ECL=e.Rotation_EQJ_HOR=e.Rotation_HOR_EQJ=e.Rotation_HOR_EQD=e.Rotation_EQD_HOR=e.Rotation_EQD_EQJ=e.Rotation_ECT_EQJ=
 e.Rotation_EQJ_ECT=e.Rotation_EQJ_EQD=e.Rotation_ECL_EQJ=e.Rotation_EQJ_ECL=e.RotateState=e.RotateVector=e.InverseRefraction=e.Refraction=void 0;e.C_AUDAY=173.1446326846693;e.KM_PER_AU=1.4959787069098932E8;e.AU_PER_LY=63241.07708807546;e.DEG2RAD=.017453292519943295;e.HOUR2RAD=.26179938779914946;e.RAD2DEG=57.29577951308232;e.RAD2HOUR=3.819718634205488;e.JUPITER_EQUATORIAL_RADIUS_KM=71492;e.JUPITER_POLAR_RADIUS_KM=66854;e.JUPITER_MEAN_RADIUS_KM=69911;e.IO_RADIUS_KM=1821.6;e.EUROPA_RADIUS_KM=1560.8;
-e.GANYMEDE_RADIUS_KM=2631.2;e.CALLISTO_RADIUS_KM=2410.3;var dd=new Date("2000-01-01T12:00:00Z"),U=2*Math.PI,ia=180/Math.PI*3600,td=-.17-5*Math.log10(648E3/Math.PI),Nc=695700/e.KM_PER_AU,pd=6378.1366/e.KM_PER_AU,Dd=1738.1/e.KM_PER_AU,Cd=1736/e.KM_PER_AU,Ed=34/60;e.MassProduct=C;e.AngleBetween=N;var m;(function(a){a.Sun="Sun";a.Moon="Moon";a.Mercury="Mercury";a.Venus="Venus";a.Earth="Earth";a.Mars="Mars";a.Jupiter="Jupiter";a.Saturn="Saturn";a.Uranus="Uranus";a.Neptune="Neptune";a.Pluto="Pluto";a.SSB=
+e.GANYMEDE_RADIUS_KM=2631.2;e.CALLISTO_RADIUS_KM=2410.3;var dd=new Date("2000-01-01T12:00:00Z"),U=2*Math.PI,ia=180/Math.PI*3600,td=-.17-5*Math.log10(648E3/Math.PI),Nc=695700/e.KM_PER_AU,pd=6378.1366/e.KM_PER_AU,Dd=1738.1/e.KM_PER_AU,Cd=1736/e.KM_PER_AU,Ed=34/60;e.MassProduct=C;e.AngleBetween=N;var m;(function(a){a.Sun="Sun";a.Moon="Moon";a.Mercury="Mercury";a.Venus="Venus";a.Earth="Earth";a.Mars="Mars";a.Jupiter="గురువు";a.Saturn="Saturn";a.Uranus="Uranus";a.Neptune="Neptune";a.Pluto="Pluto";a.SSB=
 "SSB";a.EMB="EMB";a.Star1="Star1";a.Star2="Star2";a.Star3="Star3";a.Star4="Star4";a.Star5="Star5";a.Star6="Star6";a.Star7="Star7";a.Star8="Star8"})(m=e.Body||(e.Body={}));var ld=[m.Star1,m.Star2,m.Star3,m.Star4,m.Star5,m.Star6,m.Star7,m.Star8],md=[{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0},{ra:0,dec:0,dist:0}];e.DefineStar=function(a,b,c,d){var f=T(a);if(!f)throw"Invalid star body: "+a;w(b);w(c);w(d);
 if(0>b||24<=b)throw"Invalid right ascension for star: "+b;if(-90>c||90<c)throw"Invalid declination for star: "+c;if(1>d)throw"Invalid star distance: "+d;f.ra=b;f.dec=c;f.dist=d*e.AU_PER_LY};var F;(function(a){a[a.From2000=0]="From2000";a[a.Into2000=1]="Into2000"})(F||(F={}));var aa={Mercury:{OrbitalPeriod:87.969},Venus:{OrbitalPeriod:224.701},Earth:{OrbitalPeriod:365.256},Mars:{OrbitalPeriod:686.98},Jupiter:{OrbitalPeriod:4332.589},Saturn:{OrbitalPeriod:10759.22},Uranus:{OrbitalPeriod:30685.4},Neptune:{OrbitalPeriod:60189},
 Pluto:{OrbitalPeriod:90560}};e.PlanetOrbitalPeriod=function(a){if(a in aa)return aa[a].OrbitalPeriod;throw"Unknown orbital period for: "+a;};var M={Mercury:[[[[4.40250710144,0,0],[.40989414977,1.48302034195,26087.9031415742],[.050462942,4.47785489551,52175.8062831484],[.00855346844,1.16520322459,78263.70942472259],[.00165590362,4.11969163423,104351.61256629678],[3.4561897E-4,.77930768443,130439.51570787099],[7.583476E-5,3.71348404924,156527.41884944518]],[[26087.90313685529,0,0],[.01131199811,6.21874197797,
@@ -4128,9 +4129,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  "Moola", "Poorvashadha", "Uttarashadha", "Shravanam", "Dhanishta", "Shatabhisham", "Poorvabhadra", "Uttarabhadra", "Revati"
  ];
  const NAK_LORDS = [
- "Ketu", "Sukra", "Surya", "Chandra", "Kuja", "Rahu", "Guru", "Sani", "Budha",
- "Ketu", "Sukra", "Surya", "Chandra", "Kuja", "Rahu", "Guru", "Sani", "Budha",
- "Ketu", "Sukra", "Surya", "Chandra", "Kuja", "Rahu", "Guru", "Sani", "Budha"
+ "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ",
+ "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ",
+ "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ"
  ];
  const TITHI_NAMES = [
  "Shukla Padyami", "Shukla Vidiya", "Shukla Tadiya", "Shukla Chaviti", "Shukla Panchami",
@@ -4140,210 +4141,210 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  "Bahula Shashti", "Bahula Saptami", "Bahula Ashtami", "Bahula Navami", "Bahula Dashami",
  "Bahula Ekadashi", "Bahula Dwadashi", "Bahula Trayodashi", "Bahula Chaturdashi", "Amavasya"
  ];
- const VARA_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+ const VARA_NAMES = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"];
  const YOGA_NAMES = [
- "Vishkambha", "Preeti", "Ayushman", "Saubhagya", "Shobhana", "Atigandam", "Sukarma", "Dhriti", "Shoola",
- "Gandam", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajram", "Siddhi", "Vyatipata", "Variyan",
- "Parigha", "Shiva", "Siddha", "Sadhya", "Shubham", "Shukla", "Brahma", "Aindram", "Vaidhriti"
+ "విష్కంభం", "ప్రీతి", "ఆయుష్మాన్", "సౌభాగ్యం", "శోభనం", "అతిగండం", "సుకర్మ", "ధృతి", "శూలం",
+ "గండం", "వృద్ధి", "ధ్రువం", "వ్యాఘాతం", "హర్షణం", "వజ్రం", "సిద్ధి", "వ్యతీపాతం", "వరీయాన్",
+ "పరిఘం", "శివం", "సిద్ధం", "సాధ్యం", "శుభం", "శుక్లం", "బ్రహ్మ", "ఐంద్రం", "వైధృతి"
  ];
- const KARANA_NAMES = ["Bava", "Balava", "Kaulava", "Taitula", "Garaja", "Vanija", "Bhadra", "Shakuni", "Chatushpada", "Nagava", "Kimstughna"];
+ const KARANA_NAMES = ["బవ", "బాలవ", "కౌలవ", "తైతుల", "గరజ", "వణిజ", "భద్ర", "శకుని", "చతుష్పాద", "నాగవ", "కింస్తుఘ్న"];
 
  const WORLD_COUNTRIES = [
- { code: "AF", en: "Afghanistan", te: "Afghanistan", lat: 34.53, lon: 69.17, tz: "Asia/Kabul" },
- { code: "AL", en: "Albania", te: "Albania", lat: 41.33, lon: 19.82, tz: "Europe/Tirane" },
- { code: "DZ", en: "Algeria", te: "Algeria", lat: 36.75, lon: 3.06, tz: "Africa/Algiers" },
- { code: "AD", en: "Andorra", te: "Andorra", lat: 42.51, lon: 1.52, tz: "Europe/Andorra" },
- { code: "AO", en: "Angola", te: "Angola", lat: -8.84, lon: 13.23, tz: "Africa/Luanda" },
- { code: "AG", en: "Antigua and Barbuda", te: "Antigua and Barbuda", lat: 17.12, lon: -61.85, tz: "America/Antigua" },
- { code: "AR", en: "Argentina", te: "Argentina", lat: -34.6, lon: -58.38, tz: "America/Argentina/Buenos_Aires" },
- { code: "AM", en: "Armenia", te: "Armenia", lat: 40.18, lon: 44.51, tz: "Asia/Yerevan" },
- { code: "AU", en: "Australia", te: "Australia", lat: -35.28, lon: 149.13, tz: "Australia/Sydney" },
- { code: "AT", en: "Austria", te: "Austria", lat: 48.21, lon: 16.37, tz: "Europe/Vienna" },
+ { code: "AF", en: "ఆఫ్ఘనిస్తాన్", te: "ఆఫ్ఘనిస్తాన్", lat: 34.53, lon: 69.17, tz: "Asia/Kabul" },
+ { code: "AL", en: "అల్బేనియా", te: "అల్బేనియా", lat: 41.33, lon: 19.82, tz: "Europe/Tirane" },
+ { code: "DZ", en: "అల్జీరియా", te: "అల్జీరియా", lat: 36.75, lon: 3.06, tz: "Africa/Algiers" },
+ { code: "AD", en: "అండోరా", te: "అండోరా", lat: 42.51, lon: 1.52, tz: "Europe/Andorra" },
+ { code: "AO", en: "అంగోలా", te: "అంగోలా", lat: -8.84, lon: 13.23, tz: "Africa/Luanda" },
+ { code: "AG", en: "యాంటిగ్వా మరియు బార్బుడా", te: "యాంటిగ్వా మరియు బార్బుడా", lat: 17.12, lon: -61.85, tz: "America/Antigua" },
+ { code: "AR", en: "అర్జెంటీనా", te: "అర్జెంటీనా", lat: -34.6, lon: -58.38, tz: "America/Argentina/Buenos_Aires" },
+ { code: "AM", en: "ఆర్మేనియా", te: "ఆర్మేనియా", lat: 40.18, lon: 44.51, tz: "Asia/Yerevan" },
+ { code: "AU", en: "ఆస్ట్రేలియా", te: "ఆస్ట్రేలియా", lat: -35.28, lon: 149.13, tz: "Australia/Sydney" },
+ { code: "AT", en: "ఆస్ట్రియా", te: "ఆస్ట్రియా", lat: 48.21, lon: 16.37, tz: "Europe/Vienna" },
  { code: "AZ", en: "Azerbaijan", te: "AzarBaijan", lat: 40.41, lon: 49.87, tz: "Asia/Baku" },
- { code: "BS", en: "Bahamas", te: "Bahamas", lat: 25.06, lon: -77.35, tz: "America/Nassau" },
- { code: "BH", en: "Bahrain", te: "Bahrain", lat: 26.23, lon: 50.59, tz: "Asia/Bahrain" },
- { code: "BD", en: "Bangladesh", te: "Bangladesh", lat: 23.81, lon: 90.41, tz: "Asia/Dhaka" },
- { code: "BB", en: "Barbados", te: "Barbados", lat: 13.1, lon: -59.62, tz: "America/Barbados" },
- { code: "BY", en: "Belarus", te: "Belarus", lat: 53.9, lon: 27.57, tz: "Europe/Minsk" },
- { code: "BE", en: "Belgium", te: "Belgium", lat: 50.85, lon: 4.35, tz: "Europe/Brussels" },
- { code: "BZ", en: "Belize", te: "Belize", lat: 17.25, lon: -88.77, tz: "America/Belize" },
- { code: "BJ", en: "Benin", te: "Benin", lat: 6.5, lon: 2.6, tz: "Africa/Porto-Novo" },
- { code: "BT", en: "Bhutan", te: "Bhutan", lat: 27.47, lon: 89.64, tz: "Asia/Thimphu" },
- { code: "BO", en: "Bolivia", te: "Bolivia", lat: -16.5, lon: -68.15, tz: "America/La_Paz" },
- { code: "BA", en: "Bosnia and Herzegovina", te: "Bosnia and Herzegovina", lat: 43.86, lon: 18.41, tz: "Europe/Sarajevo" },
- { code: "BW", en: "Botswana", te: "Botswana", lat: -24.65, lon: 25.91, tz: "Africa/Gaborone" },
- { code: "BR", en: "Brazil", te: "Brazil", lat: -15.79, lon: -47.88, tz: "America/Sao_Paulo" },
- { code: "BN", en: "Brunei", te: "Brunei", lat: 4.94, lon: 114.95, tz: "Asia/Brunei" },
- { code: "BG", en: "Bulgaria", te: "Bulgaria", lat: 42.7, lon: 23.32, tz: "Europe/Sofia" },
- { code: "BF", en: "Burkina Faso", te: "Burkina Faso", lat: 12.37, lon: -1.52, tz: "Africa/Ouagadougou" },
- { code: "BI", en: "Burundi", te: "Burundi", lat: -3.38, lon: 29.36, tz: "Africa/Bujumbura" },
- { code: "KH", en: "Cambodia", te: "Cambodia", lat: 11.56, lon: 104.92, tz: "Asia/Phnom_Penh" },
- { code: "CM", en: "Cameroon", te: "Cameroon", lat: 3.87, lon: 11.52, tz: "Africa/Douala" },
- { code: "CA", en: "Canada", te: "Canada", lat: 45.42, lon: -75.7, tz: "America/Toronto" },
- { code: "CV", en: "Cape Verde", te: "Cape Verde", lat: 14.93, lon: -23.51, tz: "Atlantic/Cape_Verde" },
- { code: "CF", en: "Central African Republic", te: "Central African Republic", lat: 4.39, lon: 18.56, tz: "Africa/Bangui" },
- { code: "TD", en: "Chad", te: "Chad", lat: 12.13, lon: 15.06, tz: "Africa/Ndjamena" },
- { code: "CL", en: "Chile", te: "Chile", lat: -33.45, lon: -70.67, tz: "America/Santiago" },
- { code: "CN", en: "China", te: "China", lat: 39.9, lon: 116.41, tz: "Asia/Shanghai" },
- { code: "CO", en: "Colombia", te: "Colombia", lat: 4.71, lon: -74.07, tz: "America/Bogota" },
- { code: "KM", en: "Comoros", te: "Comoros", lat: -11.72, lon: 43.26, tz: "Indian/Comoro" },
- { code: "CG", en: "Congo", te: "Congo", lat: -4.27, lon: 15.28, tz: "Africa/Brazzaville" },
- { code: "CD", en: "Congo (DRC)", te: "Democratic Republic of the Congo", lat: -4.44, lon: 15.27, tz: "Africa/Kinshasa" },
- { code: "CR", en: "Costa Rica", te: "Costa Rica", lat: 9.93, lon: -84.08, tz: "America/Costa_Rica" },
- { code: "CI", en: "Ivory Coast", te: "Ivory Coast", lat: 6.83, lon: -5.29, tz: "Africa/Abidjan" },
- { code: "HR", en: "Croatia", te: "Croatia", lat: 45.81, lon: 15.98, tz: "Europe/Zagreb" },
- { code: "CU", en: "Cuba", te: "Cuba", lat: 23.11, lon: -82.37, tz: "America/Havana" },
- { code: "CY", en: "Cyprus", te: "Cyprus", lat: 35.19, lon: 33.38, tz: "Asia/Nicosia" },
- { code: "CZ", en: "Czechia", te: "Czech Republic", lat: 50.08, lon: 14.44, tz: "Europe/Prague" },
- { code: "DK", en: "Denmark", te: "Denmark", lat: 55.68, lon: 12.57, tz: "Europe/Copenhagen" },
- { code: "DJ", en: "Djibouti", te: "Djibouti", lat: 11.59, lon: 43.15, tz: "Africa/Djibouti" },
- { code: "DM", en: "Dominica", te: "Dominica", lat: 15.3, lon: -61.39, tz: "America/Dominica" },
- { code: "DO", en: "Dominican Republic", te: "Dominican Republic", lat: 18.49, lon: -69.93, tz: "America/Santo_Domingo" },
- { code: "EC", en: "Ecuador", te: "Ecuador", lat: -0.18, lon: -78.47, tz: "America/Guayaquil" },
- { code: "EG", en: "Egypt", te: "Egypt", lat: 30.04, lon: 31.24, tz: "Africa/Cairo" },
- { code: "SV", en: "El Salvador", te: "El Salvador", lat: 13.69, lon: -89.19, tz: "America/El_Salvador" },
- { code: "GQ", en: "Equatorial Guinea", te: "Equatorial Guinea", lat: 3.75, lon: 8.78, tz: "Africa/Malabo" },
- { code: "ER", en: "Eritrea", te: "Eritrea", lat: 15.34, lon: 38.93, tz: "Africa/Asmara" },
- { code: "EE", en: "Estonia", te: "Estonia", lat: 59.44, lon: 24.75, tz: "Europe/Tallinn" },
- { code: "SZ", en: "Eswatini", te: "Eswatini", lat: -26.31, lon: 31.14, tz: "Africa/Mbabane" },
- { code: "ET", en: "Ethiopia", te: "Ethiopia", lat: 9.03, lon: 38.74, tz: "Africa/Addis_Ababa" },
- { code: "FJ", en: "Fiji", te: "Fiji", lat: -18.14, lon: 178.44, tz: "Pacific/Fiji" },
- { code: "FI", en: "Finland", te: "Finland", lat: 60.17, lon: 24.94, tz: "Europe/Helsinki" },
- { code: "FR", en: "France", te: "France", lat: 48.86, lon: 2.35, tz: "Europe/Paris" },
- { code: "GA", en: "Gabon", te: "Gabon", lat: 0.42, lon: 9.47, tz: "Africa/Libreville" },
- { code: "GM", en: "Gambia", te: "Gambia", lat: 13.45, lon: -16.58, tz: "Africa/Banjul" },
- { code: "GE", en: "Georgia", te: "Georgia", lat: 41.72, lon: 44.79, tz: "Asia/Tbilisi" },
- { code: "DE", en: "Germany", te: "Germany", lat: 52.52, lon: 13.4, tz: "Europe/Berlin" },
- { code: "GH", en: "Ghana", te: "Ghana", lat: 5.6, lon: -0.19, tz: "Africa/Accra" },
- { code: "GR", en: "Greece", te: "Greece", lat: 37.98, lon: 23.73, tz: "Europe/Athens" },
- { code: "GD", en: "Grenada", te: "Grenada", lat: 12.06, lon: -61.75, tz: "America/Grenada" },
- { code: "GT", en: "Guatemala", te: "Guatemala", lat: 14.63, lon: -90.51, tz: "America/Guatemala" },
- { code: "GN", en: "Guinea", te: "Guinea", lat: 9.64, lon: -13.58, tz: "Africa/Conakry" },
- { code: "GW", en: "Guinea-Bissau", te: "Guinea-Bissau", lat: 11.86, lon: -15.6, tz: "Africa/Bissau" },
- { code: "GY", en: "Guyana", te: "Guyana", lat: 6.8, lon: -58.16, tz: "America/Guyana" },
- { code: "HT", en: "Haiti", te: "Haiti", lat: 18.54, lon: -72.34, tz: "America/Port-au-Prince" },
- { code: "HN", en: "Honduras", te: "Honduras", lat: 14.07, lon: -87.19, tz: "America/Tegucigalpa" },
- { code: "HU", en: "Hungary", te: "Hungary", lat: 47.5, lon: 19.04, tz: "Europe/Budapest" },
- { code: "IS", en: "Iceland", te: "Iceland", lat: 64.15, lon: -21.94, tz: "Atlantic/Reykjavik" },
- { code: "IN", en: "India", te: "India", lat: 20.59, lon: 78.96, tz: "Asia/Kolkata" },
- { code: "ID", en: "Indonesia", te: "Indonesia", lat: -6.21, lon: 106.85, tz: "Asia/Jakarta" },
- { code: "IR", en: "Iran", te: "Iran", lat: 35.69, lon: 51.39, tz: "Asia/Tehran" },
- { code: "IQ", en: "Iraq", te: "Iraq", lat: 33.31, lon: 44.36, tz: "Asia/Baghdad" },
- { code: "IE", en: "Ireland", te: "Ireland", lat: 53.35, lon: -6.26, tz: "Europe/Dublin" },
- { code: "IL", en: "Israel", te: "Israel", lat: 31.77, lon: 35.21, tz: "Asia/Jerusalem" },
- { code: "IT", en: "Italy", te: "Italy", lat: 41.9, lon: 12.5, tz: "Europe/Rome" },
- { code: "JM", en: "Jamaica", te: "Jamaica", lat: 18.11, lon: -77.3, tz: "America/Jamaica" },
- { code: "JP", en: "Japan", te: "Japan", lat: 35.69, lon: 139.69, tz: "Asia/Tokyo" },
- { code: "JO", en: "Jordan", te: "Jordan", lat: 31.95, lon: 35.93, tz: "Asia/Amman" },
- { code: "KZ", en: "Kazakhstan", te: "Kazakhstan", lat: 51.17, lon: 71.45, tz: "Asia/Almaty" },
- { code: "KE", en: "Kenya", te: "Kenya", lat: -1.29, lon: 36.82, tz: "Africa/Nairobi" },
- { code: "KI", en: "Kiribati", te: "Kiribati", lat: 1.33, lon: 172.98, tz: "Pacific/Tarawa" },
- { code: "KP", en: "North Korea", te: "North Korea", lat: 39.02, lon: 125.75, tz: "Asia/Pyongyang" },
- { code: "KR", en: "South Korea", te: "South Korea", lat: 37.57, lon: 126.98, tz: "Asia/Seoul" },
- { code: "KW", en: "Kuwait", te: "Kuwait", lat: 29.38, lon: 47.99, tz: "Asia/Kuwait" },
- { code: "KG", en: "Kyrgyzstan", te: "Kyrgyzstan", lat: 42.87, lon: 74.59, tz: "Asia/Bishkek" },
- { code: "LA", en: "Laos", te: "Laos", lat: 17.97, lon: 102.63, tz: "Asia/Vientiane" },
- { code: "LV", en: "Latvia", te: "Latvia", lat: 56.95, lon: 24.11, tz: "Europe/Riga" },
- { code: "LB", en: "Lebanon", te: "Lebanon", lat: 33.89, lon: 35.5, tz: "Asia/Beirut" },
- { code: "LS", en: "Lesotho", te: "Lesotho", lat: -29.31, lon: 27.48, tz: "Africa/Maseru" },
- { code: "LR", en: "Liberia", te: "Liberia", lat: 6.3, lon: -10.8, tz: "Africa/Monrovia" },
- { code: "LY", en: "Libya", te: "Libya", lat: 32.89, lon: 13.19, tz: "Africa/Tripoli" },
- { code: "LI", en: "Liechtenstein", te: "LiechtensteinStein", lat: 47.14, lon: 9.52, tz: "Europe/Vaduz" },
- { code: "LT", en: "Lithuania", te: "Lithuania", lat: 54.69, lon: 25.28, tz: "Europe/Vilnius" },
- { code: "LU", en: "Luxembourg", te: "Luxembourg", lat: 49.61, lon: 6.13, tz: "Europe/Luxembourg" },
- { code: "MG", en: "Madagascar", te: "Madagascar", lat: -18.88, lon: 47.51, tz: "Indian/Antananarivo" },
- { code: "MW", en: "Malawi", te: "Malawi", lat: -13.96, lon: 33.79, tz: "Africa/Blantyre" },
- { code: "MY", en: "Malaysia", te: "Malaysia", lat: 3.14, lon: 101.69, tz: "Asia/Kuala_Lumpur" },
- { code: "MV", en: "Maldives", te: "Maldives", lat: 4.18, lon: 73.51, tz: "Indian/Maldives" },
- { code: "ML", en: "Mali", te: "Mali", lat: 12.64, lon: -8.0, tz: "Africa/Bamako" },
- { code: "MT", en: "Malta", te: "Malta", lat: 35.9, lon: 14.51, tz: "Europe/Malta" },
- { code: "MH", en: "Marshall Islands", te: "Marshall Islands", lat: 7.09, lon: 171.38, tz: "Pacific/Majuro" },
- { code: "MR", en: "Mauritania", te: "Mauritania", lat: 18.08, lon: -15.98, tz: "Africa/Nouakchott" },
- { code: "MU", en: "Mauritius", te: "Mauritius", lat: -20.16, lon: 57.5, tz: "Indian/Mauritius" },
- { code: "MX", en: "Mexico", te: "Mexico", lat: 19.43, lon: -99.13, tz: "America/Mexico_City" },
- { code: "FM", en: "Micronesia", te: "Micronesia", lat: 6.92, lon: 158.16, tz: "Pacific/Pohnpei" },
- { code: "MD", en: "Moldova", te: "Moldova", lat: 47.01, lon: 28.86, tz: "Europe/Chisinau" },
- { code: "MC", en: "Monaco", te: "Monaco", lat: 43.74, lon: 7.42, tz: "Europe/Monaco" },
- { code: "MN", en: "Mongolia", te: "Mongolia", lat: 47.89, lon: 106.91, tz: "Asia/Ulaanbaatar" },
- { code: "ME", en: "Montenegro", te: "Montenegro", lat: 42.44, lon: 19.26, tz: "Europe/Podgorica" },
- { code: "MA", en: "Morocco", te: "Morocco", lat: 34.02, lon: -6.84, tz: "Africa/Casablanca" },
- { code: "MZ", en: "Mozambique", te: "Mozambique", lat: -25.97, lon: 32.57, tz: "Africa/Maputo" },
- { code: "MM", en: "Myanmar", te: "Myanmar", lat: 16.87, lon: 96.2, tz: "Asia/Yangon" },
- { code: "NA", en: "Namibia", te: "Namibia", lat: -22.56, lon: 17.08, tz: "Africa/Windhoek" },
- { code: "NR", en: "Nauru", te: "Nauru", lat: -0.55, lon: 166.92, tz: "Pacific/Nauru" },
- { code: "NP", en: "Nepal", te: "Nepal", lat: 27.72, lon: 85.32, tz: "Asia/Kathmandu" },
- { code: "NL", en: "Netherlands", te: "Netherlands", lat: 52.37, lon: 4.9, tz: "Europe/Amsterdam" },
- { code: "NZ", en: "New Zealand", te: "New Zealand", lat: -41.29, lon: 174.78, tz: "Pacific/Auckland" },
- { code: "NI", en: "Nicaragua", te: "Nicaragua", lat: 12.14, lon: -86.25, tz: "America/Managua" },
- { code: "NE", en: "Niger", te: "Niger", lat: 13.51, lon: 2.11, tz: "Africa/Niamey" },
- { code: "NG", en: "Nigeria", te: "Nigeria", lat: 9.06, lon: 7.49, tz: "Africa/Lagos" },
- { code: "MK", en: "North Macedonia", te: "North Macedonia", lat: 42.0, lon: 21.43, tz: "Europe/Skopje" },
- { code: "NO", en: "Norway", te: "Norway", lat: 59.91, lon: 10.75, tz: "Europe/Oslo" },
- { code: "OM", en: "Oman", te: "Oman", lat: 23.59, lon: 58.41, tz: "Asia/Muscat" },
- { code: "PK", en: "Pakistan", te: "Pakistan", lat: 33.68, lon: 73.05, tz: "Asia/Karachi" },
- { code: "PW", en: "Palau", te: "Palau", lat: 7.51, lon: 134.58, tz: "Pacific/Palau" },
- { code: "PA", en: "Panama", te: "Panama", lat: 8.98, lon: -79.52, tz: "America/Panama" },
- { code: "PG", en: "Papua New Guinea", te: "Papua New Guinea", lat: -9.44, lon: 147.18, tz: "Pacific/Port_Moresby" },
- { code: "PY", en: "Paraguay", te: "Paraguay", lat: -25.26, lon: -57.58, tz: "America/Asuncion" },
- { code: "PE", en: "Peru", te: "Peru", lat: -12.05, lon: -77.04, tz: "America/Lima" },
- { code: "PH", en: "Philippines", te: "Philippines", lat: 14.6, lon: 120.98, tz: "Asia/Manila" },
- { code: "PL", en: "Poland", te: "Poland", lat: 52.23, lon: 21.01, tz: "Europe/Warsaw" },
- { code: "PT", en: "Portugal", te: "Portugal", lat: 38.72, lon: -9.14, tz: "Europe/Lisbon" },
- { code: "QA", en: "Qatar", te: "Qatar", lat: 25.29, lon: 51.53, tz: "Asia/Qatar" },
- { code: "RO", en: "Romania", te: "Romania", lat: 44.43, lon: 26.1, tz: "Europe/Bucharest" },
- { code: "RU", en: "Russia", te: "Russia", lat: 55.76, lon: 37.62, tz: "Europe/Moscow" },
- { code: "RW", en: "Rwanda", te: "Rwanda", lat: -1.94, lon: 30.06, tz: "Africa/Kigali" },
- { code: "KN", en: "Saint Kitts and Nevis", te: "Saint Kitts and Nevis", lat: 17.3, lon: -62.73, tz: "America/St_Kitts" },
- { code: "LC", en: "Saint Lucia", te: "Saint Lucia", lat: 14.01, lon: -60.99, tz: "America/St_Lucia" },
- { code: "VC", en: "Saint Vincent and the Grenadines", te: "Saint Vincent and the Grenadines", lat: 13.16, lon: -61.22, tz: "America/St_Vincent" },
- { code: "WS", en: "Samoa", te: "Samoa", lat: -13.83, lon: -171.76, tz: "Pacific/Apia" },
- { code: "SM", en: "San Marino", te: "San Marino", lat: 43.94, lon: 12.45, tz: "Europe/San_Marino" },
- { code: "ST", en: "Sao Tome and Principe", te: "Sao Tome and Principe", lat: 0.34, lon: 6.73, tz: "Africa/Sao_Tome" },
- { code: "SA", en: "Saudi Arabia", te: "Saudi Arabia", lat: 24.71, lon: 46.68, tz: "Asia/Riyadh" },
- { code: "SN", en: "Senegal", te: "Senegal", lat: 14.72, lon: -17.47, tz: "Africa/Dakar" },
- { code: "RS", en: "Serbia", te: "Serbia", lat: 44.79, lon: 20.45, tz: "Europe/Belgrade" },
- { code: "SC", en: "Seychelles", te: "Seychelles", lat: -4.62, lon: 55.45, tz: "Indian/Mahe" },
- { code: "SL", en: "Sierra Leone", te: "Sierra Leone", lat: 8.48, lon: -13.23, tz: "Africa/Freetown" },
- { code: "SG", en: "Singapore", te: "Singapore", lat: 1.35, lon: 103.82, tz: "Asia/Singapore" },
- { code: "SK", en: "Slovakia", te: "Slovakia", lat: 48.15, lon: 17.11, tz: "Europe/Bratislava" },
- { code: "SI", en: "Slovenia", te: "Slovenia", lat: 46.06, lon: 14.51, tz: "Europe/Ljubljana" },
- { code: "SB", en: "Solomon Islands", te: "Solomon Islands", lat: -9.43, lon: 159.95, tz: "Pacific/Guadalcanal" },
- { code: "SO", en: "Somalia", te: "Somalia", lat: 2.05, lon: 45.32, tz: "Africa/Mogadishu" },
- { code: "ZA", en: "South Africa", te: "South Africa", lat: -25.75, lon: 28.19, tz: "Africa/Johannesburg" },
- { code: "SS", en: "South Sudan", te: "South Sudan", lat: 4.85, lon: 31.58, tz: "Africa/Juba" },
- { code: "ES", en: "Spain", te: "Spain", lat: 40.42, lon: -3.7, tz: "Europe/Madrid" },
- { code: "LK", en: "Sri Lanka", te: "Sri Lanka", lat: 6.93, lon: 79.85, tz: "Asia/Colombo" },
- { code: "SD", en: "Sudan", te: "Sudan", lat: 15.5, lon: 32.56, tz: "Africa/Khartoum" },
- { code: "SR", en: "Suriname", te: "Suriname", lat: 5.85, lon: -55.2, tz: "America/Paramaribo" },
- { code: "SE", en: "Sweden", te: "Sweden", lat: 59.33, lon: 18.07, tz: "Europe/Stockholm" },
- { code: "CH", en: "Switzerland", te: "Switzerland", lat: 46.95, lon: 7.45, tz: "Europe/Zurich" },
- { code: "SY", en: "Syria", te: "Syria", lat: 33.51, lon: 36.29, tz: "Asia/Damascus" },
- { code: "TW", en: "Taiwan", te: "Taiwan", lat: 25.03, lon: 121.57, tz: "Asia/Taipei" },
- { code: "TJ", en: "Tajikistan", te: "Tajikistan", lat: 38.56, lon: 68.79, tz: "Asia/Dushanbe" },
- { code: "TZ", en: "Tanzania", te: "Tanzania", lat: -6.16, lon: 35.75, tz: "Africa/Dar_es_Salaam" },
- { code: "TH", en: "Thailand", te: "Thailand", lat: 13.76, lon: 100.5, tz: "Asia/Bangkok" },
- { code: "TL", en: "Timor-Leste", te: "East Timor", lat: -8.56, lon: 125.56, tz: "Asia/Dili" },
- { code: "TG", en: "Togo", te: "Togo", lat: 6.13, lon: 1.22, tz: "Africa/Lome" },
- { code: "TO", en: "Tonga", te: "Tonga", lat: -21.14, lon: -175.2, tz: "Pacific/Tongatapu" },
- { code: "TT", en: "Trinidad and Tobago", te: "Trinidad and Tobago", lat: 10.65, lon: -61.51, tz: "America/Port_of_Spain" },
- { code: "TN", en: "Tunisia", te: "Tunisia", lat: 36.81, lon: 10.18, tz: "Africa/Tunis" },
- { code: "TR", en: "Turkey", te: "Turkey", lat: 39.93, lon: 32.86, tz: "Europe/Istanbul" },
+ { code: "BS", en: "బహామాస్", te: "బహామాస్", lat: 25.06, lon: -77.35, tz: "America/Nassau" },
+ { code: "BH", en: "బహ్రెయిన్", te: "బహ్రెయిన్", lat: 26.23, lon: 50.59, tz: "Asia/Bahrain" },
+ { code: "BD", en: "బంగ్లాదేశ్", te: "బంగ్లాదేశ్", lat: 23.81, lon: 90.41, tz: "Asia/Dhaka" },
+ { code: "BB", en: "బార్బడోస్", te: "బార్బడోస్", lat: 13.1, lon: -59.62, tz: "America/Barbados" },
+ { code: "BY", en: "బెలారస్", te: "బెలారస్", lat: 53.9, lon: 27.57, tz: "Europe/Minsk" },
+ { code: "BE", en: "బెల్జియం", te: "బెల్జియం", lat: 50.85, lon: 4.35, tz: "Europe/Brussels" },
+ { code: "BZ", en: "బెలిజ్", te: "బెలిజ్", lat: 17.25, lon: -88.77, tz: "America/Belize" },
+ { code: "BJ", en: "బెనిన్", te: "బెనిన్", lat: 6.5, lon: 2.6, tz: "Africa/Porto-Novo" },
+ { code: "BT", en: "భూటాన్", te: "భూటాన్", lat: 27.47, lon: 89.64, tz: "Asia/Thimphu" },
+ { code: "BO", en: "బొలీవియా", te: "బొలీవియా", lat: -16.5, lon: -68.15, tz: "America/La_Paz" },
+ { code: "BA", en: "బోస్నియా మరియు హెర్జెగొవీనా", te: "బోస్నియా మరియు హెర్జెగొవీనా", lat: 43.86, lon: 18.41, tz: "Europe/Sarajevo" },
+ { code: "BW", en: "బోట్స్వానా", te: "బోట్స్వానా", lat: -24.65, lon: 25.91, tz: "Africa/Gaborone" },
+ { code: "BR", en: "బ్రెజిల్", te: "బ్రెజిల్", lat: -15.79, lon: -47.88, tz: "America/Sao_Paulo" },
+ { code: "BN", en: "బ్రూనై", te: "బ్రూనై", lat: 4.94, lon: 114.95, tz: "Asia/Brunei" },
+ { code: "BG", en: "బల్గేరియా", te: "బల్గేరియా", lat: 42.7, lon: 23.32, tz: "Europe/Sofia" },
+ { code: "BF", en: "బుర్కినా ఫాసో", te: "బుర్కినా ఫాసో", lat: 12.37, lon: -1.52, tz: "Africa/Ouagadougou" },
+ { code: "BI", en: "బురుండి", te: "బురుండి", lat: -3.38, lon: 29.36, tz: "Africa/Bujumbura" },
+ { code: "KH", en: "కంబోడియా", te: "కంబోడియా", lat: 11.56, lon: 104.92, tz: "Asia/Phnom_Penh" },
+ { code: "CM", en: "కామెరూన్", te: "కామెరూన్", lat: 3.87, lon: 11.52, tz: "Africa/Douala" },
+ { code: "CA", en: "కెనడా", te: "కెనడా", lat: 45.42, lon: -75.7, tz: "America/Toronto" },
+ { code: "CV", en: "కేప్ వర్డే", te: "కేప్ వర్డే", lat: 14.93, lon: -23.51, tz: "Atlantic/Cape_Verde" },
+ { code: "CF", en: "సెంట్రల్ ఆఫ్రికన్ రిపబ్లిక్", te: "సెంట్రల్ ఆఫ్రికన్ రిపబ్లిక్", lat: 4.39, lon: 18.56, tz: "Africa/Bangui" },
+ { code: "TD", en: "చాద్", te: "చాద్", lat: 12.13, lon: 15.06, tz: "Africa/Ndjamena" },
+ { code: "CL", en: "చిలీ", te: "చిలీ", lat: -33.45, lon: -70.67, tz: "America/Santiago" },
+ { code: "CN", en: "చైనా", te: "చైనా", lat: 39.9, lon: 116.41, tz: "Asia/Shanghai" },
+ { code: "CO", en: "కొలంబియా", te: "కొలంబియా", lat: 4.71, lon: -74.07, tz: "America/Bogota" },
+ { code: "KM", en: "కొమొరోస్", te: "కొమొరోస్", lat: -11.72, lon: 43.26, tz: "Indian/Comoro" },
+ { code: "CG", en: "కాంగో", te: "కాంగో", lat: -4.27, lon: 15.28, tz: "Africa/Brazzaville" },
+ { code: "CD", en: "Congo (DRC)", te: "కాంగో ప్రజాస్వామ్య గణతంత్రం", lat: -4.44, lon: 15.27, tz: "Africa/Kinshasa" },
+ { code: "CR", en: "కోస్టా రికా", te: "కోస్టా రికా", lat: 9.93, lon: -84.08, tz: "America/Costa_Rica" },
+ { code: "CI", en: "ఐవరీ కోస్ట్", te: "ఐవరీ కోస్ట్", lat: 6.83, lon: -5.29, tz: "Africa/Abidjan" },
+ { code: "HR", en: "క్రొయేషియా", te: "క్రొయేషియా", lat: 45.81, lon: 15.98, tz: "Europe/Zagreb" },
+ { code: "CU", en: "క్యూబా", te: "క్యూబా", lat: 23.11, lon: -82.37, tz: "America/Havana" },
+ { code: "CY", en: "సైప్రస్", te: "సైప్రస్", lat: 35.19, lon: 33.38, tz: "Asia/Nicosia" },
+ { code: "CZ", en: "Czechia", te: "చెక్ రిపబ్లిక్", lat: 50.08, lon: 14.44, tz: "Europe/Prague" },
+ { code: "DK", en: "డెన్మార్క్", te: "డెన్మార్క్", lat: 55.68, lon: 12.57, tz: "Europe/Copenhagen" },
+ { code: "DJ", en: "జిబౌటి", te: "జిబౌటి", lat: 11.59, lon: 43.15, tz: "Africa/Djibouti" },
+ { code: "DM", en: "డొమినికా", te: "డొమినికా", lat: 15.3, lon: -61.39, tz: "America/Dominica" },
+ { code: "DO", en: "డొమినికన్ రిపబ్లిక్", te: "డొమినికన్ రిపబ్లిక్", lat: 18.49, lon: -69.93, tz: "America/Santo_Domingo" },
+ { code: "EC", en: "ఈక్వెడార్", te: "ఈక్వెడార్", lat: -0.18, lon: -78.47, tz: "America/Guayaquil" },
+ { code: "EG", en: "ఈజిప్ట్", te: "ఈజిప్ట్", lat: 30.04, lon: 31.24, tz: "Africa/Cairo" },
+ { code: "SV", en: "ఎల్ సాల్వడార్", te: "ఎల్ సాల్వడార్", lat: 13.69, lon: -89.19, tz: "America/El_Salvador" },
+ { code: "GQ", en: "ఈక్వటోరియల్ గినియా", te: "ఈక్వటోరియల్ గినియా", lat: 3.75, lon: 8.78, tz: "Africa/Malabo" },
+ { code: "ER", en: "ఎరిట్రియా", te: "ఎరిట్రియా", lat: 15.34, lon: 38.93, tz: "Africa/Asmara" },
+ { code: "EE", en: "ఎస్టోనియా", te: "ఎస్టోనియా", lat: 59.44, lon: 24.75, tz: "Europe/Tallinn" },
+ { code: "SZ", en: "ఎస్వాటిని", te: "ఎస్వాటిని", lat: -26.31, lon: 31.14, tz: "Africa/Mbabane" },
+ { code: "ET", en: "ఇథియోపియా", te: "ఇథియోపియా", lat: 9.03, lon: 38.74, tz: "Africa/Addis_Ababa" },
+ { code: "FJ", en: "ఫిజీ", te: "ఫిజీ", lat: -18.14, lon: 178.44, tz: "Pacific/Fiji" },
+ { code: "FI", en: "ఫిన్లాండ్", te: "ఫిన్లాండ్", lat: 60.17, lon: 24.94, tz: "Europe/Helsinki" },
+ { code: "FR", en: "ఫ్రాన్స్", te: "ఫ్రాన్స్", lat: 48.86, lon: 2.35, tz: "Europe/Paris" },
+ { code: "GA", en: "గాబోన్", te: "గాబోన్", lat: 0.42, lon: 9.47, tz: "Africa/Libreville" },
+ { code: "GM", en: "గాంబియా", te: "గాంబియా", lat: 13.45, lon: -16.58, tz: "Africa/Banjul" },
+ { code: "GE", en: "జార్జియా", te: "జార్జియా", lat: 41.72, lon: 44.79, tz: "Asia/Tbilisi" },
+ { code: "DE", en: "జర్మనీ", te: "జర్మనీ", lat: 52.52, lon: 13.4, tz: "Europe/Berlin" },
+ { code: "GH", en: "ఘనా", te: "ఘనా", lat: 5.6, lon: -0.19, tz: "Africa/Accra" },
+ { code: "GR", en: "గ్రీస్", te: "గ్రీస్", lat: 37.98, lon: 23.73, tz: "Europe/Athens" },
+ { code: "GD", en: "గ్రెనడా", te: "గ్రెనడా", lat: 12.06, lon: -61.75, tz: "America/Grenada" },
+ { code: "GT", en: "గ్వాటెమాల", te: "గ్వాటెమాల", lat: 14.63, lon: -90.51, tz: "America/Guatemala" },
+ { code: "GN", en: "గినియా", te: "గినియా", lat: 9.64, lon: -13.58, tz: "Africa/Conakry" },
+ { code: "GW", en: "గినియా-బిస్సౌ", te: "గినియా-బిస్సౌ", lat: 11.86, lon: -15.6, tz: "Africa/Bissau" },
+ { code: "GY", en: "గయానా", te: "గయానా", lat: 6.8, lon: -58.16, tz: "America/Guyana" },
+ { code: "HT", en: "హైతీ", te: "హైతీ", lat: 18.54, lon: -72.34, tz: "America/Port-au-Prince" },
+ { code: "HN", en: "హోండురాస్", te: "హోండురాస్", lat: 14.07, lon: -87.19, tz: "America/Tegucigalpa" },
+ { code: "HU", en: "హంగేరీ", te: "హంగేరీ", lat: 47.5, lon: 19.04, tz: "Europe/Budapest" },
+ { code: "IS", en: "ఐస్లాండ్", te: "ఐస్లాండ్", lat: 64.15, lon: -21.94, tz: "Atlantic/Reykjavik" },
+ { code: "IN", en: "భారతదేశం", te: "భారతదేశం", lat: 20.59, lon: 78.96, tz: "Asia/Kolkata" },
+ { code: "ID", en: "ఇండోనేషియా", te: "ఇండోనేషియా", lat: -6.21, lon: 106.85, tz: "Asia/Jakarta" },
+ { code: "IR", en: "ఇరాన్", te: "ఇరాన్", lat: 35.69, lon: 51.39, tz: "Asia/Tehran" },
+ { code: "IQ", en: "ఇరాక్", te: "ఇరాక్", lat: 33.31, lon: 44.36, tz: "Asia/Baghdad" },
+ { code: "IE", en: "ఐర్లాండ్", te: "ఐర్లాండ్", lat: 53.35, lon: -6.26, tz: "Europe/Dublin" },
+ { code: "IL", en: "ఇజ్రాయెల్", te: "ఇజ్రాయెల్", lat: 31.77, lon: 35.21, tz: "Asia/Jerusalem" },
+ { code: "IT", en: "ఇటలీ", te: "ఇటలీ", lat: 41.9, lon: 12.5, tz: "Europe/Rome" },
+ { code: "JM", en: "జమైకా", te: "జమైకా", lat: 18.11, lon: -77.3, tz: "America/Jamaica" },
+ { code: "JP", en: "జపాన్", te: "జపాన్", lat: 35.69, lon: 139.69, tz: "Asia/Tokyo" },
+ { code: "JO", en: "జోర్డాన్", te: "జోర్డాన్", lat: 31.95, lon: 35.93, tz: "Asia/Amman" },
+ { code: "KZ", en: "కజాఖస్తాన్", te: "కజాఖస్తాన్", lat: 51.17, lon: 71.45, tz: "Asia/Almaty" },
+ { code: "KE", en: "కెన్యా", te: "కెన్యా", lat: -1.29, lon: 36.82, tz: "Africa/Nairobi" },
+ { code: "KI", en: "కిరిబాతి", te: "కిరిబాతి", lat: 1.33, lon: 172.98, tz: "Pacific/Tarawa" },
+ { code: "KP", en: "ఉత్తర కొరియా", te: "ఉత్తర కొరియా", lat: 39.02, lon: 125.75, tz: "Asia/Pyongyang" },
+ { code: "KR", en: "దక్షిణ కొరియా", te: "దక్షిణ కొరియా", lat: 37.57, lon: 126.98, tz: "Asia/Seoul" },
+ { code: "KW", en: "కువైట్", te: "కువైట్", lat: 29.38, lon: 47.99, tz: "Asia/Kuwait" },
+ { code: "KG", en: "కిర్గిజస్తాన్", te: "కిర్గిజస్తాన్", lat: 42.87, lon: 74.59, tz: "Asia/Bishkek" },
+ { code: "LA", en: "లావోస్", te: "లావోస్", lat: 17.97, lon: 102.63, tz: "Asia/Vientiane" },
+ { code: "LV", en: "లాత్వియా", te: "లాత్వియా", lat: 56.95, lon: 24.11, tz: "Europe/Riga" },
+ { code: "LB", en: "లెబనాన్", te: "లెబనాన్", lat: 33.89, lon: 35.5, tz: "Asia/Beirut" },
+ { code: "LS", en: "లెసోతో", te: "లెసోతో", lat: -29.31, lon: 27.48, tz: "Africa/Maseru" },
+ { code: "LR", en: "లైబీరియా", te: "లైబీరియా", lat: 6.3, lon: -10.8, tz: "Africa/Monrovia" },
+ { code: "LY", en: "లిబియా", te: "లిబియా", lat: 32.89, lon: 13.19, tz: "Africa/Tripoli" },
+ { code: "LI", en: "లీచెన్", te: "LiechtensteinStein", lat: 47.14, lon: 9.52, tz: "Europe/Vaduz" },
+ { code: "LT", en: "లిథువేనియా", te: "లిథువేనియా", lat: 54.69, lon: 25.28, tz: "Europe/Vilnius" },
+ { code: "LU", en: "లక్సెంబర్గ్", te: "లక్సెంబర్గ్", lat: 49.61, lon: 6.13, tz: "Europe/Luxembourg" },
+ { code: "MG", en: "మడగాస్కర్", te: "మడగాస్కర్", lat: -18.88, lon: 47.51, tz: "Indian/Antananarivo" },
+ { code: "MW", en: "మలావి", te: "మలావి", lat: -13.96, lon: 33.79, tz: "Africa/Blantyre" },
+ { code: "MY", en: "మలేషియా", te: "మలేషియా", lat: 3.14, lon: 101.69, tz: "Asia/Kuala_Lumpur" },
+ { code: "MV", en: "మాల్దీవులు", te: "మాల్దీవులు", lat: 4.18, lon: 73.51, tz: "Indian/Maldives" },
+ { code: "ML", en: "మాలి", te: "మాలి", lat: 12.64, lon: -8.0, tz: "Africa/Bamako" },
+ { code: "MT", en: "మాల్టా", te: "మాల్టా", lat: 35.9, lon: 14.51, tz: "Europe/Malta" },
+ { code: "MH", en: "మార్షల్ దీవులు", te: "మార్షల్ దీవులు", lat: 7.09, lon: 171.38, tz: "Pacific/Majuro" },
+ { code: "MR", en: "మౌరిటేనియా", te: "మౌరిటేనియా", lat: 18.08, lon: -15.98, tz: "Africa/Nouakchott" },
+ { code: "MU", en: "మారిషస్", te: "మారిషస్", lat: -20.16, lon: 57.5, tz: "Indian/Mauritius" },
+ { code: "MX", en: "మెక్సికో", te: "మెక్సికో", lat: 19.43, lon: -99.13, tz: "America/Mexico_City" },
+ { code: "FM", en: "మైక్రోనేషియా", te: "మైక్రోనేషియా", lat: 6.92, lon: 158.16, tz: "Pacific/Pohnpei" },
+ { code: "MD", en: "మోల్డోవా", te: "మోల్డోవా", lat: 47.01, lon: 28.86, tz: "Europe/Chisinau" },
+ { code: "MC", en: "మొనాకో", te: "మొనాకో", lat: 43.74, lon: 7.42, tz: "Europe/Monaco" },
+ { code: "MN", en: "మంగోలియా", te: "మంగోలియా", lat: 47.89, lon: 106.91, tz: "Asia/Ulaanbaatar" },
+ { code: "ME", en: "మాంటెనెగ్రో", te: "మాంటెనెగ్రో", lat: 42.44, lon: 19.26, tz: "Europe/Podgorica" },
+ { code: "MA", en: "మొరాకో", te: "మొరాకో", lat: 34.02, lon: -6.84, tz: "Africa/Casablanca" },
+ { code: "MZ", en: "మొజాంబిక్", te: "మొజాంబిక్", lat: -25.97, lon: 32.57, tz: "Africa/Maputo" },
+ { code: "MM", en: "మయన్మార్", te: "మయన్మార్", lat: 16.87, lon: 96.2, tz: "Asia/Yangon" },
+ { code: "NA", en: "నమీబియా", te: "నమీబియా", lat: -22.56, lon: 17.08, tz: "Africa/Windhoek" },
+ { code: "NR", en: "నౌరు", te: "నౌరు", lat: -0.55, lon: 166.92, tz: "Pacific/Nauru" },
+ { code: "NP", en: "నేపాల్", te: "నేపాల్", lat: 27.72, lon: 85.32, tz: "Asia/Kathmandu" },
+ { code: "NL", en: "నెదర్లాండ్స్", te: "నెదర్లాండ్స్", lat: 52.37, lon: 4.9, tz: "Europe/Amsterdam" },
+ { code: "NZ", en: "న్యూజిలాండ్", te: "న్యూజిలాండ్", lat: -41.29, lon: 174.78, tz: "Pacific/Auckland" },
+ { code: "NI", en: "నికరాగ్వా", te: "నికరాగ్వా", lat: 12.14, lon: -86.25, tz: "America/Managua" },
+ { code: "NE", en: "నైజర్", te: "నైజర్", lat: 13.51, lon: 2.11, tz: "Africa/Niamey" },
+ { code: "NG", en: "నైజీరియా", te: "నైజీరియా", lat: 9.06, lon: 7.49, tz: "Africa/Lagos" },
+ { code: "MK", en: "ఉత్తర మాసిడోనియా", te: "ఉత్తర మాసిడోనియా", lat: 42.0, lon: 21.43, tz: "Europe/Skopje" },
+ { code: "NO", en: "నార్వే", te: "నార్వే", lat: 59.91, lon: 10.75, tz: "Europe/Oslo" },
+ { code: "OM", en: "ఒమన్", te: "ఒమన్", lat: 23.59, lon: 58.41, tz: "Asia/Muscat" },
+ { code: "PK", en: "పాకిస్తాన్", te: "పాకిస్తాన్", lat: 33.68, lon: 73.05, tz: "Asia/Karachi" },
+ { code: "PW", en: "పలావు", te: "పలావు", lat: 7.51, lon: 134.58, tz: "Pacific/Palau" },
+ { code: "PA", en: "పనామా", te: "పనామా", lat: 8.98, lon: -79.52, tz: "America/Panama" },
+ { code: "PG", en: "పాపువా న్యూ గినియా", te: "పాపువా న్యూ గినియా", lat: -9.44, lon: 147.18, tz: "Pacific/Port_Moresby" },
+ { code: "PY", en: "పరాగ్వే", te: "పరాగ్వే", lat: -25.26, lon: -57.58, tz: "America/Asuncion" },
+ { code: "PE", en: "పెరూ", te: "పెరూ", lat: -12.05, lon: -77.04, tz: "America/Lima" },
+ { code: "PH", en: "ఫిలిప్పీన్స్", te: "ఫిలిప్పీన్స్", lat: 14.6, lon: 120.98, tz: "Asia/Manila" },
+ { code: "PL", en: "పోలాండ్", te: "పోలాండ్", lat: 52.23, lon: 21.01, tz: "Europe/Warsaw" },
+ { code: "PT", en: "పోర్చుగల్", te: "పోర్చుగల్", lat: 38.72, lon: -9.14, tz: "Europe/Lisbon" },
+ { code: "QA", en: "ఖతార్", te: "ఖతార్", lat: 25.29, lon: 51.53, tz: "Asia/Qatar" },
+ { code: "RO", en: "రొమేనియా", te: "రొమేనియా", lat: 44.43, lon: 26.1, tz: "Europe/Bucharest" },
+ { code: "RU", en: "రష్యా", te: "రష్యా", lat: 55.76, lon: 37.62, tz: "Europe/Moscow" },
+ { code: "RW", en: "రువాండా", te: "రువాండా", lat: -1.94, lon: 30.06, tz: "Africa/Kigali" },
+ { code: "KN", en: "సెయింట్ కిట్స్ మరియు నెవిస్", te: "సెయింట్ కిట్స్ మరియు నెవిస్", lat: 17.3, lon: -62.73, tz: "America/St_Kitts" },
+ { code: "LC", en: "సెయింట్ లూసియా", te: "సెయింట్ లూసియా", lat: 14.01, lon: -60.99, tz: "America/St_Lucia" },
+ { code: "VC", en: "సెయింట్ విన్సెంట్ మరియు గ్రెనడీన్స్", te: "సెయింట్ విన్సెంట్ మరియు గ్రెనడీన్స్", lat: 13.16, lon: -61.22, tz: "America/St_Vincent" },
+ { code: "WS", en: "సమోవా", te: "సమోవా", lat: -13.83, lon: -171.76, tz: "Pacific/Apia" },
+ { code: "SM", en: "శాన్ మారినో", te: "శాన్ మారినో", lat: 43.94, lon: 12.45, tz: "Europe/San_Marino" },
+ { code: "ST", en: "సావో టోమే మరియు ప్రిన్సిపే", te: "సావో టోమే మరియు ప్రిన్సిపే", lat: 0.34, lon: 6.73, tz: "Africa/Sao_Tome" },
+ { code: "SA", en: "సౌదీ అరేబియా", te: "సౌదీ అరేబియా", lat: 24.71, lon: 46.68, tz: "Asia/Riyadh" },
+ { code: "SN", en: "సెనెగల్", te: "సెనెగల్", lat: 14.72, lon: -17.47, tz: "Africa/Dakar" },
+ { code: "RS", en: "సెర్బియా", te: "సెర్బియా", lat: 44.79, lon: 20.45, tz: "Europe/Belgrade" },
+ { code: "SC", en: "సీషెల్స్", te: "సీషెల్స్", lat: -4.62, lon: 55.45, tz: "Indian/Mahe" },
+ { code: "SL", en: "సియెర్రా లియోన్", te: "సియెర్రా లియోన్", lat: 8.48, lon: -13.23, tz: "Africa/Freetown" },
+ { code: "SG", en: "సింగపూర్", te: "సింగపూర్", lat: 1.35, lon: 103.82, tz: "Asia/Singapore" },
+ { code: "SK", en: "స్లోవేకియా", te: "స్లోవేకియా", lat: 48.15, lon: 17.11, tz: "Europe/Bratislava" },
+ { code: "SI", en: "స్లోవేనియా", te: "స్లోవేనియా", lat: 46.06, lon: 14.51, tz: "Europe/Ljubljana" },
+ { code: "SB", en: "సోలమన్ దీవులు", te: "సోలమన్ దీవులు", lat: -9.43, lon: 159.95, tz: "Pacific/Guadalcanal" },
+ { code: "SO", en: "సోమాలియా", te: "సోమాలియా", lat: 2.05, lon: 45.32, tz: "Africa/Mogadishu" },
+ { code: "ZA", en: "దక్షిణ ఆఫ్రికా", te: "దక్షిణ ఆఫ్రికా", lat: -25.75, lon: 28.19, tz: "Africa/Johannesburg" },
+ { code: "SS", en: "దక్షిణ సూడాన్", te: "దక్షిణ సూడాన్", lat: 4.85, lon: 31.58, tz: "Africa/Juba" },
+ { code: "ES", en: "స్పెయిన్", te: "స్పెయిన్", lat: 40.42, lon: -3.7, tz: "Europe/Madrid" },
+ { code: "LK", en: "శ్రీలంక", te: "శ్రీలంక", lat: 6.93, lon: 79.85, tz: "Asia/Colombo" },
+ { code: "SD", en: "సూడాన్", te: "సూడాన్", lat: 15.5, lon: 32.56, tz: "Africa/Khartoum" },
+ { code: "SR", en: "సురినామ్", te: "సురినామ్", lat: 5.85, lon: -55.2, tz: "America/Paramaribo" },
+ { code: "SE", en: "స్వీడన్", te: "స్వీడన్", lat: 59.33, lon: 18.07, tz: "Europe/Stockholm" },
+ { code: "CH", en: "స్విట్జర్లాండ్", te: "స్విట్జర్లాండ్", lat: 46.95, lon: 7.45, tz: "Europe/Zurich" },
+ { code: "SY", en: "సిరియా", te: "సిరియా", lat: 33.51, lon: 36.29, tz: "Asia/Damascus" },
+ { code: "TW", en: "తైవాన్", te: "తైవాన్", lat: 25.03, lon: 121.57, tz: "Asia/Taipei" },
+ { code: "TJ", en: "తజికిస్తాన్", te: "తజికిస్తాన్", lat: 38.56, lon: 68.79, tz: "Asia/Dushanbe" },
+ { code: "TZ", en: "టాంజానియా", te: "టాంజానియా", lat: -6.16, lon: 35.75, tz: "Africa/Dar_es_Salaam" },
+ { code: "TH", en: "థాయిలాండ్", te: "థాయిలాండ్", lat: 13.76, lon: 100.5, tz: "Asia/Bangkok" },
+ { code: "TL", en: "Timor-Leste", te: "తూర్పు తైమూర్", lat: -8.56, lon: 125.56, tz: "Asia/Dili" },
+ { code: "TG", en: "టోగో", te: "టోగో", lat: 6.13, lon: 1.22, tz: "Africa/Lome" },
+ { code: "TO", en: "టోంగా", te: "టోంగా", lat: -21.14, lon: -175.2, tz: "Pacific/Tongatapu" },
+ { code: "TT", en: "ట్రినిడాడ్ మరియు టొబాగో", te: "ట్రినిడాడ్ మరియు టొబాగో", lat: 10.65, lon: -61.51, tz: "America/Port_of_Spain" },
+ { code: "TN", en: "ట్యునీషియా", te: "ట్యునీషియా", lat: 36.81, lon: 10.18, tz: "Africa/Tunis" },
+ { code: "TR", en: "టర్కీ", te: "టర్కీ", lat: 39.93, lon: 32.86, tz: "Europe/Istanbul" },
  { code: "TM", en: "Turkmenistan", te: "TurkMenistan", lat: 37.95, lon: 58.38, tz: "Asia/Ashgabat" },
- { code: "TV", en: "Tuvalu", te: "Tuvalu", lat: -8.52, lon: 179.2, tz: "Pacific/Funafuti" },
- { code: "UG", en: "Uganda", te: "Uganda", lat: 0.35, lon: 32.58, tz: "Africa/Kampala" },
- { code: "UA", en: "Ukraine", te: "Ukraine", lat: 50.45, lon: 30.52, tz: "Europe/Kyiv" },
- { code: "AE", en: "United Arab Emirates", te: "United Arab Emirates", lat: 24.45, lon: 54.38, tz: "Asia/Dubai" },
+ { code: "TV", en: "టువాలు", te: "టువాలు", lat: -8.52, lon: 179.2, tz: "Pacific/Funafuti" },
+ { code: "UG", en: "ఉగాండా", te: "ఉగాండా", lat: 0.35, lon: 32.58, tz: "Africa/Kampala" },
+ { code: "UA", en: "ఉక్రెయిన్", te: "ఉక్రెయిన్", lat: 50.45, lon: 30.52, tz: "Europe/Kyiv" },
+ { code: "AE", en: "యునైటెడ్ అరబ్ ఎమిరేట్స్", te: "యునైటెడ్ అరబ్ ఎమిరేట్స్", lat: 24.45, lon: 54.38, tz: "Asia/Dubai" },
  { code: "GB", en: "United Kingdom", te: "United KingDam", lat: 51.51, lon: -0.13, tz: "Europe/London" },
- { code: "US", en: "United States", te: "United States of America", lat: 40.71, lon: -74.01, tz: "America/New_York" },
- { code: "UY", en: "Uruguay", te: "Uruguay", lat: -34.9, lon: -56.16, tz: "America/Montevideo" },
- { code: "UZ", en: "Uzbekistan", te: "Uzbekistan", lat: 41.3, lon: 69.24, tz: "Asia/Tashkent" },
- { code: "VU", en: "Vanuatu", te: "Vanuvatu", lat: -17.73, lon: 168.32, tz: "Pacific/Efate" },
- { code: "VA", en: "Vatican City", te: "Vatican City", lat: 41.9, lon: 12.45, tz: "Europe/Vatican" },
- { code: "VE", en: "Venezuela", te: "Venezuela", lat: 10.48, lon: -66.9, tz: "America/Caracas" },
- { code: "VN", en: "Vietnam", te: "Vietnam", lat: 21.03, lon: 105.85, tz: "Asia/Ho_Chi_Minh" },
- { code: "YE", en: "Yemen", te: "Yemen", lat: 15.37, lon: 44.19, tz: "Asia/Aden" },
- { code: "ZM", en: "Zambia", te: "Zambia", lat: -15.39, lon: 28.32, tz: "Africa/Lusaka" },
- { code: "ZW", en: "Zimbabwe", te: "Zimbabwe", lat: -17.83, lon: 31.05, tz: "Africa/Harare" }
+ { code: "US", en: "United States", te: "అమెరికా సంయుక్త రాష్ట్రాలు", lat: 40.71, lon: -74.01, tz: "America/New_York" },
+ { code: "UY", en: "ఉరుగ్వే", te: "ఉరుగ్వే", lat: -34.9, lon: -56.16, tz: "America/Montevideo" },
+ { code: "UZ", en: "ఉజ్బెకిస్తాన్", te: "ఉజ్బెకిస్తాన్", lat: 41.3, lon: 69.24, tz: "Asia/Tashkent" },
+ { code: "VU", en: "Vanuatu", te: "వనువాటు", lat: -17.73, lon: 168.32, tz: "Pacific/Efate" },
+ { code: "VA", en: "వాటికన్ సిటీ", te: "వాటికన్ సిటీ", lat: 41.9, lon: 12.45, tz: "Europe/Vatican" },
+ { code: "VE", en: "వెనిజులా", te: "వెనిజులా", lat: 10.48, lon: -66.9, tz: "America/Caracas" },
+ { code: "VN", en: "వియత్నాం", te: "వియత్నాం", lat: 21.03, lon: 105.85, tz: "Asia/Ho_Chi_Minh" },
+ { code: "YE", en: "యెమెన్", te: "యెమెన్", lat: 15.37, lon: 44.19, tz: "Asia/Aden" },
+ { code: "ZM", en: "జాంబియా", te: "జాంబియా", lat: -15.39, lon: 28.32, tz: "Africa/Lusaka" },
+ { code: "ZW", en: "జింబాబ్వే", te: "జింబాబ్వే", lat: -17.83, lon: 31.05, tz: "Africa/Harare" }
  ];
 
  const chartStyles = { jatakamChartArea: 'east', gocharChartArea: 'east', mhChartArea: 'east' };
@@ -4409,11 +4410,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  function initFormSelectors(prefix) {
  const daySel = document.getElementById(prefix + 'Day');
- const monthSel = document.getElementById(prefix + 'Month');
+ const monthSel = document.getElementById(prefix + 'మాసం');
  const yearSel = document.getElementById(prefix + 'Year');
  const hourSel = document.getElementById(prefix + 'Hour');
  const minSel = document.getElementById(prefix + 'Min');
- const countrySel = document.getElementById(prefix + 'Country');
+ const countrySel = document.getElementById(prefix + 'దేశం');
 
  const today = new Date();
  let defDay = today.getDate();
@@ -4587,7 +4588,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  function onCountryChanged(prefix) {
- const code = document.getElementById(prefix + 'Country').value;
+ const code = document.getElementById(prefix + 'దేశం').value;
  const countryObj = WORLD_COUNTRIES.find(c => c.code === code);
  if (!countryObj) return;
  document.getElementById(prefix + 'Lat').value = countryObj.lat;
@@ -4615,7 +4616,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  async function fetchGlobalLocations(prefix) {
  const query = document.getElementById(prefix + 'CityInput').value.trim();
- const countryCode = document.getElementById(prefix + 'Country').value;
+ const countryCode = document.getElementById(prefix + 'దేశం').value;
  const listBox = document.getElementById(prefix + 'CitySuggestions');
 
  if (query.length < 2) {
@@ -4668,7 +4669,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  if (place.country_code) {
  let cCode = place.country_code.toUpperCase();
- let cSelect = document.getElementById(prefix + 'Country');
+ let cSelect = document.getElementById(prefix + 'దేశం');
  if ([...cSelect.options].some(o => o.value === cCode)) {
  cSelect.value = cCode;
  }
@@ -4751,7 +4752,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  document.getElementById(prefix + 'Lon').value = pos.coords.longitude.toFixed(4);
  const tzOffset = -(new Date().getTimezoneOffset() / 60);
  document.getElementById(prefix + 'Tz').value = tzOffset;
- document.getElementById(prefix + 'CityInput').value = 'Current location';
+ document.getElementById(prefix + 'CityInput').value = 'ప్రస్తుత స్థానం';
  updateCoordsBadge(prefix, pos.coords.latitude, pos.coords.longitude);
  }, () => {
  alert('Location not detected. Please type a village or city name.');
@@ -4969,22 +4970,22 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  let planets = [
- buildBody("Surya", "Su", sunNirayana, false, false),
- buildBody("Chandra", "Cham", moonNirayana, false, false),
- buildBody("Kuja", "to", marsObj.lon, marsObj.retro, checkCombust(marsObj.lon, 17)),
- buildBody("Budha", "Bu", mercObj.lon, mercObj.retro, checkCombust(mercObj.lon, 14)),
- buildBody("Guru", "Gu", jupObj.lon, jupObj.retro, checkCombust(jupObj.lon, 11)),
- buildBody("Sukra", "Shu", venObj.lon, venObj.retro, checkCombust(venObj.lon, 10)),
- buildBody("Sani", "sha", satObj.lon, satObj.retro, checkCombust(satObj.lon, 15)),
- buildBody("Rahu", "ra", rahuNirayana, true, false),
- buildBody("Ketu", "ke", ketuNirayana, true, false),
- buildBody("Lagna", "La", lagnaNirayana, false, false, true)
+ buildBody("సూర్య", "Su", sunNirayana, false, false),
+ buildBody("చంద్ర", "చం", moonNirayana, false, false),
+ buildBody("కుజ", "to", marsObj.lon, marsObj.retro, checkCombust(marsObj.lon, 17)),
+ buildBody("బుధ", "Bu", mercObj.lon, mercObj.retro, checkCombust(mercObj.lon, 14)),
+ buildBody("గురు", "Gu", jupObj.lon, jupObj.retro, checkCombust(jupObj.lon, 11)),
+ buildBody("శుక్ర", "Shu", venObj.lon, venObj.retro, checkCombust(venObj.lon, 10)),
+ buildBody("శని", "sha", satObj.lon, satObj.retro, checkCombust(satObj.lon, 15)),
+ buildBody("రాహు", "ra", rahuNirayana, true, false),
+ buildBody("కేతు", "ke", ketuNirayana, true, false),
+ buildBody("లగ్నం", "La", lagnaNirayana, false, false, true)
  ];
 
  let diffMoonSun = norm360(moonNirayana - sunNirayana);
  let tithiIdx = Math.floor(diffMoonSun / 12);
  let karanaIdx = Math.floor(diffMoonSun / 6);
- let karanaName = karanaIdx === 0 ? "Kimstughna" : karanaIdx >= 57 ? KARANA_NAMES[karanaIdx - 50] : KARANA_NAMES[(karanaIdx - 1) % 7];
+ let karanaName = karanaIdx === 0 ? "కింస్తుఘ్న" : karanaIdx >= 57 ? KARANA_NAMES[karanaIdx - 50] : KARANA_NAMES[(karanaIdx - 1) % 7];
 
  let sumMoonSun = norm360(moonNirayana + sunNirayana);
  let yogaIdx = Math.floor(sumMoonSun / (360 / 27));
@@ -5003,9 +5004,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  };
  }
 
- const OWN_SIGNS = { 'Surya': [4], 'Chandra': [3], 'Kuja': [0, 7], 'Budha': [2, 5], 'Guru': [8, 11], 'Sukra': [1, 6], 'Sani': [9, 10] };
- const EXALT = { 'Surya': 0, 'Chandra': 1, 'Kuja': 9, 'Budha': 5, 'Guru': 3, 'Sukra': 11, 'Sani': 6 };
- const DEBIL = { 'Surya': 6, 'Chandra': 7, 'Kuja': 3, 'Budha': 11, 'Guru': 9, 'Sukra': 5, 'Sani': 0 };
+ const OWN_SIGNS = { 'సూర్య': [4], 'చంద్ర': [3], 'కుజ': [0, 7], 'బుధ': [2, 5], 'గురు': [8, 11], 'శుక్ర': [1, 6], 'శని': [9, 10] };
+ const EXALT = { 'సూర్య': 0, 'చంద్ర': 1, 'కుజ': 9, 'బుధ': 5, 'గురు': 3, 'శుక్ర': 11, 'శని': 6 };
+ const DEBIL = { 'సూర్య': 6, 'చంద్ర': 7, 'కుజ': 3, 'బుధ': 11, 'గురు': 9, 'శుక్ర': 5, 'శని': 0 };
 
  function planetStrength(p, lagna, isDayBirth) {
  let score = 30;
@@ -5021,14 +5022,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  if (p.retro) score += 5;
  if (p.combust) score -= 15;
- if (!isDayBirth && ['Chandra', 'Sukra', 'Sani'].indexOf(p.name) > -1) score += 5;
- if (isDayBirth && ['Surya', 'Guru', 'Kuja'].indexOf(p.name) > -1) score += 5;
+ if (!isDayBirth && ['చంద్ర', 'శుక్ర', 'శని'].indexOf(p.name) > -1) score += 5;
+ if (isDayBirth && ['సూర్య', 'గురు', 'కుజ'].indexOf(p.name) > -1) score += 5;
 
  score = Math.max(5, Math.min(95, score));
- let label = 'Moderate';
- if (score >= 70) label = 'Strength';
- else if (score >= 50) label = 'Good';
- else if (score < 30) label = 'Weak';
+ let label = 'మధ్యస్థం';
+ if (score >= 70) label = 'బలం';
+ else if (score >= 50) label = 'మంచి';
+ else if (score < 30) label = 'బలహీనం';
  return { score: score, label: label, house: house };
  }
 
@@ -5060,8 +5061,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const m = String(str || '').match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*(Morning|Evening)/);
  if (!m) return null;
  let h = parseInt(m[4], 10);
- if (m[7] === 'Evening' && h < 12) h += 12;
- if (m[7] === 'Morning' && h === 12) h = 0;
+ if (m[7] === 'సాయంత్రం' && h < 12) h += 12;
+ if (m[7] === 'ఉదయం' && h === 12) h = 0;
  return new Date(+m[3], +m[2] - 1, +m[1], h, +m[5], +m[6]).getTime();
  }
 
@@ -5114,18 +5115,18 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  'Moon in Pisces — the mind is filled with compassion and devotion.'
  ];
  const LAGNA_LORD_INFO = [
- { lord: 'Kuja', day: 'Tuesday', colour: 'Red', num: 9 },
- { lord: 'Sukra', day: 'Friday', colour: 'White', num: 6 },
- { lord: 'Budha', day: 'Wednesday', colour: 'Green', num: 5 },
- { lord: 'Chandra', day: 'Monday', colour: 'Silver white', num: 2 },
- { lord: 'Sun', day: 'Sunday', colour: 'Orange', num: 1 },
- { lord: 'Budha', day: 'Wednesday', colour: 'Green', num: 5 },
- { lord: 'Sukra', day: 'Friday', colour: 'White', num: 6 },
- { lord: 'Kuja', day: 'Tuesday', colour: 'Red', num: 9 },
- { lord: 'Guru', day: 'Thursday', colour: 'Yellow', num: 3 },
- { lord: 'Sani', day: 'Saturday', colour: 'Blue', num: 8 },
- { lord: 'Sani', day: 'Saturday', colour: 'Blue', num: 8 },
- { lord: 'Guru', day: 'Thursday', colour: 'Yellow', num: 3 }
+ { lord: 'కుజ', day: 'మంగళవారం', colour: 'Red', num: 9 },
+ { lord: 'శుక్ర', day: 'శుక్రవారం', colour: 'తెలుపు', num: 6 },
+ { lord: 'బుధ', day: 'బుధవారం', colour: 'ఆకుపచ్చ', num: 5 },
+ { lord: 'చంద్ర', day: 'సోమవారం', colour: 'వెండి తెలుపు', num: 2 },
+ { lord: 'Sun', day: 'ఆదివారం', colour: 'నారింజ', num: 1 },
+ { lord: 'బుధ', day: 'బుధవారం', colour: 'ఆకుపచ్చ', num: 5 },
+ { lord: 'శుక్ర', day: 'శుక్రవారం', colour: 'తెలుపు', num: 6 },
+ { lord: 'కుజ', day: 'మంగళవారం', colour: 'Red', num: 9 },
+ { lord: 'గురు', day: 'గురువారం', colour: 'పసుపు', num: 3 },
+ { lord: 'శని', day: 'శనివారం', colour: 'నీలం', num: 8 },
+ { lord: 'శని', day: 'శనివారం', colour: 'నీలం', num: 8 },
+ { lord: 'గురు', day: 'గురువారం', colour: 'పసుపు', num: 3 }
  ];
 
  function renderJatakaPhalalu() {
@@ -5163,21 +5164,21 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  html += block('🪐 Planetary position', grahaText);
 
  const PLANET_MEANING = {
- 'Surya': 'Self, father, health, respect',
- 'Chandra': 'Mind, mother, feelings, popularity',
- 'Kuja': 'Courage, siblings, property, strength',
- 'Budha': 'Intellect, education, business, communication',
- 'Guru': 'Knowledge, guru, wealth, expansion',
- 'Sukra': 'Comfort, art, spouse, finances',
- 'Sani': 'Discipline, hardship, longevity, service',
- 'Rahu': 'Hopes, foreign travel, doubts',
- 'Ketu': 'Spirituality, detachment, liberation'
+ 'సూర్య': 'Self, father, health, respect',
+ 'చంద్ర': 'Mind, mother, feelings, popularity',
+ 'కుజ': 'Courage, siblings, property, strength',
+ 'బుధ': 'Intellect, education, business, communication',
+ 'గురు': 'Knowledge, guru, wealth, expansion',
+ 'శుక్ర': 'Comfort, art, spouse, finances',
+ 'శని': 'Discipline, hardship, longevity, service',
+ 'రాహు': 'Hopes, foreign travel, doubts',
+ 'కేతు': 'Spirituality, detachment, liberation'
  };
  let posRows = '';
  currentPlanets.filter(p => !p.isLagna).forEach(p => {
  const house = ((p.rasiIdx - lagna + 12) % 12) + 1;
  const st = planetStrength(p, lagna, true);
- const tone = st.score >= 60 ? 'Favourable' : (st.score >= 40 ? 'Moderate' : 'Attention needed');
+ const tone = st.score >= 60 ? 'అనుకూలం' : (st.score >= 40 ? 'మధ్యస్థం' : 'Attention needed');
  posRows += '<tr><td><b>' + p.name + '</b></td><td>' + p.rasiFull + '</td>'
  + '<td style="text-align:center;">' + house + '</td>'
  + '<td>' + (PLANET_MEANING[p.name] || '') + '</td>'
@@ -5201,7 +5202,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  function generateHoroscope() {
- let name = document.getElementById('inName').value.trim() || "Suryaram";
+ let name = document.getElementById('inName').value.trim() || "సూర్యారాం";
  let gender = document.getElementById('inGender').value;
  let day = parseInt(document.getElementById('inDay').value);
  let month = parseInt(document.getElementById('inMonth').value);
@@ -5223,7 +5224,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  t1Body.innerHTML = '';
  res.planets.forEach(p => {
  let statusArr = [];
- if (p.retro && p.name !== 'Rahu' && p.name !== 'Ketu') statusArr.push('va');
+ if (p.retro && p.name !== 'రాహు' && p.name !== 'కేతు') statusArr.push('va');
  if (p.combust) statusArr.push('a');
  let statusStr = statusArr.length > 0 ? statusArr.join(', ') : '-';
 
@@ -5253,7 +5254,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  renderChart('jatakamChartArea');
  renderChart('navamshaChartArea');
 
- let periodStr = hour24 >= 12 ? "Evening" : "Morning";
+ let periodStr = hour24 >= 12 ? "సాయంత్రం" : "ఉదయం";
  let h12 = hour24 % 12 || 12;
  let formattedTime = `${String(h12).padStart(2, '0')}:${String(min).padStart(2, '0')} ${periodStr}`;
 
@@ -5320,7 +5321,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  function formatPlanetChartLabel(p) {
  let tags = [];
  const nm = p.name;
- if (p.retro && nm !== 'Rahu' && nm !== 'Ketu' && nm !== 'ra' && nm !== 'ke') tags.push("va");
+ if (p.retro && nm !== 'రాహు' && nm !== 'కేతు' && nm !== 'ra' && nm !== 'ke') tags.push("va");
  if (p.combust) tags.push("a");
  let tagStr = tags.length > 0 ? `(${tags.join(",")})` : "";
  const deg = p.degSym ? ` ${p.degSym}` : "";
@@ -5367,7 +5368,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  const styleKey = isNavamsha ? 'jatakamChartArea' : (targetId || 'jatakamChartArea');
  const style = chartStyles[styleKey] || 'east';
- const chartTitle = isGochar ? 'Gochara Kundli' : isNavamsha ? 'Navamsa chart' : 'Lagna Kundli';
+ const chartTitle = isGochar ? 'గోచార కుండలి' : isNavamsha ? 'Navamsa chart' : 'లగ్న కుండలి';
  let sortedPlanets = [...planets].sort((a, b) => (b.isLagna ? 1 : 0) - (a.isLagna ? 1 : 0));
  sortedPlanets.forEach(p => {
  rasiMap[p.rasiIdx].push(p);
@@ -5544,15 +5545,15 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  const DASHA_YEAR_DAYS = 365.25;
  const DASHA_LORDS = [
- { name: "Ketu", short: "ke", years: 7 },
- { name: "Sukra", short: "Shu", years: 20 },
+ { name: "కేతు", short: "ke", years: 7 },
+ { name: "శుక్ర", short: "Shu", years: 20 },
  { name: "Sun", short: "Su", years: 6 },
- { name: "Chandra", short: "Cham", years: 10 },
- { name: "Kuja", short: "to", years: 7 },
- { name: "Rahu", short: "ra", years: 18 },
- { name: "Jupiter", short: "Gu", years: 16 },
- { name: "Sani", short: "sha", years: 19 },
- { name: "Budha", short: "Bu", years: 17 }
+ { name: "చంద్ర", short: "చం", years: 10 },
+ { name: "కుజ", short: "to", years: 7 },
+ { name: "రాహు", short: "ra", years: 18 },
+ { name: "గురువు", short: "Gu", years: 16 },
+ { name: "శని", short: "sha", years: 19 },
+ { name: "బుధ", short: "Bu", years: 17 }
  ];
 
  function addDays(baseDate, days) {
@@ -5643,7 +5644,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  bCursor = antarEnd;
  }
 
- const labelShort = mLord.name.replace('vudu', '').replace('udu', '').replace('vu', '');
+ const labelShort = mLord.name.replace('వుడు', '').replace('udu', '').replace('vu', '');
  dashaSchedule.push({
  label: `${labelShort} ${new Date(mahaStart).getFullYear()}`,
  lordName: mLord.name,
@@ -5705,7 +5706,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  let hr = d.getHours();
  let min = String(d.getMinutes()).padStart(2, '0');
  let sec = String(d.getSeconds()).padStart(2, '0');
- let period = hr >= 12 ? 'Evening' : 'Morning';
+ let period = hr >= 12 ? 'సాయంత్రం' : 'ఉదయం';
  let h12 = hr % 12 || 12;
  return `${day}-${mon}-${yr} ${String(h12).padStart(2, '0')}:${min}:${sec} ${period}`;
  }
@@ -5810,7 +5811,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  let mi = Math.round((hours - h) * 60);
  if (mi === 60) { h += 1; mi = 0; }
  h = ((h % 24) + 24) % 24;
- let period = h < 12 ? 'Morning' : h < 16 ? 'Afternoon' : h < 20 ? 'Evening' : 'Night';
+ let period = h < 12 ? 'ఉదయం' : h < 16 ? 'మధ్యాహ్నం' : h < 20 ? 'సాయంత్రం' : 'Night';
  let h12 = h % 12;
  if (h12 === 0) h12 = 12;
  return `${period} ${h12}:${String(mi).padStart(2, '0')}`;
@@ -5924,90 +5925,90 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
 
  const YOGA_NOTE = {
- 'Vishkambha': 'Inauspicious yoga — not favourable for auspicious work',
- 'Preeti': 'Auspicious yoga — favourable for auspicious work',
- 'Ayushman': 'Auspicious yoga — favourable for auspicious work',
- 'Saubhagya': 'Auspicious yoga — favourable for auspicious work',
- 'Shobhana': 'Auspicious yoga — favourable for auspicious work',
- 'Atigandam': 'Inauspicious yoga — not favourable for auspicious work',
- 'Sukarma': 'Auspicious yoga — favourable for auspicious work',
- 'Dhriti': 'Auspicious yoga — favourable for auspicious work',
- 'Shoola': 'Inauspicious yoga — not favourable for auspicious work',
- 'Gandam': 'Inauspicious yoga — not favourable for auspicious work',
- 'Vriddhi': 'Auspicious yoga — favourable for auspicious work',
- 'Dhruva': 'Auspicious yoga — favourable for auspicious work',
- 'Vyaghata': 'Inauspicious yoga — not favourable for auspicious work',
- 'Harshana': 'Auspicious yoga — favourable for auspicious work',
- 'Vajram': 'Inauspicious yoga — not favourable for auspicious work',
- 'Siddhi': 'Auspicious yoga — favourable for auspicious work',
- 'Vyatipata': 'Inauspicious yoga — not favourable for auspicious work',
- 'Variyan': 'Auspicious yoga — favourable for auspicious work',
- 'Parigha': 'Inauspicious yoga — not favourable for auspicious work',
- 'Shiva': 'Auspicious yoga — favourable for auspicious work',
- 'Siddha': 'Auspicious yoga — favourable for auspicious work',
- 'Sadhya': 'Auspicious yoga — favourable for auspicious work',
- 'Shubham': 'Auspicious yoga — favourable for auspicious work',
- 'Shukla': 'Auspicious yoga — favourable for auspicious work',
- 'Brahma': 'Auspicious yoga — favourable for auspicious work',
- 'Aindram': 'Auspicious yoga — favourable for auspicious work',
- 'Vaidhriti': 'Inauspicious yoga — not favourable for auspicious work'
+ 'విష్కంభం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'ప్రీతి': 'Auspicious yoga — favourable for auspicious work',
+ 'ఆయుష్మాన్': 'Auspicious yoga — favourable for auspicious work',
+ 'సౌభాగ్యం': 'Auspicious yoga — favourable for auspicious work',
+ 'శోభనం': 'Auspicious yoga — favourable for auspicious work',
+ 'అతిగండం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'సుకర్మ': 'Auspicious yoga — favourable for auspicious work',
+ 'ధృతి': 'Auspicious yoga — favourable for auspicious work',
+ 'శూలం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'గండం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'వృద్ధి': 'Auspicious yoga — favourable for auspicious work',
+ 'ధ్రువం': 'Auspicious yoga — favourable for auspicious work',
+ 'వ్యాఘాతం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'హర్షణం': 'Auspicious yoga — favourable for auspicious work',
+ 'వజ్రం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'సిద్ధి': 'Auspicious yoga — favourable for auspicious work',
+ 'వ్యతీపాతం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'వరీయాన్': 'Auspicious yoga — favourable for auspicious work',
+ 'పరిఘం': 'Inauspicious yoga — not favourable for auspicious work',
+ 'శివం': 'Auspicious yoga — favourable for auspicious work',
+ 'సిద్ధం': 'Auspicious yoga — favourable for auspicious work',
+ 'సాధ్యం': 'Auspicious yoga — favourable for auspicious work',
+ 'శుభం': 'Auspicious yoga — favourable for auspicious work',
+ 'శుక్లం': 'Auspicious yoga — favourable for auspicious work',
+ 'బ్రహ్మ': 'Auspicious yoga — favourable for auspicious work',
+ 'ఐంద్రం': 'Auspicious yoga — favourable for auspicious work',
+ 'వైధృతి': 'Inauspicious yoga — not favourable for auspicious work'
  };
  const KARANA_NOTE = {
- 'Bava': 'Chara karana — movable (one of the 7 movable karanas)',
- 'Balava': 'Chara karana — movable (one of the 7 movable karanas)',
- 'Kaulava': 'Chara karana — movable (one of the 7 movable karanas)',
- 'Taitula': 'Chara karana — movable (one of the 7 movable karanas)',
- 'Garaja': 'Chara karana — movable (one of the 7 movable karanas)',
- 'Vanija': 'Chara karana — movable (one of the 7 movable karanas)',
- 'Bhadra': 'Chara karana (Vishti) — not favourable for auspicious work',
- 'Shakuni': 'Sthira karana — fixed (one of the 4 fixed karanas)',
- 'Chatushpada': 'Sthira karana — fixed (one of the 4 fixed karanas)',
- 'Nagava': 'Sthira karana — fixed (one of the 4 fixed karanas)',
- 'Kimstughna': 'Sthira karana — fixed (one of the 4 fixed karanas)'
+ 'బవ': 'Chara karana — movable (one of the 7 movable karanas)',
+ 'బాలవ': 'Chara karana — movable (one of the 7 movable karanas)',
+ 'కౌలవ': 'Chara karana — movable (one of the 7 movable karanas)',
+ 'తైతుల': 'Chara karana — movable (one of the 7 movable karanas)',
+ 'గరజ': 'Chara karana — movable (one of the 7 movable karanas)',
+ 'వణిజ': 'Chara karana — movable (one of the 7 movable karanas)',
+ 'భద్ర': 'Chara karana (Vishti) — not favourable for auspicious work',
+ 'శకుని': 'Sthira karana — fixed (one of the 4 fixed karanas)',
+ 'చతుష్పాద': 'Sthira karana — fixed (one of the 4 fixed karanas)',
+ 'నాగవ': 'Sthira karana — fixed (one of the 4 fixed karanas)',
+ 'కింస్తుఘ్న': 'Sthira karana — fixed (one of the 4 fixed karanas)'
  };
 
  const YOGA_INFO = {
- 'Vishkambha': { t: 'bad', m: 'Vishkambha means obstruction. Tradition says work begun in this Yoga may stall.', good: 'Continuing ongoing work, land digging, fire-related work.', bad: 'Auspicious events like new business, travel, marriage, housewarming.' },
- 'Preeti': { t: 'good', m: 'Preeti means love, joy. A good Yoga for friendly, happy events.', good: 'Marriage, friendship, family events, new ventures, arts events.', bad: 'No special restriction.' },
- 'Ayushman': { t: 'good', m: 'Ayushman means longevity and health. Good for health-related activities.', good: 'Health-related work, starting medicines, building a house, long-term benefit tasks.', bad: 'No special restriction.' },
- 'Saubhagya': { t: 'good', m: 'Saubhagya means fortune, wellbeing.', good: 'Marriage, buying jewellery, buying a vehicle, money-related work.', bad: 'No special restriction.' },
- 'Shobhana': { t: 'good', m: 'Shobhana means beauty, auspiciousness.', good: 'Marriage, festivals, new clothes, decoration, auspicious events.', bad: 'No special restriction.' },
- 'Atigandam': { t: 'bad', m: 'Atigandam means a major Ganda — a Yoga with chances of troubles.', good: 'Ordinary daily work, household chores.', bad: 'Starting auspicious events, travel, big agreements, marriage.' },
- 'Sukarma': { t: 'good', m: 'Sukarma means good deeds.', good: 'Charity, Puja, religious activities, agreements, family events.', bad: 'No special restriction.' },
- 'Dhriti': { t: 'good', m: 'Dhriti means courage, stability.', good: 'Long-term investments, buying a house or land, agreements, savings decisions.', bad: 'No special restriction.' },
- 'Shoola': { t: 'bad', m: 'Shoola means pain - a troublesome Yoga.', good: 'Routine work, household work.', bad: 'Travel, new tasks, marriage, auspicious events.' },
- 'Gandam': { t: 'bad', m: 'Gandam means obstacle — work may get delayed.', good: 'Continuing already-running work, household work.', bad: 'New work, travel, marriage, housewarming.' },
- 'Vriddhi': { t: 'good', m: 'Vriddhi means growth, increase.', good: 'Business, investment, agriculture, starting new ventures.', bad: 'No special restriction.' },
- 'Dhruva': { t: 'good', m: 'Dhruva means steady — good for permanent tasks.', good: 'Building a house, buying land, planting saplings, long-term plans.', bad: 'No special restriction.' },
- 'Vyaghata': { t: 'bad', m: 'Vyaghata means blow - work may suffer damage.', good: 'Routine work, household work.', bad: 'Important work, travel, marriage, agreements.' },
- 'Harshana': { t: 'good', m: 'Harshana means joy.', good: 'Festivals, marriage, feasts, meeting friends, joyful events.', bad: 'No special restriction.' },
- 'Vajram': { t: 'bad', m: 'Vajram means harsh — not favourable for auspicious work.', good: 'competitive tasks, tough decisions.', bad: 'Marriage, housewarming, puja, auspicious events.' },
- 'Siddhi': { t: 'good', m: 'Siddhi means success, fulfilment.', good: 'Important work, competitions, exams, spiritual practice.', bad: 'No special restriction.' },
- 'Vyatipata': { t: 'bad', m: 'Vyatipata is a very inauspicious Yoga.', good: 'Only routine daily tasks.', bad: 'All major auspicious events — marriage, travel, new ventures.' },
- 'Variyan': { t: 'good', m: 'Variyan means the best.', good: 'Important work, marriage, agreements, new business.', bad: 'No special restriction.' },
- 'Parigha': { t: 'bad', m: 'Parigha means obstruction — obstacles are likely.', good: 'Routine work, household work.', bad: 'New work, travel, auspicious events.' },
- 'Shiva': { t: 'good', m: 'Shiva means auspiciousness, good.', good: 'Puja, spiritual activities, marriage, medicines, auspicious events.', bad: 'No special restriction.' },
- 'Siddha': { t: 'good', m: 'Siddha means accomplished - good for success.', good: 'Important work, business, exams, travel.', bad: 'No special restriction.' },
- 'Sadhya': { t: 'good', m: 'Sadhya means achievable.', good: 'Setting goals, business, education, new ventures.', bad: 'No special restriction.' },
- 'Shubham': { t: 'good', m: 'Shubha means good - suitable for all auspicious events.', good: 'All auspicious events, marriage, housewarming, new work.', bad: 'No special restriction.' },
- 'Shukla': { t: 'good', m: 'Shukla means white, auspicious.', good: 'Religious activities, charity, Puja, auspicious events.', bad: 'No special restriction.' },
- 'Brahma': { t: 'good', m: 'Brahma Yoga is good for knowledge and spirituality.', good: 'Puja, study, spiritual practice, long-term tasks.', bad: 'No special restriction.' },
- 'Aindram': { t: 'good', m: 'Aindram means Indra’s Yoga — good for authority.', good: 'Government-related work, leadership decisions, job, official tasks.', bad: 'No special restriction.' },
- 'Vaidhriti': { t: 'bad', m: 'Vaidhriti is a very inauspicious Yoga.', good: 'Only routine daily tasks.', bad: 'All major auspicious events — marriage, travel, new ventures.' }
+ 'విష్కంభం': { t: 'bad', m: 'Vishkambha means obstruction. Tradition says work begun in this Yoga may stall.', good: 'Continuing ongoing work, land digging, fire-related work.', bad: 'Auspicious events like new business, travel, marriage, housewarming.' },
+ 'ప్రీతి': { t: 'good', m: 'Preeti means love, joy. A good Yoga for friendly, happy events.', good: 'Marriage, friendship, family events, new ventures, arts events.', bad: 'No special restriction.' },
+ 'ఆయుష్మాన్': { t: 'good', m: 'Ayushman means longevity and health. Good for health-related activities.', good: 'Health-related work, starting medicines, building a house, long-term benefit tasks.', bad: 'No special restriction.' },
+ 'సౌభాగ్యం': { t: 'good', m: 'Saubhagya means fortune, wellbeing.', good: 'Marriage, buying jewellery, buying a vehicle, money-related work.', bad: 'No special restriction.' },
+ 'శోభనం': { t: 'good', m: 'Shobhana means beauty, auspiciousness.', good: 'Marriage, festivals, new clothes, decoration, auspicious events.', bad: 'No special restriction.' },
+ 'అతిగండం': { t: 'bad', m: 'Atigandam means a major Ganda — a Yoga with chances of troubles.', good: 'Ordinary daily work, household chores.', bad: 'Starting auspicious events, travel, big agreements, marriage.' },
+ 'సుకర్మ': { t: 'good', m: 'Sukarma means good deeds.', good: 'Charity, Puja, religious activities, agreements, family events.', bad: 'No special restriction.' },
+ 'ధృతి': { t: 'good', m: 'Dhriti means courage, stability.', good: 'Long-term investments, buying a house or land, agreements, savings decisions.', bad: 'No special restriction.' },
+ 'శూలం': { t: 'bad', m: 'Shoola means pain - a troublesome Yoga.', good: 'Routine work, household work.', bad: 'Travel, new tasks, marriage, auspicious events.' },
+ 'గండం': { t: 'bad', m: 'Gandam means obstacle — work may get delayed.', good: 'Continuing already-running work, household work.', bad: 'New work, travel, marriage, housewarming.' },
+ 'వృద్ధి': { t: 'good', m: 'Vriddhi means growth, increase.', good: 'Business, investment, agriculture, starting new ventures.', bad: 'No special restriction.' },
+ 'ధ్రువం': { t: 'good', m: 'Dhruva means steady — good for permanent tasks.', good: 'Building a house, buying land, planting saplings, long-term plans.', bad: 'No special restriction.' },
+ 'వ్యాఘాతం': { t: 'bad', m: 'Vyaghata means blow - work may suffer damage.', good: 'Routine work, household work.', bad: 'Important work, travel, marriage, agreements.' },
+ 'హర్షణం': { t: 'good', m: 'Harshana means joy.', good: 'Festivals, marriage, feasts, meeting friends, joyful events.', bad: 'No special restriction.' },
+ 'వజ్రం': { t: 'bad', m: 'Vajram means harsh — not favourable for auspicious work.', good: 'competitive tasks, tough decisions.', bad: 'Marriage, housewarming, puja, auspicious events.' },
+ 'సిద్ధి': { t: 'good', m: 'Siddhi means success, fulfilment.', good: 'Important work, competitions, exams, spiritual practice.', bad: 'No special restriction.' },
+ 'వ్యతీపాతం': { t: 'bad', m: 'Vyatipata is a very inauspicious Yoga.', good: 'Only routine daily tasks.', bad: 'All major auspicious events — marriage, travel, new ventures.' },
+ 'వరీయాన్': { t: 'good', m: 'Variyan means the best.', good: 'Important work, marriage, agreements, new business.', bad: 'No special restriction.' },
+ 'పరిఘం': { t: 'bad', m: 'Parigha means obstruction — obstacles are likely.', good: 'Routine work, household work.', bad: 'New work, travel, auspicious events.' },
+ 'శివం': { t: 'good', m: 'Shiva means auspiciousness, good.', good: 'Puja, spiritual activities, marriage, medicines, auspicious events.', bad: 'No special restriction.' },
+ 'సిద్ధం': { t: 'good', m: 'Siddha means accomplished - good for success.', good: 'Important work, business, exams, travel.', bad: 'No special restriction.' },
+ 'సాధ్యం': { t: 'good', m: 'Sadhya means achievable.', good: 'Setting goals, business, education, new ventures.', bad: 'No special restriction.' },
+ 'శుభం': { t: 'good', m: 'Shubha means good - suitable for all auspicious events.', good: 'All auspicious events, marriage, housewarming, new work.', bad: 'No special restriction.' },
+ 'శుక్లం': { t: 'good', m: 'Shukla means white, auspicious.', good: 'Religious activities, charity, Puja, auspicious events.', bad: 'No special restriction.' },
+ 'బ్రహ్మ': { t: 'good', m: 'Brahma Yoga is good for knowledge and spirituality.', good: 'Puja, study, spiritual practice, long-term tasks.', bad: 'No special restriction.' },
+ 'ఐంద్రం': { t: 'good', m: 'Aindram means Indra’s Yoga — good for authority.', good: 'Government-related work, leadership decisions, job, official tasks.', bad: 'No special restriction.' },
+ 'వైధృతి': { t: 'bad', m: 'Vaidhriti is a very inauspicious Yoga.', good: 'Only routine daily tasks.', bad: 'All major auspicious events — marriage, travel, new ventures.' }
  };
 
  const KARANA_INFO = {
- 'Bava': { t: 'good', m: 'Chara Karana (one of the seven movable karanas). Generally considered auspicious.', good: 'Ordinary auspicious events, business, travel.', bad: 'No special restriction.' },
- 'Balava': { t: 'good', m: 'Chara Karana. Good for religious activities.', good: 'Puja, Homam, marriage, auspicious events.', bad: 'No special restriction.' },
- 'Kaulava': { t: 'good', m: 'Chara Karana. Good for friends and family.', good: 'Agreements with friends, family events, gatherings.', bad: 'No special restriction.' },
- 'Taitula': { t: 'good', m: 'Chara Karana. Good for financial matters.', good: 'Business, money-related work, buying jewellery.', bad: 'No special restriction.' },
- 'Garaja': { t: 'mid', m: 'Chara Karana. Tradition says it favours land, farming and construction work.', good: 'Agriculture, house building, land digging, village-related work.', bad: 'No special restriction; for the most important auspicious events it is good to check the Panchangam.' },
- 'Vanija': { t: 'good', m: 'Chara Karana. Good for business.', good: 'Business deals, buying and selling, agreements.', bad: 'No special restriction.' },
- 'Bhadra': { t: 'bad', m: 'Bhadra is also called Vishti Karana — not favourable for auspicious work.', good: 'Routine work, household work.', bad: 'Marriage, housewarming, travel, new ventures.' },
- 'Shakuni': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' },
- 'Chatushpada': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' },
- 'Nagava': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' },
- 'Kimstughna': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' }
+ 'బవ': { t: 'good', m: 'Chara Karana (one of the seven movable karanas). Generally considered auspicious.', good: 'Ordinary auspicious events, business, travel.', bad: 'No special restriction.' },
+ 'బాలవ': { t: 'good', m: 'Chara Karana. Good for religious activities.', good: 'Puja, Homam, marriage, auspicious events.', bad: 'No special restriction.' },
+ 'కౌలవ': { t: 'good', m: 'Chara Karana. Good for friends and family.', good: 'Agreements with friends, family events, gatherings.', bad: 'No special restriction.' },
+ 'తైతుల': { t: 'good', m: 'Chara Karana. Good for financial matters.', good: 'Business, money-related work, buying jewellery.', bad: 'No special restriction.' },
+ 'గరజ': { t: 'mid', m: 'Chara Karana. Tradition says it favours land, farming and construction work.', good: 'Agriculture, house building, land digging, village-related work.', bad: 'No special restriction; for the most important auspicious events it is good to check the Panchangam.' },
+ 'వణిజ': { t: 'good', m: 'Chara Karana. Good for business.', good: 'Business deals, buying and selling, agreements.', bad: 'No special restriction.' },
+ 'భద్ర': { t: 'bad', m: 'Bhadra is also called Vishti Karana — not favourable for auspicious work.', good: 'Routine work, household work.', bad: 'Marriage, housewarming, travel, new ventures.' },
+ 'శకుని': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' },
+ 'చతుష్పాద': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' },
+ 'నాగవ': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' },
+ 'కింస్తుఘ్న': { t: 'mid', m: 'Sthira Karana (one of the four fixed Karanas). Traditionally favourable for permanent rites.', good: 'Shraddha, Homa, Dana, temple-related permanent rites.', bad: 'No special restriction.' }
  };
 
  const NAK_AKSHARA = [
@@ -6016,7 +6017,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  ['a', 'ee', 'U', 'E'],
  ['O', 'vaa', 'vee', 'voo'],
  ['ve', 'vo', 'kaa', 'Key'],
- ['koo', 'Gha', 'nga', 'chha'],
+ ['koo', 'Gha', 'nga', 'ఛ'],
  ['ke', 'ko', 'haa', 'hee'],
  ['hoo', 'he', 'ho', 'daa'],
  ['dee', 'doo', 'de', 'do'],
@@ -6077,12 +6078,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  const TEL_CONSONANTS = {
- 'chh': 'chha', 'Chh': 'chha', 'ksh': 'ksha', 'kSh': 'ksha', 'gny': 'jna', 'jny': 'jna',
- 'shr': 'shra', 'shn': 'shna', 'kr': 'Kra', 'tr': 'Tra', 'pr': 'pra', 'br': 'Bra',
- 'gr': 'Gra', 'dr': 'Dra', 'sr': 'shra', 'st': 'sta', 'nd': 'nda', 'mb': 'mba',
+ 'chh': 'ఛ', 'Chh': 'ఛ', 'ksh': 'క్ష', 'kSh': 'క్ష', 'gny': 'jna', 'jny': 'jna',
+ 'shr': 'శ్ర', 'shn': 'ష్ణ', 'kr': 'Kra', 'tr': 'Tra', 'pr': 'pra', 'br': 'Bra',
+ 'gr': 'Gra', 'dr': 'Dra', 'sr': 'శ్ర', 'st': 'sta', 'nd': 'nda', 'mb': 'mba',
  'nk': 'nka', 'ng': 'nga', 'nj': 'nja', 'nt': 'nta', 'mp': 'mpa', 'rk': 'rka',
  'rm': 'rma', 'ry': 'rya', 'ly': 'lya', 'vy': 'Vya', 'sv': 'Sva', 'tv': 'Tva',
- 'dv': 'Dva', 'nv': 'Nva', 'shv': 'Shva', 'ks': 'Ksa', 'ps': 'Psa',
+ 'dv': 'Dva', 'nv': 'Nva', 'shv': 'శ్వ', 'ks': 'Ksa', 'ps': 'Psa',
  'kh': 'Kha', 'gh': 'Gha', 'ch': 'cha', 'Ch': 'cha', 'jh': 'Jha', 'th': 'ta', 'dh': 'da',
  'Th': 'Tha', 'Dh': 'Dha', 'ph': 'pha', 'bh': 'Bha', 'sh': 'sha', 'Sh': 'Sha', 'ss': 'Sha',
  'ny': 'Nya', 'K': 'ka', 'k': 'ka', 'G': 'ga', 'g': 'ga', 'C': 'cha', 'c': 'cha',
@@ -6437,15 +6438,15 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const typeClass = info.t === 'good' ? 'good' : (info.t === 'bad' ? 'bad' : 'mid');
  let typeText;
  if (kind === 'yoga') {
- typeText = info.t === 'good' ? 'Auspicious Yoga' : (info.t === 'bad' ? 'Inauspicious yoga' : 'Yoga');
+ typeText = info.t === 'good' ? 'శుభ యోగం' : (info.t === 'bad' ? 'Inauspicious yoga' : 'యోగం');
  } else if (KARANA_NOTE[name]) {
  typeText = KARANA_NOTE[name].split(' — ')[0];
  } else {
- typeText = info.t === 'good' ? 'Auspicious Karana' : (info.t === 'bad' ? 'Inauspicious karana' : 'Karana');
+ typeText = info.t === 'good' ? 'శుభ కరణం' : (info.t === 'bad' ? 'Inauspicious karana' : 'కరణం');
  }
 
  document.getElementById('infoModalBody').innerHTML = `
- <div class="info-title">${name} ${kind === 'yoga' ? 'Yoga' : 'Karana'}</div>
+ <div class="info-title">${name} ${kind === 'yoga' ? 'యోగం' : 'కరణం'}</div>
  <div class="info-type ${typeClass}">${typeText}</div>
  <div class="info-meaning">${info.m}</div>
  <div class="info-block good"><b>✅ What can be done at this time</b>${info.good}</div>
@@ -6470,7 +6471,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const MASA_BY_SUN_RASI = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0];
  const RITU_NAMES = ['Vasantha', 'Greeshma', 'Varsha', 'Sharad', 'Hemanta', 'Shishira'];
  const SAMVATSARA_NAMES = [
- 'Prabhava', 'Vibhava', 'Shukla', 'Pramoduta', 'Prajotpatti', 'Angirasa', 'Shrimukha', 'Bhava', 'Yuva', 'Dhata',
+ 'Prabhava', 'Vibhava', 'శుక్లం', 'Pramoduta', 'Prajotpatti', 'Angirasa', 'Shrimukha', 'భావం', 'Yuva', 'Dhata',
  'Ishwara', 'Bahudhanya', 'Pramathi', 'Vikrama', 'Vrisha', 'Chitrabhanu', 'Svabhanu', 'Tarana', 'Parthiva', 'Vyaya',
  'Sarvajit', 'Sarvadhari', 'Virodhi', 'Vikruti', 'Khara', 'Nandana', 'Vijaya', 'Jaya', 'Manmatha', 'Durmukhi',
  'Hevilambi', 'Vilambi', 'Vikari', 'Sharvari', 'Plava', 'Shubhakrit', 'Shobhakrit', 'Krodhi', 'Vishwavasu', 'Parabhava',
@@ -6585,7 +6586,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  samvatsara: samvatsaraFor(refDate, lat, lon, tz),
  ayana,
  masa: TELUGU_MASA[masaIdx],
- ritu: RITU_NAMES[Math.floor(masaIdx / 2)] + ' Season'
+ ritu: RITU_NAMES[Math.floor(masaIdx / 2)] + ' ఋతువు'
  };
  }
 
@@ -6684,18 +6685,18 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
 
  const MUHURTA_WORKS = [
- { key: 'vivaham', label: 'Marriage', good: 'Shukla Paksha, Abhijit Muhurtam, Amrita Ghadias, Sampat / Kshema / Sadhaka / Mitra Taras, Thursday or Friday', avoid: 'Rikta Tithis (4, 9, 14, 30), Amavasya, Bhadra Karana, Rahukalam, Varjyam', purpose: 'Wedding event - the couple’s wedding', bless: ['The marriage bond lasts long and happily.', 'Unity and wellbeing come to the couple.', 'Joy and progress come to the family.'] },
- { key: 'nischitam', label: 'Engagement', good: 'Shukla Paksha, Abhijit, Amrita Ghadias, Mitra / Atimitra Taras', avoid: 'Rikta Tithis, Amavasya, Bhadra Karana, Rahukalam', purpose: 'Engagement — marriage compatibility', bless: ['The match comes together well.', 'Both families find joy.', 'This is a good start for the events that follow.'] },
- { key: 'gruhapravesam', label: 'Housewarming', good: 'Shukla Paksha, Dhruva / Dhriti Yogas, Abhijit, fixed Lagnas (Taurus, Leo, Scorpio, Aquarius)', avoid: 'Amavasya, Rikta Tithis, Bhadra Karana, Tuesday', purpose: 'Housewarming — entering a new home', bless: ['Auspiciousness and prosperity settle in the new home.', 'Health and comfort come to the family.', 'Divine grace stays in the home.'] },
- { key: 'prayanam', label: 'Travel', good: 'Abhijit, Amrita ghatis, Mitra / Atimitra stars, auspicious Yogas', avoid: 'Rahukalam, Varjyam, Durmuhurtam, Disha Shula direction, Gandam / Shulam Yogas', purpose: 'Travel — going to a new place', bless: ['The journey is safe and fruitful.', 'The work succeeds.', 'Obstacles on the way clear.'] },
- { key: 'vyaparam', label: 'Business launch', good: 'Vriddhi / Siddhi / Siddha Yogas, Wednesday or Thursday, Abhijit', avoid: 'Amavasya, Rahukalam, Bhadra Karana, Varjyam', purpose: 'Business start', bless: ['Business grows.', 'Profit and reputation come.', 'New opportunities arrive.'] },
- { key: 'udyogam', label: 'Job / Interview', good: 'Siddhi / Siddha / Harshana Yogas, Abhijit Muhurtam', avoid: 'Rahukalam, Yamagandam, Vipat / Vadha Taras', purpose: 'Job / Interview', bless: ['The job effort succeeds.', 'A good opportunity comes your way.', 'Finances improve.'] },
- { key: 'vahanam', label: 'Vehicle purchase', good: 'Friday or Thursday, auspicious Nakshatras, Abhijit', avoid: 'Rikta Tithis, Amavasya, Rahukalam', purpose: 'Vehicle purchase', bless: ['The vehicle purchase is auspicious.', 'Travels go safely.', 'Unexpected troubles clear.'] },
- { key: 'bhoomi', label: 'Land / House purchase', good: 'Dhruva / Dhriti Yogas, fixed Lagnas, Shukla Paksha', avoid: 'Amavasya, Tuesday, Rikta Tithis', purpose: 'Land / House purchase', bless: ['Property grows.', 'Land or a house purchase is favourable.', 'Stability comes to the family.'] },
- { key: 'puja', label: 'Puja / Homa', good: 'Brahma / Shivam / Sukarma Yogas, Brahma Muhurtam, Amrita Ghadias', avoid: 'Rahukalam, Bhadra Karana, Varjyam', purpose: 'Puja / Homa', bless: ['Divine grace is received.', 'Work proceeds without hindrance.', 'The mind finds peace.'] },
- { key: 'chikitsa', label: 'Treatment / Hospital', good: 'Ayushman Yoga, auspicious stars, Abhijit', avoid: 'Rahukalam, Vipat / Vadha Taras, Bhadra Karana', purpose: 'Treatment / Hospital', bless: ['Treatment succeeds.', 'Health improves.', 'Recovery comes quickly.'] },
- { key: 'chaduvu', label: 'Start of education', good: 'Brahma / Saraswati favourable Yogas, Shukla Paksha, Abhijit', avoid: 'Amavasya, Rahukalam, Bhadra Karana', purpose: 'Aksharabhyasam / Start of education', bless: ['Studies go well.', 'Knowledge and good results come.', 'Concentration improves.'] },
- { key: 'other', label: 'Other important work', good: 'Auspicious Yogas, Sampat / Kshema / Sadhaka / Mitra Taras, Abhijit, Amrita Ghadias', avoid: 'Rahukalam, Yamagandam, Gulika, Durmuhurtam, Varjyam, Bhadra Karana', purpose: 'Other Muhurtam event', bless: ['This is an excellent muhurtam to begin work.', 'Auspicious results follow.', 'Victory, growth and wellbeing are attained.'] }
+ { key: 'vivaham', label: 'వివాహం', good: 'శుక్ల పక్షం, అభిజిత్ ముహూర్తం, అమృత ఘడియలు, సంపత్ / క్షేమ / సాధక / మిత్ర తారలు, గురు లేదా శుక్రవారం', avoid: 'Rikta Tithis (4, 9, 14, 30), Amavasya, Bhadra Karana, Rahukalam, Varjyam', purpose: 'వివాహ కార్యక్రమం — వధూవరుల కల్యాణం', bless: ['The marriage bond lasts long and happily.', 'Unity and wellbeing come to the couple.', 'Joy and progress come to the family.'] },
+ { key: 'nischitam', label: 'నిశ్చితార్థం', good: 'శుక్ల పక్షం, అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు', avoid: 'రిక్త తిథులు, అమావాస్య, భద్ర కరణం, రాహుకాలం', purpose: 'నిశ్చితార్థం — పెండ్లి పొందిక', bless: ['The match comes together well.', 'Both families find joy.', 'This is a good start for the events that follow.'] },
+ { key: 'gruhapravesam', label: 'గృహప్రవేశం', good: 'Shukla Paksha, Dhruva / Dhriti Yogas, Abhijit, fixed Lagnas (Taurus, Leo, Scorpio, Aquarius)', avoid: 'అమావాస్య, రిక్త తిథులు, భద్ర కరణం, మంగళవారం', purpose: 'గృహప్రవేశం — కొత్త ఇంటిలో ప్రవేశం', bless: ['Auspiciousness and prosperity settle in the new home.', 'Health and comfort come to the family.', 'Divine grace stays in the home.'] },
+ { key: 'prayanam', label: 'ప్రయాణం', good: 'అభిజిత్, అమృత ఘడియలు, మిత్ర / అతిమిత్ర తారలు, శుభ యోగాలు', avoid: 'రాహుకాలం, వర్జ్యం, దుర్ముహూర్తం, దిశ శూల దిక్కు, గండం / శూలం యోగాలు', purpose: 'ప్రయాణం — కొత్త ప్రదేశానికి వెళ్లడం', bless: ['The journey is safe and fruitful.', 'The work succeeds.', 'Obstacles on the way clear.'] },
+ { key: 'vyaparam', label: 'వ్యాపారం ప్రారంభం', good: 'వృద్ధి / సిద్ధి / సిద్ధం యోగాలు, బుధ లేదా గురువారం, అభిజిత్', avoid: 'అమావాస్య, రాహుకాలం, భద్ర కరణం, వర్జ్యం', purpose: 'వ్యాపార ప్రారంభం', bless: ['Business grows.', 'Profit and reputation come.', 'New opportunities arrive.'] },
+ { key: 'udyogam', label: 'ఉద్యోగం / ఇంటర్వ్యూ', good: 'సిద్ధి / సిద్ధం / హర్షణం యోగాలు, అభిజిత్ ముహూర్తం', avoid: 'రాహుకాలం, యమగండం, విపత్ / వధ తారలు', purpose: 'ఉద్యోగం / ఇంటర్వ్యూ', bless: ['The job effort succeeds.', 'A good opportunity comes your way.', 'Finances improve.'] },
+ { key: 'vahanam', label: 'వాహన కొనుగోలు', good: 'శుక్ర లేదా గురువారం, శుభ నక్షత్రాలు, అభిజిత్', avoid: 'రిక్త తిథులు, అమావాస్య, రాహుకాలం', purpose: 'వాహన కొనుగోలు', bless: ['The vehicle purchase is auspicious.', 'Travels go safely.', 'Unexpected troubles clear.'] },
+ { key: 'bhoomi', label: 'భూమి / ఇల్లు కొనడం', good: 'ధ్రువం / ధృతి యోగాలు, స్థిర లగ్నాలు, శుక్ల పక్షం', avoid: 'అమావాస్య, మంగళవారం, రిక్త తిథులు', purpose: 'భూమి / ఇల్లు కొనడం', bless: ['Property grows.', 'Land or a house purchase is favourable.', 'Stability comes to the family.'] },
+ { key: 'puja', label: 'పూజ / హోమం', good: 'బ్రహ్మ / శివం / సుకర్మ యోగాలు, బ్రహ్మ ముహూర్తం, అమృత ఘడియలు', avoid: 'రాహుకాలం, భద్ర కరణం, వర్జ్యం', purpose: 'పూజ / హోమం', bless: ['Divine grace is received.', 'Work proceeds without hindrance.', 'The mind finds peace.'] },
+ { key: 'chikitsa', label: 'చికిత్స / ఆసుపత్రి', good: 'ఆయుష్మాన్ యోగం, శుభ తారలు, అభిజిత్', avoid: 'రాహుకాలం, విపత్ / వధ తారలు, భద్ర కరణం', purpose: 'చికిత్స / ఆసుపత్రి', bless: ['Treatment succeeds.', 'Health improves.', 'Recovery comes quickly.'] },
+ { key: 'chaduvu', label: 'చదువు ప్రారంభం', good: 'బ్రహ్మ / సరస్వతి అనుకూల యోగాలు, శుక్ల పక్షం, అభిజిత్', avoid: 'అమావాస్య, రాహుకాలం, భద్ర కరణం', purpose: 'అక్షరాభ్యాసం / చదువు ప్రారంభం', bless: ['Studies go well.', 'Knowledge and good results come.', 'Concentration improves.'] },
+ { key: 'other', label: 'ఇతర ముఖ్యమైన పని', good: 'శుభ యోగాలు, సంపత్ / క్షేమ / సాధక / మిత్ర తారలు, అభిజిత్, అమృత ఘడియలు', avoid: 'రాహుకాలం, యమగండం, గుళిక, దుర్ముహూర్తం, వర్జ్యం, భద్ర కరణం', purpose: 'ఇతర ముహూర్త కార్యక్రమం', bless: ['This is an excellent muhurtam to begin work.', 'Auspicious results follow.', 'Victory, growth and wellbeing are attained.'] }
  ];
 
  const TARA_NAMES = ['Janma tara', 'Sampat tara', 'Vipat tara', 'Kshema tara', 'Pratyari tara',
@@ -6801,7 +6802,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  function resolveMuhurtaWork(text) {
  const t = (text || '').trim();
  const other = MUHURTA_WORKS.find(w => w.key === 'other');
- if (!t) return { work: other, matched: false, label: 'Your task' };
+ if (!t) return { work: other, matched: false, label: 'మీ పని' };
  const exact = MUHURTA_WORKS.find(w => w.label === t);
  if (exact) return { work: exact, matched: true, label: exact.label };
  const partial = MUHURTA_WORKS.find(w => w.key !== 'other' && (t.includes(w.label) || w.label.includes(t)));
@@ -6877,7 +6878,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const a = hoursOf(w.start, midnightMs), b = hoursOf(w.end, midnightMs);
  if (b > sun.sunrise && a < sun.sunset) blocks.push([Math.max(a, sun.sunrise), Math.min(b, sun.sunset)]);
  });
- if (res.karana === 'Bhadra') {
+ if (res.karana === 'భద్ర') {
  const bStart = findKaranaStart(dayStart, lat, lon, tz);
  const bEnd = findKaranaEnd(dayStart, lat, lon, tz);
  if (bStart && bEnd) {
@@ -6898,14 +6899,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const inside = blocks.some(([x, y2]) => !(b <= x || a >= y2));
  if (!inside) best.push({ name, start: a, end: b });
  };
- pushBest('Abhijit Muhurtam', kaala.abhijit.start, kaala.abhijit.end);
+ pushBest('అభిజిత్ ముహూర్తం', kaala.abhijit.start, kaala.abhijit.end);
  av.amrit.forEach(w => {
  pushBest(`Amrita Ghadia (${w.nak} Nakshatra)`,
  hoursOf(w.start, midnightMs), hoursOf(w.end, midnightMs));
  });
  }
 
- const ok = taraGood && !badYoga && res.karana !== 'Bhadra' && free.length > 0;
+ const ok = taraGood && !badYoga && res.karana !== 'భద్ర' && free.length > 0;
  const cal = getTeluguCalendarElements(dayStart, refDate, res.planets[0].rasiIdx, lat, lon, tz);
  return {
  cal,
@@ -6920,14 +6921,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const verdictTitle = hasAnswer ? 'There is an auspicious muhurtam for you today' : 'There is no auspicious muhurtam for you today';
 
  const reasons = [];
- reasons.push(`Your birth Nakshatra ${info.janmaNak}, Today’s Nakshatra ${moonObj.nak} — ${taraName} (${taraGood ? 'Shubham' : 'not favourable'})`);
+ reasons.push(`Your birth Nakshatra ${info.janmaNak}, Today’s Nakshatra ${moonObj.nak} — ${taraName} (${taraGood ? 'శుభం' : 'not favourable'})`);
  reasons.push(`Tithi ${res.tithi}, Week ${res.vara}, Yoga ${res.yoga}, Karana ${res.karana}`);
  if (badYoga) reasons.push(`Today ${res.yoga} Yoga — this is an inauspicious Yoga, not favourable for auspicious work`);
  if (bhadraText) reasons.push(bhadraText);
- if (!free.length) reasons.push('Too many avoid periods, so not enough auspicious time is left');
+ if (!free.length) reasons.push('మానుకోవాల్సిన కాలాలు ఎక్కువగా ఉండడం వల్ల సరిపడా శుభ సమయం మిగలలేదు');
 
  const windowRow = (a, b, label) =>
- `<tr><td>${label || 'Time'}</td><td>${fmtClock(a)} – ${fmtClock(b)}<br><span class="since-note">${fmtMinutes(b - a)}</span></td></tr>`;
+ `<tr><td>${label || 'సమయం'}</td><td>${fmtClock(a)} – ${fmtClock(b)}<br><span class="since-note">${fmtMinutes(b - a)}</span></td></tr>`;
 
  let html = `
  <div class="top-info-box" style="text-align: left; border-color: ${hasAnswer ? '#86efac' : '#fca5a5'};">
@@ -6942,7 +6943,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  <div class="card-box">
  <div class="section-heading">✅ Favourable times for your task</div>
  <table class="info-grid">
- ${free.map(([a, b]) => windowRow(a, b, 'Auspicious Time')).join('')}
+ ${free.map(([a, b]) => windowRow(a, b, 'శుభ సమయం')).join('')}
  </table>
  <div class="since-note" style="margin-top: 8px;">Rahukalam, Yamagandam, Gulika, Durmuhurtam, Varjyam, Bhadra Karana — all removed.</div>
  </div>`;
@@ -6971,7 +6972,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  <div class="card-box">
  <div class="section-heading">🕐 Remaining times today (from sunrise to sunset)</div>
  <table class="info-grid">
- ${free.map(([a, b]) => windowRow(a, b, 'Time')).join('')}
+ ${free.map(([a, b]) => windowRow(a, b, 'సమయం')).join('')}
  </table>
  </div>`;
  }
@@ -7043,7 +7044,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  </div>
 
  <div class="pk-top">
- <div class="pk-medal"><img class="pk-ganesha-img" src="${GANESHA_IMG}" alt="Vinayaka"></div>
+ <div class="pk-medal"><img class="pk-ganesha-img" src="${GANESHA_IMG}" alt="వినాయకుడు"></div>
  <div class="pk-top-mid"><div class="pk-om-long">Om Sri Bhagavate Vasudevaya Namah</div></div>
  <div class="pk-medal">${SARASWATI_SVG}</div>
  </div>
@@ -7157,7 +7158,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
  + '<title>LR Astrology — Muhurtam Patram</title>' + styles
- + '<style>body{background:#fff;margin:0;padding:14px;}#printArea{display:block !important;}</style>'
+ + ' B2 '
  + '</head><body><div id="printArea">' + (area ? area.innerHTML : '') + '</div></body></html>';
  }
 
@@ -7167,7 +7168,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
  const area = document.getElementById('printArea');
  if (!area || !area.innerHTML.trim()) {
- printMsg('First select your star and "View Muhurtam" tap.');
+ printMsg('First select your star and "ముహూర్తం చూడండి" tap.');
  return;
  }
  const blob = new Blob([patrikaHtmlDoc()], { type: 'text/html;charset=utf-8' });
@@ -7191,7 +7192,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
  + '<meta name="viewport" content="width=device-width, initial-scale=1">'
  + '<title>LR Astrology — Muhurtam Patram</title>' + styles
- + '<style>body{background:#fff;margin:0;padding:14px;}#printArea{display:block !important;}</style>'
+ + ' B3 '
  + '</head><body><div id="printArea">' + area.innerHTML + '</div></body></html>';
  const w = window.open('', '_blank');
  if (!w) {
@@ -7242,7 +7243,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  try { generateMuhurtam(); } catch (e) { }
  }
  if (!lastMuhurta) {
- printMsg('First select your birth star and "View Muhurtam" tap, then tap the chart.');
+ printMsg('First select your birth star and "ముహూర్తం చూడండి" tap, then tap the chart.');
  return;
  }
 
@@ -7543,8 +7544,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  <tr><td>Tithi</td><td>${res.tithi}${tithiEnd ? ` — ${fmtEndMoment(tithiEnd, refDate)} Up to` : ''}<br><span class="since-note">Next: ${nextTithi}</span></td></tr>
  <tr><td>Week</td><td>${res.vara} — ${fmtWindow(varaStart, varaEnd, refDate)}<br><span class="since-note">Next: ${nextVara}</span></td></tr>
  <tr><td>Nakshatra</td><td>${moonObj.nak} (${moonObj.pada}Pada) — lord: ${moonObj.nakLord}${nakEnd ? `<br>${fmtEndMoment(nakEnd, refDate)} Up to` : ''}<br><span class="since-note">Next: ${nextNak}</span></td></tr>
- <tr><td>Yoga</td><td><div class="value-row"><span>${res.yoga}</span><button type="button" class="tap-btn" onclick="showPanchangInfo('yoga')" aria-label="Yoga details">👆</button></div>${YOGA_NOTE[res.yoga] ? `<span class="since-note">${YOGA_NOTE[res.yoga]}</span>` : ''}</td></tr>
- <tr><td>Karanam</td><td><div class="value-row"><span>${res.karana}</span><button type="button" class="tap-btn" onclick="showPanchangInfo('karana')" aria-label="Karana details">👆</button></div>${KARANA_NOTE[res.karana] ? `<span class="since-note">${KARANA_NOTE[res.karana]}</span>` : ''}</td></tr>
+ <tr><td>Yoga</td><td><div class="value-row"><span>${res.yoga}</span><button type="button" class="tap-btn" onclick="showPanchangInfo('yoga')" aria-label="యోగం వివరాలు">👆</button></div>${YOGA_NOTE[res.yoga] ? `<span class="since-note">${YOGA_NOTE[res.yoga]}</span>` : ''}</td></tr>
+ <tr><td>Karanam</td><td><div class="value-row"><span>${res.karana}</span><button type="button" class="tap-btn" onclick="showPanchangInfo('karana')" aria-label="కరణం వివరాలు">👆</button></div>${KARANA_NOTE[res.karana] ? `<span class="since-note">${KARANA_NOTE[res.karana]}</span>` : ''}</td></tr>
  `;
 
  document.getElementById('gcAsubhaTable').innerHTML = `
@@ -7568,7 +7569,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  document.getElementById('gcGocharTableBody').innerHTML = res.planets.map(p => {
  let tags = [];
- if (p.retro && p.name !== 'Rahu' && p.name !== 'Ketu') tags.push('va');
+ if (p.retro && p.name !== 'రాహు' && p.name !== 'కేతు') tags.push('va');
  if (p.combust) tags.push('a');
  const tagStr = tags.length ? ` (${tags.join(', ')})` : '';
  return `
@@ -7665,7 +7666,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (nm && p) nm.value = p.name || '';
  const btn = document.getElementById('profAuthBtn');
  const wrap = document.getElementById('profConfirmWrap');
- if (btn) btn.textContent = 'Save';
+ if (btn) btn.textContent = 'సేవ్ చేయండి';
  if (wrap) wrap.style.display = 'none';
  }
  }
@@ -7723,7 +7724,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  else { img.style.display = 'none'; ph.style.display = 'flex'; }
  }
  const nm = document.getElementById('profNameShow');
- if (nm) nm.textContent = p.name || 'Enter name';
+ if (nm) nm.textContent = p.name || 'పేరు ఇవ్వండి';
  const nameWrap = document.getElementById('profNameEditWrap');
  if (nameWrap) nameWrap.style.display = p.name ? 'none' : 'block';
  const nameInput = document.getElementById('profNameInput');
@@ -7732,14 +7733,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const tbl = document.getElementById('profDetailsTable');
  if (tbl) {
  const row = (k, v) => '<div class="prof-drow"><span class="k">' + k + '</span><span class="v">' + (v || '—') + '</span></div>';
- tbl.innerHTML = row('Name', p.name) + row('Date of Birth', p.dob) + row('Time of Birth', p.tob)
- + row('Birth Place', p.place) + row('Mobile', '••••••' + String(p.mobile || '').slice(-4));
+ tbl.innerHTML = row('పేరు', p.name) + row('జన్మ తేదీ', p.dob) + row('జన్మ సమయం', p.tob)
+ + row('జన్మ స్థలం', p.place) + row('మొబైల్', '••••••' + String(p.mobile || '').slice(-4));
  }
 
  const amt = document.getElementById('profWalletAmt');
  if (amt) amt.textContent = '₹' + Number(p.wallet || 0).toLocaleString('en-IN');
  const mins = document.getElementById('profMinutes');
- if (mins) mins.textContent = 'Time spent talking to astrologers: ' + Math.round(p.minutes || 0) + ' Minutes';
+ if (mins) mins.textContent = 'Time spent talking to astrologers: ' + Math.round(p.minutes || 0) + ' నిమిషాలు';
  const tx = document.getElementById('profTxList');
  if (tx) {
  if (!p.tx || !p.tx.length) tx.innerHTML = 'No transactions yet.';
@@ -7918,7 +7919,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  var mobText = mob.length >= 4 ? 'Mobile: ••••••' + mob.slice(-4) : '';
  if (userBox) userBox.innerHTML = '<strong>Namaskaram, ' + escHtml(p.name) + '</strong>' + mobText;
  } else {
- if (label) label.textContent = 'Profile';
+ if (label) label.textContent = 'ప్రొఫైల్';
  if (userBox) userBox.innerHTML = '<strong>Namaskaram</strong>Give your name and save your profile.';
  }
  }
@@ -7952,21 +7953,21 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (typeof renderAstro === 'function') renderAstro();
  });
 
- const ASTRO_LANGS = ['Telugu', 'Hindi', 'English', 'Odia'];
+ const ASTRO_LANGS = ['తెలుగు', 'హిందీ', 'English', 'ఒడియా'];
 
  const ASTROLOGERS = [
- { name: 'Pandit Krishnamurthy Sastri', langs: ['Telugu', 'Hindi'], exp: 24, spec: 'Horoscope, Marriage Muhurtam', fee: 500, rating: 4.8 },
- { name: 'Smt. Lakshmi Devi', langs: ['Telugu'], exp: 15, spec: 'Female horoscope, Kundli analysis', fee: 350, rating: 4.6 },
- { name: 'Pandit Rajendra Sharma', langs: ['Hindi'], exp: 18, spec: 'Vastu, Horoscope', fee: 600, rating: 4.7 },
- { name: 'Dr. Meenakshi Iyer', langs: ['Tamil', 'English'], exp: 12, spec: 'Nadi Astrology', fee: 700, rating: 4.9 },
- { name: 'Sri Mahesh Joshi', langs: ['Kannada', 'Hindi'], exp: 20, spec: 'Marriage matching', fee: 450, rating: 4.5 },
- { name: 'Pandit Baidyanath Patnaik', langs: ['Odia'], exp: 22, spec: 'Horoscope, Shanti Pujas', fee: 400, rating: 4.6 },
- { name: 'Acharya Venkateswarlu', langs: ['Telugu', 'English'], exp: 30, spec: 'Gochara, Dashas', fee: 800, rating: 4.9 },
- { name: 'Smt. Anita Deshmukh', langs: ['Marathi', 'Hindi'], exp: 9, spec: 'Career, Marriage', fee: 300, rating: 4.4 },
- { name: 'Sri Subrahmanya Bhat', langs: ['Kannada'], exp: 16, spec: 'Muhurtam', fee: 400, rating: 4.7 },
- { name: 'Pandit Arun Mishra', langs: ['Hindi', 'Bengali'], exp: 14, spec: 'Vastu, Housewarming', fee: 500, rating: 4.5 },
- { name: 'Smt. Radhika Sharma', langs: ['English', 'Hindi'], exp: 11, spec: 'Numerology', fee: 650, rating: 4.8 },
- { name: 'Acharya Chandrasekhar Panigrahi', langs: ['Odia', 'Telugu'], exp: 26, spec: 'Marriage Muhurtam, Dosha remedy', fee: 550, rating: 4.7 }
+ { name: 'పండిత కృష్ణమూర్తి శాస్త్రి', langs: ['తెలుగు', 'హిందీ'], exp: 24, spec: 'జాతకం, వివాహ ముహూర్తం', fee: 500, rating: 4.8 },
+ { name: 'శ్రీమతి లక్ష్మీ దేవి', langs: ['తెలుగు'], exp: 15, spec: 'స్త్రీ జాతకం, కుండలి విశ్లేషణ', fee: 350, rating: 4.6 },
+ { name: 'పండిత రాజేంద్ర శర్మ', langs: ['హిందీ'], exp: 18, spec: 'వాస్తు, జాతకం', fee: 600, rating: 4.7 },
+ { name: 'డా. మీనాక్షి అయ్యర్', langs: ['Tamil', 'English'], exp: 12, spec: 'నాడీ జ్యోతిష్యం', fee: 700, rating: 4.9 },
+ { name: 'శ్రీ మహేశ్ జోషి', langs: ['కన్నడ', 'హిందీ'], exp: 20, spec: 'వివాహ పొంతన', fee: 450, rating: 4.5 },
+ { name: 'పండిట్ బైద్యనాథ్ పట్నాయక్', langs: ['ఒడియా'], exp: 22, spec: 'జాతకం, శాంతి పూజలు', fee: 400, rating: 4.6 },
+ { name: 'ఆచార్య వేంకటేశ్వర్లు', langs: ['తెలుగు', 'English'], exp: 30, spec: 'గోచారం, దశలు', fee: 800, rating: 4.9 },
+ { name: 'శ్రీమతి అనితా దేశ్ముఖ్', langs: ['Marathi', 'హిందీ'], exp: 9, spec: 'కెరీర్, వివాహం', fee: 300, rating: 4.4 },
+ { name: 'శ్రీ సుబ్రహ్మణ్య భట్', langs: ['కన్నడ'], exp: 16, spec: 'ముహూర్తం', fee: 400, rating: 4.7 },
+ { name: 'పండిత అరుణ్ మిశ్రా', langs: ['హిందీ', 'Bengali'], exp: 14, spec: 'వాస్తు, గృహ ప్రవేశం', fee: 500, rating: 4.5 },
+ { name: 'శ్రీమతి రాధికా శర్మ', langs: ['English', 'హిందీ'], exp: 11, spec: 'సంఖ్యా జ్యోతిష్యం', fee: 650, rating: 4.8 },
+ { name: 'ఆచార్య చంద్రశేఖర్ పాణిగ్రాహి', langs: ['ఒడియా', 'తెలుగు'], exp: 26, spec: 'వివాహ ముహూర్తం, దోష పరిహారం', fee: 550, rating: 4.7 }
  ];
 
  const ASTRO_ONLINE = [true, true, false, true, false, true, true, false, true, false, true, false];
@@ -8001,12 +8002,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  ASTROLOGERS.forEach(function (a, i) {
  a.online = !!ASTRO_ONLINE[i];
- a.intro = ASTRO_INTRO[i] || (a.spec + ' in the field ' + a.exp + ' Years of experience.');
+ a.intro = ASTRO_INTRO[i] || (a.spec + ' రంగంలో ' + a.exp + ' Years of experience.');
  a.reviews = 40 + ((i * 37) % 260);
  a.fee = feeForRating(a.rating);
 
  a.langs = a.langs.filter(function (l) { return ASTRO_LANGS.indexOf(l) !== -1; });
- if (!a.langs.length) a.langs = ['Telugu'];
+ if (!a.langs.length) a.langs = ['తెలుగు'];
  });
 
  // Published list from the admin app wins over the built-in names.
@@ -8018,29 +8019,45 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const list = reg.filter(function (a) { return a && a.assigned; });
  if (!list.length) return null;
  return list.map(function (a, i) {
- const langs = Array.isArray(a.languages) ? a.languages : (Array.isArray(a.langs) ? a.langs : ['Telugu']);
+ const langs = Array.isArray(a.languages) ? a.languages : (Array.isArray(a.langs) ? a.langs : ['తెలుగు']);
  const clean = langs.filter(function (l) { return ASTRO_LANGS.indexOf(l) !== -1; });
  return {
  id: a.id || ('r' + i),
- name: a.name || 'Astrologer',
- langs: clean.length ? clean : ['Telugu'],
+ name: a.name || 'జ్యోతిష్కుడు',
+ langs: clean.length ? clean : ['తెలుగు'],
  exp: Number(a.exp) || 0,
  spec: a.spec || 'Vedic astrology',
  fee: Number(a.fee) || 16,
  rating: Number(a.rating) || 4.6,
  online: a.active !== false,
  reviews: Number(a.reviews) || 0,
- intro: a.intro || ((a.spec || 'Vedic astrology') + ' — ' + (Number(a.exp) || 0) + ' years of experience.')
+ intro: a.intro || ((a.spec || 'Vedic astrology') + ' — ' + (Number(a.exp) || 0) + ' years of experience.'),
+ joinedAt: a.joinedAt || a.publishedAt || ''
  };
  });
  }
- try {
- const regList = astroFromRegistry();
- if (regList && regList.length) {
- ASTROLOGERS.length = 0;
- regList.forEach(function (a) { ASTROLOGERS.push(a); });
+ // who is actually logged in on the astrologer app right now
+ function astroPresence() {
+ try { return JSON.parse(localStorage.getItem('lrAstroPresence') || '{}') || {}; } catch (e) { return {}; }
  }
- } catch (e) { console.warn('registry load failed', e); }
+ function refreshAstrologers() {
+ const list = astroFromRegistry() || [];
+ const pres = astroPresence();
+ ASTROLOGERS.length = 0;
+ list.forEach(function (a) {
+ const p = pres[a.id];
+ if (p && p.online) { a.online = true; ASTROLOGERS.push(a); }
+ });
+ }
+ try { refreshAstrologers(); } catch (e) { console.warn('registry load failed', e); }
+ setInterval(function () {
+ try {
+ const before = ASTROLOGERS.map(function (a) { return a.id; }).join(',');
+ refreshAstrologers();
+ const after = ASTROLOGERS.map(function (a) { return a.id; }).join(',');
+ if (before !== after && typeof renderAstroGrid === 'function') renderAstroGrid();
+ } catch (e) { }
+ }, 10000);
 
  let astroFilter = 'all';
  let asSessionVerified = false;
@@ -8160,7 +8177,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '<div class="ac2-rate">⭐ ' + a.rating + '</div>' +
  '</div>' +
  '<div class="ac2-mid">' +
- '<div class="ac2-name">' + escHtml(a.name) + '</div>' +
+ '<div class="ac2-name">' + escHtml(a.name) + isNewAstro(a) + '</div>' +
  '<div class="ac2-spec">Vedic Astrology · ' + escHtml(a.spec) + '</div>' +
  '<div class="ac2-langs">' + a.langs.join(', ') + '</div>' +
  '<div class="ac2-exp">' + a.exp + ' Yrs exp. · ' + (a.rating * 100 | 0) + '+ Orders</div>' +
@@ -8378,7 +8395,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (n === 3 || n === 4) { try { asPrefillFromProfile(); } catch (e) { } }
  if (n === 6) {
  const who = document.getElementById('asWalletWho');
- if (who) who.textContent = (astroState && astroState.birth && astroState.birth.name) ? astroState.birth.name : 'Visitor';
+ if (who) who.textContent = (astroState && astroState.birth && astroState.birth.name) ? astroState.birth.name : 'సందర్శకుడు';
  }
  if (n === 6 && typeof renderWallet === 'function') renderWallet();
  if (n === 4 && typeof initFormSelectors === 'function') {
@@ -8598,6 +8615,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }).join('');
  }
 
+ function isNewAstro(a) {
+ if (!a || !a.joinedAt) return '';
+ const t = new Date(a.joinedAt).getTime();
+ if (!isFinite(t)) return '';
+ const days = (Date.now() - t) / 86400000;
+ return days >= 0 && days <= 7 ? ' <span class="new-badge">కొత్త</span>' : '';
+ }
+
  function renderAstroGrid() {
  const grid = document.getElementById('astroGrid');
  renderPriceChips();
@@ -8624,6 +8649,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  else if (astroSort === 'exp') list = list.slice().sort(function (x, y) { return y.exp - x.exp; });
  else list = list.slice().sort(function (x, y) { return y.rating - x.rating; });
 
+ if (!ASTROLOGERS.length) {
+ grid.innerHTML = '<div class="astro-empty">No astrologers are online right now.<br>Please check again in a little while.</div>';
+ return;
+ }
  if (!list.length) {
  grid.innerHTML = '<div class="astro-empty">This filterNo astrologers match — change search or filter.</div>';
  return;
@@ -8677,7 +8706,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '<div class="ad-row"><span>Experience</span><b>' + a.exp + ' Years</b></div>' +
  '<div class="ad-row"><span>Fee</span><b>₹' + a.fee + ' / Minute</b></div>' +
  '<p class="ad-intro">' + escHtml(a.intro) + '</p>' +
- '<div class="ad-free">🎁 First ' + FREE_MINUTES + ' Minutes free' + (freeMinutesLeft(idx) ? '' : ' (Already used)') + '</div>' +
+ '<div class="ad-free">🎁 First ' + FREE_MINUTES + ' నిమిషాలు ఉచితం' + (freeMinutesLeft(idx) ? '' : ' (Already used)') + '</div>' +
  (mine ? '<div class="ad-row"><span>Your rating</span><b>⭐ ' + mine + ' / 5</b></div>' : '') +
  '<div class="ad-actions">' +
  '<button type="button" class="primary-btn" onclick="closeAstroDetail(); openChat(' + idx + ')">💬 Chat</button>' +
@@ -8827,7 +8856,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  set('asName', p.name); set('asDob', p.dob); set('asTob', p.tob);
  set('asCityInput', p.city); set('asLat', p.lat); set('asLon', p.lon); set('asTz', p.tz);
  asDraft = null;
- alert(p.name + ' Details filled in — check the date and time and "Next" tap.');
+ alert(p.name + ' Details filled in — check the date and time and "తర్వాత" tap.');
  }
  function newFamilyProfile() {
  ['asName', 'asDob', 'asTob', 'asCityInput'].forEach(function (id) {
@@ -8886,7 +8915,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const body = document.getElementById('sessionEndBody');
  if (!body) return;
  body.innerHTML =
- '<button type="button" class="login-close" onclick="closeSessionEnd()" aria-label="Close">✕</button>' +
+ '<button type="button" class="login-close" onclick="closeSessionEnd()" aria-label="మూసివేయి">✕</button>' +
  '<h3>' + (s2.kind === 'chat' ? '💬 Chat' : '📞 Call') + ' Ended</h3>' +
  '<div class="receipt">' +
  '<div><span>Astrologer</span><b>' + escHtml(s2.name) + '</b></div>' +
@@ -8910,7 +8939,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  document.querySelectorAll('#starRow .star-btn').forEach(function (b) {
  b.classList.toggle('on', parseInt(b.dataset.star, 10) <= stars);
  });
- alert('Thank you! Your ' + stars + ' Nakshatra rating saved.');
+ alert('ధన్యవాదాలు! మీ ' + stars + ' Nakshatra rating saved.');
  }
  function closeSessionEnd() {
  const m = document.getElementById('sessionEndModal');
@@ -8937,7 +8966,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const p = logged ? profLoad() : null;
  const nm = document.getElementById('atbName');
  const pic = document.getElementById('atbPic');
- if (nm) nm.textContent = (p && p.name) ? p.name : 'Visitor';
+ if (nm) nm.textContent = (p && p.name) ? p.name : 'సందర్శకుడు';
  const w = document.getElementById('atbWallet');
  if (w) w.textContent = '₹' + Number((p && p.wallet) || 0).toLocaleString('en-IN');
  if (pic) pic.innerHTML = (p && p.photo) ? '<img src="' + p.photo + '" alt="">' : '👤';
@@ -9142,7 +9171,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
  if (p.dob && p.tob) {
  astroState.birth = {
- name: p.name || 'Visitor',
+ name: p.name || 'సందర్శకుడు',
  dob: p.dob,
  tob: p.tob,
  place: p.place || '',
@@ -9351,16 +9380,16 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  const CALL_ANNOUNCE = {
- 1: function (n) { return 'Namaskaram... you ' + n + ' Calling. Please wait, your call is being connected. Shubham Bhooyat!'; },
+ 1: function (n) { return 'నమస్కారం... మీరు ' + n + ' Calling. Please wait, your call is being connected. Shubham Bhooyat!'; },
  2: function (n) { return 'The person you are calling... ' + n + ' . They are currently your callis getting ready to answer. Please stay on the lineplease wait.'; },
- 3: function (n) { return 'Namaskaram, this is ' + n + ' ’s number. Your call is connecting, please wait.'; },
- 4: function (n) { return 'Namaste! You ' + n + ' has been called. They will speak with you shortly, please stay on the linestay in.'; }
+ 3: function (n) { return 'నమస్కారం, ఇది ' + n + ' ’s number. Your call is connecting, please wait.'; },
+ 4: function (n) { return 'నమస్తే అండి! మీరు ' + n + ' has been called. They will speak with you shortly, please stay on the linestay in.'; }
  };
  let callAnnounceStyle = 2;
 
  function callAnnounceText(name) {
  const fn = CALL_ANNOUNCE[callAnnounceStyle] || CALL_ANNOUNCE[1];
- return fn(name || 'Astrologer');
+ return fn(name || 'జ్యోతిష్కుడు');
  }
 
  function speakCall(name) {
@@ -9386,10 +9415,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  let dialerTimers = [], musicTimer = null, musicFading = false;
 
  function callLine1(name) {
- return 'Namaskaram... you are a renowned astrology scholar, Sri ' + name + ' Calling.';
+ return 'నమస్కారం... మీరు ప్రముఖ జ్యోతిష్య పండితులు, శ్రీ ' + name + ' Calling.';
  }
  function callLine2(name) {
- return 'Astrologers Sri ' + name + ' is currently busy with other services. Please stay on the lineplease wait, your call will be connected soon.';
+ return 'జ్యోతిష్యులు శ్రీ ' + name + ' is currently busy with other services. Please stay on the lineplease wait, your call will be connected soon.';
  }
 
  function playMusicPhrase() {
@@ -9424,7 +9453,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  musicTimer = setInterval(playMusicPhrase, 4400);
 
  const a = (typeof callIdx !== 'undefined' && callIdx >= 0 && ASTROLOGERS[callIdx]) ? ASTROLOGERS[callIdx] : null;
- const nm = a ? a.name : 'Astrologer';
+ const nm = a ? a.name : 'జ్యోతిష్కుడు';
  const el = document.getElementById('callAnnounce');
  if (el) {
  el.innerHTML = '<div>' + escHtml(callLine1(nm)) + '</div><div style="margin-top:8px;">' + escHtml(callLine2(nm)) + '</div>';
@@ -9495,9 +9524,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  await client.publish([mic]);
  client.on('user-published', async function (user, mediaType) {
  await client.subscribe(user, mediaType);
- if (mediaType === 'audio') { user.audioTrack.play(); panelMsg('Call connected — speak', true); }
+ if (mediaType === 'audio') { user.audioTrack.play(); panelMsg('కాల్ వచ్చింది — మాట్లాడండి', true); }
  });
- client.on('user-left', function () { panelMsg('Call ended — waiting again', true); });
+ client.on('user-left', function () { panelMsg('కాల్ ముగిసింది — మళ్లీ వేచి ఉన్నారు', true); });
  panelState = { client: client, mic: mic, channel: channel };
  panelMsg('Ready - waiting for the call (' + channel + ')', true);
  } catch (e) {
@@ -9506,12 +9535,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  async function leaveAstroPanel() {
- if (!panelState) { panelMsg('Panel is not open'); return; }
+ if (!panelState) { panelMsg('ప్యానెల్ తెరిచి లేదు'); return; }
  const st = panelState;
  panelState = null;
  try { if (st.mic) { st.mic.stop(); st.mic.close(); } } catch (e) { }
  try { await st.client.leave(); } catch (e) { }
- panelMsg('Panel closed');
+ panelMsg('ప్యానెల్ మూసివేయబడింది');
  }
 
  // ---------- call signalling (worker) ----------
@@ -9546,7 +9575,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  return String(raw || '').replace(/[\s"'<>]/g, '');
  }
  function appIdProblem(id) {
- if (!id) return 'Agora App ID Not given — ⚙️ Settingsput in.';
+ if (!id) return 'Agora యాప్ ID Not given — ⚙️ Settingsput in.';
  if (id.length !== 32) return 'App ID ' + id.length + ' letters — correct App ID 32 letters.';
  if (!/^[0-9a-f]+$/i.test(id)) return 'App ID wrong characters in — App ID copy again (App Certificate No).';
  return '';
@@ -9605,12 +9634,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (mediaType === 'audio') user.audioTrack.play();
  setCallStatus('Astrologer lineare in — you can talk', true);
  });
- client.on('user-left', function () { setCallStatus('Astrologer has left the line', false); });
+ client.on('user-left', function () { setCallStatus('జ్యోతిష్కుడు లైన్ నుంచి వెళ్లారు', false); });
  agoraState = { client: client, mic: mic, channel: channel };
  setCallStatus('Connected — your microphone is onis in', true);
  return true;
  } catch (e) {
- setCallStatus('Agora Connection failed: ' + (e.message || e.name || 'Unknown'), false);
+ setCallStatus('Agora Connection failed: ' + (e.message || e.name || 'తెలియదు'), false);
  return false;
  }
  }
@@ -9691,7 +9720,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  callId: callId,
  astrologerId: String(a.id || callIdx),
  channel: callChannel,
- customer: { name: prof.name || 'Visitor', mobile: prof.mobile || astroState.mobile || '' },
+ customer: { name: prof.name || 'సందర్శకుడు', mobile: prof.mobile || astroState.mobile || '' },
  fee: a.fee
  });
  setCallStatus('Ringing ' + a.name + '…');
@@ -9720,7 +9749,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '<h3>' + escHtml(a.name) + '</h3>' +
  '<div class="call-status" id="callStatus">Connecting call...</div>' +
  '<div class="call-timer" id="callTimer">00:00</div>' +
- '<div class="ad-free" id="callFreeNote" style="text-align:center;">' + (freeLeft > 0 ? '🎁 First ' + freeLeft + ' Minutes free' : 'Fee ₹' + a.fee + ' / Minute') + '</div>' +
+ '<div class="ad-free" id="callFreeNote" style="text-align:center;">' + (freeLeft > 0 ? '🎁 First ' + freeLeft + ' నిమిషాలు ఉచితం' : 'Fee ₹' + a.fee + ' / Minute') + '</div>' +
  '<button type="button" class="call-end" onclick="endCall()">End Call</button>' +
  '<div class="otp-demo" style="margin-top:12px;">This is only a demo screen — voice transfor Exotel / Twilio Connection required.</div>';
  clearInterval(callTimer);
@@ -9874,14 +9903,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  function aiDemoReply(text) {
  const t = String(text || '');
- if (t.indexOf('Muhurtam') !== -1) {
- return 'For muhurtam "Muhurtam" page, enter your birth star and check — the table of nearby auspicious dates appears there. (demo answer)';
+ if (t.indexOf('ముహూర్తం') !== -1) {
+ return 'For muhurtam "ముహూర్తం" page, enter your birth star and check — the table of nearby auspicious dates appears there. (demo answer)';
  }
- if (t.indexOf('Horoscope') !== -1 || t.indexOf('Kundli') !== -1) {
- return 'For your horoscope "Horoscope" page, enter the birth details — the lagna chart, dashas and planetary positions appear there. (demo answer)';
+ if (t.indexOf('జాతకం') !== -1 || t.indexOf('కుండలి') !== -1) {
+ return 'For your horoscope "జాతకం" page, enter the birth details — the lagna chart, dashas and planetary positions appear there. (demo answer)';
  }
- if (t.indexOf('Panchangam') !== -1 || t.indexOf('Gochara') !== -1) {
- return 'For today&#39;s tithi, star and gochara see the "Panchangam & Gochara" page. (demo answer)';
+ if (t.indexOf('పంచాంగ') !== -1 || t.indexOf('గోచార') !== -1) {
+ return 'For today&#39;s tithi, star and gochara see the "పంచాంగం & గోచారం" page. (demo answer)';
  }
  return 'Demo mode: this is real AI Not the answer — AI Service (e.g.. Sarvam AI / OpenAI) API Full answer appears here after the key connects. Your question is recorded.';
  }
@@ -9942,14 +9971,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const s = getSettings();
  const ai = document.getElementById('aiBadge');
  if (ai) {
- ai.textContent = s.sarvamKey ? 'AI On' : 'Demo';
+ ai.textContent = s.sarvamKey ? 'AI On' : 'డెమో';
  ai.className = 'mode-badge' + (s.sarvamKey ? ' live' : '');
  }
  const rz = document.getElementById('rzpBadge');
  if (rz) {
- if (!s.razorpayKey) { rz.textContent = 'Key not provided'; rz.className = 'mode-badge'; }
- else if (s.razorpayKey.indexOf('rzp_test') === 0) { rz.textContent = 'Test'; rz.className = 'mode-badge'; }
- else { rz.textContent = 'Live'; rz.className = 'mode-badge live'; }
+ if (!s.razorpayKey) { rz.textContent = 'కీ ఇవ్వలేదు'; rz.className = 'mode-badge'; }
+ else if (s.razorpayKey.indexOf('rzp_test') === 0) { rz.textContent = 'టెస్ట్'; rz.className = 'mode-badge'; }
+ else { rz.textContent = 'లైవ్'; rz.className = 'mode-badge live'; }
  }
  }
 
@@ -9975,7 +10004,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (!res.ok) throw new Error('HTTP ' + res.status);
  const data = await res.json();
  const answer = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
- if (!answer) throw new Error('Empty answer');
+ if (!answer) throw new Error('ఖాళీ సమాధానం');
  if (bubble) bubble.textContent = answer;
  } catch (e) {
  if (bubble) bubble.textContent = 'AI Call failed (' + e.message + '). If calling directly from the browser CORS May be blocked — then a small server proxy is needed. Demo answer: ' + aiDemoReply(text);
@@ -10007,10 +10036,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (!el) return;
  const k = payKey(), o = payOrderUrl(), v = payVerifyUrl();
  if (!k) {
- el.textContent = '⚠ Razorpay Key ID Not given — footer copyrightUp 5 Taps → ⚙ Owner Settings.';
+ el.textContent = '⚠ Razorpay కీ ID Not given — footer copyrightUp 5 Taps → ⚙ Owner Settings.';
  return;
  }
- const mode = k.indexOf('rzp_test') === 0 ? 'Test' : 'Live';
+ const mode = k.indexOf('rzp_test') === 0 ? 'టెస్ట్' : 'లైవ్';
  el.textContent = 'Razorpay ' + mode + ' Mode · ' +
  (o ? 'Order server set' : 'No order server — direct checkout') +
  (v ? ' · Signature verification on' : ' · Signature verification missing');
@@ -10019,7 +10048,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  function payWithRazorpay(amount) {
  let key = payKey();
  if (!key) {
- alert('Razorpay Key ID Not given yet.\n\nFooter copyrightin a row above 5 times tap ⚙ Open owner settings → "Razorpay Key ID" In a ghadi rzp_test_... or rzp_live_... and save.\n\nWhat amount was not credited.');
+ alert('Razorpay కీ ID Not given yet.\n\nFooter copyrightin a row above 5 times tap ⚙ Open owner settings → "Razorpay కీ ID" In a ghadi rzp_test_... or rzp_live_... and save.\n\nWhat amount was not credited.');
  return;
  }
  if (key.indexOf('rzp_live') === 0 && location.protocol !== 'https:') {
@@ -10042,7 +10071,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  amount: Math.round(amount * 100),
  currency: 'INR',
  name: 'LR Astrology',
- description: 'Wallet Recharge' + (isTest ? ' (Test Mode)' : ''),
+ description: 'వాలెట్ రీచార్జ్' + (isTest ? ' (Test Mode)' : ''),
  prefill: {
  contact: (astroState && astroState.mobile) ? ('+91' + astroState.mobile) : '',
  method: GW_METHOD[rechargeGateway] || 'upi'
@@ -10296,9 +10325,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     function ppRupees(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
 
     function ppMain() {
-        ppView = 'main'; ppTitleSet('Profile & Settings');
+        ppView = 'main'; ppTitleSet('ప్రొఫైల్ & సెట్టింగ్‌లు');
         const prof = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
-        const name = prof.name || 'Visitor';
+        const name = prof.name || 'సందర్శకుడు';
         const mob = prof.mobile ? ('+91 ' + prof.mobile.slice(0, 4) + 'xxxx' + prof.mobile.slice(8)) : 'Not signed in';
         const rows = [
             ['🔯', 'My Horoscope', 'ppHoroscope()'],
@@ -10336,14 +10365,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             ? '<div class="pp-avatar" style="overflow:hidden;"><img src="' + p.photo + '" alt="" style="width:100%;height:100%;object-fit:cover;"></div>'
             : '<div class="pp-avatar">👤</div>';
         let html = '<div class="pp-user">' + avatar +
-            '<div><div class="pp-uname">' + ppEsc(p.name || 'Visitor') + '</div>' +
+            '<div><div class="pp-uname">' + ppEsc(p.name || 'సందర్శకుడు') + '</div>' +
             '<div class="pp-umob">' + (p.mobile ? '+91 ' + p.mobile : 'Mobile not set') + '</div></div></div>';
         html += '<div class="pp-list">' +
-            row('Full name', p.name || b.name) +
-            row('Mobile number', p.mobile ? ('+91 ' + p.mobile) : '') +
-            row('Date of birth', p.dob || b.dob) +
-            row('Time of birth', p.tob || b.tob) +
-            row('Birth place', p.place || b.place) +
+            row('పూర్తి పేరు', p.name || b.name) +
+            row('మొబైల్ నంబర్', p.mobile ? ('+91 ' + p.mobile) : '') +
+            row('పుట్టిన తేదీ', p.dob || b.dob) +
+            row('పుట్టిన సమయం', p.tob || b.tob) +
+            row('జన్మ స్థలం', p.place || b.place) +
             '</div>';
         html += '<div class="pp-actions" style="margin-top:14px;">' +
             '<button type="button" class="pp-btn pri" onclick="openProfileEdit()">Edit details</button>' +
@@ -10388,7 +10417,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     function ppBooks() {
-        ppView = 'books'; ppTitleSet('Books');
+        ppView = 'books'; ppTitleSet('పుస్తకాలు');
         const shelves = ppShelvesGet();
         const books = ppBooksGet();
         const shown = books.filter(function (b) { return ppShelf === 'All' || b.shelf === ppShelf; });
@@ -10408,7 +10437,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                     '<div class="pp-book-cov">📕</div>' +
                     '<div class="pp-book-mid">' +
                     '<div class="pp-book-title">' + ppEsc(b.title || 'Untitled') + '</div>' +
-                    '<div class="pp-book-sub">' + ppEsc(b.author || 'LR Astrology') + ' · ' + ppEsc(b.shelf || 'Books') + '</div>' +
+                    '<div class="pp-book-sub">' + ppEsc(b.author || 'LR Astrology') + ' · ' + ppEsc(b.shelf || 'పుస్తకాలు') + '</div>' +
                     (b.price ? '<div class="pp-book-sub" style="color:#6f4a2e;font-weight:800;">₹' + ppEsc(String(b.price)) + '</div>' : '') +
                     '</div>' +
                     '<div class="pp-arrow">›</div>' +
@@ -10433,12 +10462,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             document.body.appendChild(m);
         }
         m.innerHTML = '<div class="consult-card" style="max-width:430px;">' +
-            '<button type="button" class="consult-close" onclick="ppBookClose()" aria-label="Close">&#10005;</button>' +
+            '<button type="button" class="consult-close" onclick="ppBookClose()" aria-label="మూసివేయి">&#10005;</button>' +
             '<div class="pp-book" style="box-shadow:none;padding:0;margin-bottom:12px;">' +
             '<div class="pp-book-cov" style="width:64px;height:86px;font-size:1.7rem;">📕</div>' +
             '<div class="pp-book-mid"><div class="pp-book-title" style="font-size:1rem;">' + ppEsc(b.title || 'Untitled') + '</div>' +
             '<div class="pp-book-sub">' + ppEsc(b.author || 'LR Astrology') + '</div>' +
-            '<div class="pp-book-sub">' + ppEsc(b.shelf || 'Books') + (b.pages ? ' · ' + ppEsc(String(b.pages)) + ' pages' : '') + '</div></div></div>' +
+            '<div class="pp-book-sub">' + ppEsc(b.shelf || 'పుస్తకాలు') + (b.pages ? ' · ' + ppEsc(String(b.pages)) + ' pages' : '') + '</div></div></div>' +
             '<p style="font-size:.86rem;color:#4a5568;line-height:1.6;margin-bottom:12px;">' +
             (b.desc ? ppEsc(b.desc) : 'Full details of this book are shown on the purchase page.') + '</p>' +
             (b.price ? '<div class="pp-total" style="margin-bottom:12px;"><span>Price</span><b>₹' + ppEsc(String(b.price)) + '</b></div>' : '') +
@@ -10478,7 +10507,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         let astro = {};
         try { astro = (typeof astroState !== 'undefined' && astroState && astroState.birth) ? astroState.birth : {}; } catch (e) { astro = {}; }
 
-        const name = p.name || astro.name || 'Visitor';
+        const name = p.name || astro.name || 'సందర్శకుడు';
         const dob = p.dob || astro.dob || '';
         const tob = p.tob || astro.tob || '';
         const place = p.place || astro.place || '';
@@ -10562,18 +10591,18 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             el.parentElement.querySelectorAll('.pp-style-tab').forEach(function (b) { b.classList.remove('active'); });
             el.classList.add('active');
         }
-        ppRenderChart('Rasi');
+        ppRenderChart('రాశి');
         ppRenderChart('Nav');
     }
 
     function ppDrawCharts(res) {
         ppLastRes = res;
-        ppRenderChart('Rasi');
+        ppRenderChart('రాశి');
         ppRenderChart('Nav');
     }
 
     function ppHoroscope() {
-        ppView = 'horoscope'; ppTitleSet('My Horoscope');
+        ppView = 'horoscope'; ppTitleSet('నా జాతకం');
         const b = ppBirthFromProfile();
         const parsed = ppParseBirth(b);
 
@@ -10587,7 +10616,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         try { res = calculateEphemeris(parsed.y, parsed.m, parsed.d, parsed.hh, parsed.mi, b.lat, b.lon, b.tz); }
         catch (e) { err = e && e.message ? e.message : 'calculation failed'; }
 
-        const moon = (res && res.planets) ? res.planets.filter(function (x) { return x.name === 'Chandra'; })[0] : null;
+        const moon = (res && res.planets) ? res.planets.filter(function (x) { return x.name === 'చంద్ర'; })[0] : null;
         const lagnaName = (res && typeof res.lagnaRasi === 'number') ? (RASI_FULL[res.lagnaRasi] || '') : '';
 
         let html = '<div class="pp-user" style="align-items:flex-start;">' +
@@ -10646,7 +10675,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 '<button type="button" class="pp-style-tab' + ((chartStyles['pp' + kind + 'Chart'] || 'east') === 'north' ? ' active' : '') + '" onclick="ppSetStyle(\'' + kind + '\',\'north\',this)">North style</button>' +
                 '</div>';
         };
-        html += '<div class="pp-chart"><div class="pp-chart-title">Lagna Kundli</div>' + tabs('Rasi') +
+        html += '<div class="pp-chart"><div class="pp-chart-title">Lagna Kundli</div>' + tabs('రాశి') +
             '<div id="ppRasiChart"></div>' +
             '<div class="pp-legend">Lagna: <b>' + ppEsc(lagnaName || '—') + '</b> | Rasi: <b>' + ppEsc(moon ? moon.rasiFull : '—') + '</b> | (R) = retrograde | (C) = combust</div>' +
             '</div>';
@@ -10691,11 +10720,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     }
 
-    let ppSupTopic = 'Payment';
+    let ppSupTopic = 'చెల్లింపు';
 
     function ppSupport() {
-        ppView = 'support'; ppTitleSet('Customer Support');
-        const topics = ['Payment', 'Refund', 'Wallet', 'Other'];
+        ppView = 'support'; ppTitleSet('కస్టమర్ సపోర్ట్');
+        const topics = ['చెల్లింపు', 'Refund', 'వాలెట్', 'Other'];
         let html = '<div class="pp-sub">Chat with us about a payment, a wallet balance or a refund. Your conversation stays in this app.</div>';
         html += '<div class="pp-topic-row">' + topics.map(function (t) {
             return '<button type="button" class="pp-topic' + (ppSupTopic === t ? ' active' : '') + '" onclick="ppSupPick(\'' + t + '\')">' + t + '</button>';
@@ -10762,7 +10791,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     function ppWalletTxns() {
-        ppView = 'wallet'; ppTitleSet('Wallet Transactions');
+        ppView = 'wallet'; ppTitleSet('వాలెట్ లావాదేవీలు');
         const tx = ppWalletList().slice().reverse();
         const bal = Number((((typeof profLoad === 'function' ? profLoad() : null) || {}).wallet) || (typeof astroState !== 'undefined' ? astroState.wallet : 0) || 0);
         let html = '<div class="pp-total"><span>Current balance</span><b>' + ppRupees(bal) + '</b></div>';
@@ -10787,7 +10816,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     function ppOrders() {
-        ppView = 'orders'; ppTitleSet('Order History');
+        ppView = 'orders'; ppTitleSet('ఆర్డర్ హిస్టరీ');
         let sessions = [];
         try { sessions = JSON.parse(localStorage.getItem('lrSessions') || '[]') || []; } catch (e) { sessions = []; }
         const recharges = ppWalletList().filter(function (t) { return (t.type || 'credit') === 'credit'; });
@@ -10802,7 +10831,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             const isCall = o.type === 'call';
             items.push({
                 at: o.start || o.at,
-                title: (isCall ? 'Call' : 'Chat') + ' with ' + (o.astrologerName || 'astrologer'),
+                title: (isCall ? 'కాల్' : 'చాట్') + ' with ' + (o.astrologerName || 'astrologer'),
                 sub: (o.status === 'missed' ? 'missed' : mins + ' min'),
                 amount: Number(o.amount) || 0,
                 out: true,
@@ -10852,12 +10881,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         ppView = 'chat'; ppTitleSet('Chat history');
         let msgs = [];
         try { msgs = JSON.parse(localStorage.getItem('lrChat_' + idx) || '[]') || []; } catch (e) { msgs = []; }
-        let html = '<div class="pp-sub">' + ppEsc(name || 'Astrologer') + '</div>';
+        let html = '<div class="pp-sub">' + ppEsc(name || 'జ్యోతిష్కుడు') + '</div>';
         if (!msgs.length) {
             html += '<div class="pp-empty">No messages are saved on this device for this chat.</div>';
         } else {
             html += msgs.map(function (m) {
-                const who = (m.from === 'me') ? 'You' : 'Astrologer';
+                const who = (m.from === 'me') ? 'You' : 'జ్యోతిష్కుడు';
                 return '<div class="pp-item">' +
                     '<div class="pp-item-top"><span>' + who + '</span>' +
                     '<span class="pp-item-sub" style="margin:0;">' + ppEsc(ppDate(m.at)) + '</span></div>' +
@@ -10870,7 +10899,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
 
     function ppFavs() {
-        ppView = 'favs'; ppTitleSet('My Favourites');
+        ppView = 'favs'; ppTitleSet('నా ఫేవరెట్స్');
         const favs = (typeof favMap === 'function') ? favMap() : {};
         const ids = Object.keys(favs).map(Number).filter(function (i) {
             return (typeof ASTROLOGERS !== 'undefined') && ASTROLOGERS[i];
@@ -10913,66 +10942,66 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 <div id="settingsModal" class="settings-modal" onclick="if (event.target === this) closeSettings()">
  <div class="settings-card">
  <button type="button" class="consult-close" onclick="closeSettings()" aria-label="Close">&#10005;</button>
- <h3>Owner Settings</h3>
- <div class="hint-text">To start free — open an account and give the keys here. These are saved only on this device.</div>
+ <h3>యజమాని సెట్టింగ్స్</h3>
+ <div class="hint-text">ఉచితంగా ప్రారంభించడానికి — ఒక ఖాతాను తెరిచి ఇక్కడ కీలను ఇవ్వండి. ఇవి ఈ పరికరంలో మాత్రమే సేవ్ చేయబడతాయి.</div>
 
  <div class="input-group" style="margin-top: 14px;">
- <label class="input-label">Sarvam AI API Key <span class="mode-badge" id="aiBadge">Demo</span></label>
+ <label class="input-label">Sarvam AI API కీ <span class="mode-badge" id="aiBadge">డెమో</span></label>
  <input type="password" id="setSarvamKey" class="input-field" placeholder="sk_..." autocomplete="off">
- <div class="hint-text">Sarvam accounts come with free credits. Once the key is added, AI Chat tries to give real answers.</div>
+ <div class="hint-text">సర్వమ్ ఖాతాలు ఉచిత క్రెడిట్‌లతో వస్తాయి. కీని జోడించిన తర్వాత, AI చాట్ నిజమైన సమాధానాలను ఇవ్వడానికి ప్రయత్నిస్తుంది.</div>
  </div>
 
  <div class="input-group">
- <label class="input-label">Razorpay Key ID <span class="mode-badge" id="rzpBadge">Key not provided</span></label>
+ <label class="input-label">Razorpay కీ ID <span class="mode-badge" id="rzpBadge">కీ ఇవ్వలేదు</span></label>
  <input type="text" id="setRazorpayKey" class="input-field" placeholder="rzp_test_..." autocomplete="off">
- <div class="hint-text">rzp_live_... = Actual payment; rzp_test_... = Test. Recharge will not happen without a key.</div>
+ <div class="hint-text">rzp_live_... = నిజమైన చెల్లింపు; rzp_test_... = టెస్ట్. కీ లేకపోతే రీచార్జ్ జరగదు.</div>
  </div>
 
  <div class="input-group">
- <label class="input-label">Order API URL (Optional)</label>
+ <label class="input-label">ఆర్డర్ API URL (ఐచ్ఛికం)</label>
  <input type="url" id="setOrderUrl" class="input-field" placeholder="https://lr-pay.workers.dev/create-order" autocomplete="off">
- <div class="hint-text">If your server is here, Razorpay creates the order and checkout opens with that order.</div>
+ <div class="hint-text">మీ సర్వర్ ఇక్కడ ఉంటే, Razorpay ఆర్డర్‌ను సృష్టిస్తుంది మరియు ఆ ఆర్డర్‌తో చెకౌట్ తెరవబడుతుంది.</div>
  </div>
 
  <div class="input-group">
- <label class="input-label">Payment Verify URL (Optional)</label>
+ <label class="input-label">పేమెంట్ వెరిఫై URL (ఐచ్ఛికం)</label>
  <input type="url" id="setVerifyUrl" class="input-field" placeholder="https://lr-pay.workers.dev/verify-payment" autocomplete="off">
- <div class="hint-text">The wallet is credited only after signature verification (recommended).</div>
+ <div class="hint-text">సిగ్నేచర్ ధృవీకరణ తర్వాత మాత్రమే వాలెట్‌లో క్రెడిట్ చేయబడుతుంది (సిఫార్సు చేయబడింది).</div>
  </div>
 
  <div class="input-group">
- <label class="input-label">Book 1 Payment link — Astrological Philosophy</label>
+ <label class="input-label">బుక్ 1 పేమెంట్ లింక్ — ఆస్ట్రోలాజికల్ ఫిలాసఫీ</label>
  <input type="url" id="setBook1" class="input-field" placeholder="https://rzp.io/l/..." autocomplete="off">
  </div>
  <div class="input-group">
- <label class="input-label">Book 2 Payment link — Secrets of Astrological Karma</label>
+ <label class="input-label">బుక్ 2 పేమెంట్ లింక్ — సీక్రెట్స్ ఆఫ్ ఆస్ట్రోలాజికల్ కర్మ</label>
  <input type="url" id="setBook2" class="input-field" placeholder="https://rzp.io/l/..." autocomplete="off">
  </div>
 
  <div class="input-group">
- <label class="input-label">Agora App ID <span class="mode-badge" id="agoraBadge">Demo</span></label>
+ <label class="input-label">Agora యాప్ ID <span class="mode-badge" id="agoraBadge">డెమో</span></label>
  <input type="text" id="setAgoraId" class="input-field" placeholder="32 letters App ID" autocomplete="off">
- <div class="hint-text">Open a free account at agora.io and create a project. Paste that App ID here to connect real voice calls with the astrologer.</div>
+ <div class="hint-text">agora.io వద్ద ఉచిత ఖాతాను తెరిచి ఒక ప్రాజెక్ట్‌ను సృష్టించండి. జ్యోతిష్యుడితో నిజమైన వాయిస్ కాల్స్‌ను కనెక్ట్ చేయడానికి ఆ యాప్ IDని ఇక్కడ పేస్ట్ చేయండి.</div>
  </div>
  <div class="input-group">
- <label class="input-label">Agora Token server URL (Optional)</label>
+ <label class="input-label">అగోరా టోకెన్ సర్వర్ URL (ఐచ్ఛికం)</label>
  <input type="url" id="setAgoraToken" class="input-field" placeholder="https://your-worker.workers.dev/token" autocomplete="off">
- <div class="hint-text">A token server is needed in production. Without it, only the App ID testing mode (valid 24 hours) works.</div>
+ <div class="hint-text">ప్రొడక్షన్‌లో టోకెన్ సర్వర్ అవసరం. అది లేకుండా, యాప్ ID టెస్టింగ్ మోడ్ (24 గంటల పాటు చెల్లుబాటు అవుతుంది) మాత్రమే పనిచేస్తుంది.</div>
  </div>
 
  <div class="input-group">
- <label class="input-label">Visitor Counter URL</label>
+ <label class="input-label">విజిటర్ కౌంటర్ URL</label>
  <input type="url" id="setVisitsUrl" class="input-field" placeholder="https://lr-visits.lrpadhi.workers.dev/api/visits" autocomplete="off">
- <div class="hint-text">Paste the visitor counter worker link here. If empty, the counter shows "—".</div>
+ <div class="hint-text">విజిటర్ కౌంటర్ వర్కర్ లింక్‌ను ఇక్కడ పేస్ట్ చేయండి. ఖాళీగా ఉంటే కౌంటర్ "—" అని కనిపిస్తుంది.</div>
  </div>
 
 
 
  <div class="settings-note">
- Note: keys kept in the browser are visible to anyone. That is fine for personal use on your device — before giving the site to everyone, the keys must be kept on the server.
+ గమనిక: బ్రౌజర్‌లో ఉంచబడిన కీలు ఎవరికైనా కనిపిస్తాయి. మీ పరికరంలో వ్యక్తిగత వినియోగానికి ఇది పర్వాలేదు — సైట్‌ను అందరికీ ఇచ్చే ముందు, కీలను సర్వర్‌లో ఉంచాలి.
  </div>
 
- <button type="button" class="primary-btn" onclick="saveSettings()">💾 Save</button>
+ <button type="button" class="primary-btn" onclick="saveSettings()">💾 సేవ్ చేయండి</button>
  </div>
 </div>
 
@@ -10981,15 +11010,15 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  <div class="chat-head">
  <div class="astro-avatar">🤖</div>
  <div>
- <div class="astro-name">AI Astrology Assistant</div>
- <div class="astro-langs" id="aiTimerLabel">Free time: 01:00</div>
+ <div class="astro-name">AI జ్యోతిష్య సహాయకుడు</div>
+ <div class="astro-langs" id="aiTimerLabel">ఉచిత సమయం: 01:00</div>
  </div>
  <button type="button" class="chat-close" onclick="closeAiChat()" aria-label="Close">&#10005;</button>
  </div>
  <div class="chat-body" id="aiChatBody"></div>
  <div class="chat-input-row" id="aiChatInputRow">
  <input type="text" id="aiChatInput" placeholder="Write your question..." onkeydown="if (event.key === 'Enter') sendAiChat()">
- <button type="button" onclick="sendAiChat()">Send</button>
+ <button type="button" onclick="sendAiChat()">పంపండి</button>
  </div>
  </div>
 </div>
@@ -11001,7 +11030,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  <div class="astro-avatar" id="chatAvatar">Jyo</div>
  <div class="wa-who">
  <div class="astro-name" id="chatName"></div>
- <div class="wa-status"><span class="wa-dot"></span> Online</div>
+ <div class="wa-status"><span class="wa-dot"></span> ఆన్‌లైన్</div>
  </div>
  </div>
  <div class="chat-body" id="chatBody"></div>
@@ -11024,37 +11053,37 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 <div id="rechargeModal" class="recharge-modal" onclick="if (event.target === this) closeRecharge()">
  <div class="recharge-card">
  <button type="button" class="consult-close" onclick="closeRecharge()" aria-label="Close">&#10005;</button>
- <h3>Wallet Recharge</h3>
- <div class="hint-text">Current balance: <b id="rechargeBalance">₹0</b></div>
+ <h3>వాలెట్ రీచార్జ్</h3>
+ <div class="hint-text">ప్రస్తుత బ్యాలెన్స్: <b id="rechargeBalance">₹0</b></div>
 
  <div class="amount-chips" id="amountChips"></div>
  <div class="input-group">
- <label class="input-label">Recharge Amount (₹)</label>
+ <label class="input-label">రీఛార్జ్ అమౌంట్ (₹)</label>
  <input type="number" id="rechargeCustom" class="input-field" placeholder="e.g.. 750" min="10" step="10" inputmode="numeric" oninput="onRechargeCustom()">
  </div>
 
  <div class="rc-bill">
- <div class="rc-row"><span>Recharge Amount</span><b id="rcAmount">₹0</b></div>
+ <div class="rc-row"><span>రీఛార్జ్ అమౌంట్</span><b id="rcAmount">₹0</b></div>
  <div class="rc-row"><span>GST (18%)</span><b id="rcGst">₹0</b></div>
- <div class="rc-row rc-total"><span>Total payable</span><b id="rcTotal">₹0</b></div>
+ <div class="rc-row rc-total"><span>మొత్తం చెల్లించవలసినది</span><b id="rcTotal">₹0</b></div>
  </div>
 
- <label class="input-label">Payment method</label>
+ <label class="input-label">చెల్లింపు విధానం</label>
  <div class="rc-methods" id="gatewayChips">
  <div class="rc-method active" data-gw="upi" onclick="pickGateway('upi', this)"><span class="rc-ic gpay">G</span><span>GPay</span></div>
  <div class="rc-method" data-gw="phonepe" onclick="pickGateway('phonepe', this)"><span class="rc-ic phonepe">Pe</span><span>PhonePe</span></div>
  <div class="rc-method" data-gw="paytm" onclick="pickGateway('paytm', this)"><span class="rc-ic paytm">P</span><span>Paytm</span></div>
- <div class="rc-method" data-gw="card" onclick="pickGateway('card', this)"><span class="rc-ic card">▭</span><span>Cards</span></div>
+ <div class="rc-method" data-gw="card" onclick="pickGateway('card', this)"><span class="rc-ic card">▭</span><span>కార్డులు</span></div>
  <div class="rc-method" data-gw="upi2" onclick="pickGateway('upi2', this)"><span class="rc-ic upi">UPI</span><span>UPI</span></div>
  <div class="rc-method" data-gw="upiqr" onclick="pickGateway('upiqr', this)"><span class="rc-ic qr">▦</span><span>UPI QR</span></div>
- <div class="rc-method" data-gw="netbanking" onclick="pickGateway('netbanking', this)"><span class="rc-ic bank">₹</span><span>Net Banking</span></div>
- <div class="rc-method" data-gw="wallet" onclick="pickGateway('wallet', this)"><span class="rc-ic wallet">◍</span><span>Wallets</span></div>
+ <div class="rc-method" data-gw="netbanking" onclick="pickGateway('netbanking', this)"><span class="rc-ic bank">₹</span><span>నెట్ బ్యాంకింగ్</span></div>
+ <div class="rc-method" data-gw="wallet" onclick="pickGateway('wallet', this)"><span class="rc-ic wallet">◍</span><span>వాలెట్‌లు</span></div>
  </div>
- <div class="gw-picked" id="gwPicked">Option: UPI</div>
+ <div class="gw-picked" id="gwPicked">ఎంపిక: UPI</div>
  <div class="pay-status" id="payStatus"></div>
 
- <button type="button" class="primary-btn rc-pay-btn" onclick="doRecharge()">Pay and recharge</button>
- <div class="hint-text" style="margin-top:10px;">🔒 Payment happens through Razorpay secure checkout. The wallet is credited only after the payment succeeds.</div>
+ <button type="button" class="primary-btn rc-pay-btn" onclick="doRecharge()">చెల్లించి రీచార్జ్ చేయండి</button>
+ <div class="hint-text" style="margin-top:10px;">🔒 Razorpay సురక్షిత చెకౌట్ ద్వారా చెల్లింపు జరుగుతుంది. చెల్లింపు విజయవంతమైన తర్వాత మాత్రమే వాలెట్‌లో క్రెడిట్ చేయబడుతుంది.</div>
  </div>
 </div>
 
@@ -11076,12 +11105,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
 <div class="visitor-modal" id="visitorSettings" onclick="if (event.target === this) closeVisitorSettings()">
  <div class="visitor-card">
- <h3>Settings</h3>
+ <h3>సెట్టింగ్స్</h3>
 
- <button type="button" class="primary-btn" onclick="closeVisitorSettings(); openProfile();">Profile</button>
- <button type="button" class="primary-btn" onclick="closeVisitorSettings(); showPage('astrologersPage')">Saved horoscope details</button>
- <button type="button" class="primary-btn" onclick="clearVisitorData()">Remove saved data</button>
- <button type="button" class="primary-btn" onclick="closeVisitorSettings()">Close</button>
+ <button type="button" class="primary-btn" onclick="closeVisitorSettings(); openProfile();">ప్రొఫైల్</button>
+ <button type="button" class="primary-btn" onclick="closeVisitorSettings(); showPage('astrologersPage')">సేవ్ చేసిన జాతక వివరాలు</button>
+ <button type="button" class="primary-btn" onclick="clearVisitorData()">సేవ్ చేసిన డేటా తీసేయండి</button>
+ <button type="button" class="primary-btn" onclick="closeVisitorSettings()">మూసివేయి</button>
  <div class="build-stamp">Build v2026.12.02-2 · visitor · Razorpay Live key built-in</div>
  </div>
 </div>
@@ -11092,32 +11121,32 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 <div id="filterSheetModal" class="consult-modal" onclick="if (event.target === this) closeFilterSheet()">
  <div class="sheet-card">
  <button type="button" class="login-close" onclick="closeFilterSheet()" aria-label="Close">✕</button>
- <div class="sheet-title">⚙ Filter</div>
- <div class="sheet-sub">Choose by language, Pandit, favourite, price</div>
+ <div class="sheet-title">⚙ ఫిల్టర్</div>
+ <div class="sheet-sub">భాష, పండితుడు, ఫేవరెట్, ధర ప్రకారం ఎంచుకోండి</div>
 
- <label class="sheet-label">Language</label>
+ <label class="sheet-label">భాష</label>
  <div class="lang-chips" id="fsLangChips"></div>
 
- <label class="sheet-label">Select Astrologers</label>
+ <label class="sheet-label">పండితుల ఎంపిక</label>
  <select id="fsPick" class="select-field" onchange="setAstroPick(this.value)"></select>
 
- <label class="sheet-label">Price (per minute)</label>
+ <label class="sheet-label">ధర (నిమిషానికి)</label>
  <div class="lang-chips" id="fsPriceChips"></div>
 
- <label class="sheet-label">Order</label>
+ <label class="sheet-label">ఆర్డర్</label>
  <select id="fsSort" class="select-field" onchange="setAstroSort(this.value)">
- <option value="rating">Rating — high to low</option>
- <option value="priceLow">Price — low to high</option>
- <option value="priceHigh">Price — high to low</option>
- <option value="exp">Experience — high to low</option>
+ <option value="rating">రేటింగ్ — ఎక్కువ నుండి తక్కువకు</option>
+ <option value="priceLow">ధర — తక్కువ నుంచి</option>
+ <option value="priceHigh">ధర — ఎక్కువ నుంచి</option>
+ <option value="exp">అనుభవం — ఎక్కువ నుంచి</option>
  </select>
 
- <label class="avail-toggle" style="margin-top:12px;"><input type="checkbox" id="fsOnlyFav" onchange="setAstroOnlyFav(this.checked)"> ★ Favourite astrologers only</label>
- <label class="avail-toggle" style="margin-top:8px;"><input type="checkbox" id="fsOnlyOnline" onchange="setAstroOnlyOnline(this.checked)"> 🟢 Only those available now</label>
+ <label class="avail-toggle" style="margin-top:12px;"><input type="checkbox" id="fsOnlyFav" onchange="setAstroOnlyFav(this.checked)"> ★ ఫేవరెట్ పండితులు మాత్రమే</label>
+ <label class="avail-toggle" style="margin-top:8px;"><input type="checkbox" id="fsOnlyOnline" onchange="setAstroOnlyOnline(this.checked)"> 🟢 ఇప్పుడు అందుబాటులో ఉన్నవారు మాత్రమే</label>
 
  <div class="sheet-actions">
- <button type="button" class="primary-btn" onclick="resetFilters()">Reset</button>
- <button type="button" class="primary-btn" onclick="closeFilterSheet()">Apply</button>
+ <button type="button" class="primary-btn" onclick="resetFilters()">రీసెట్</button>
+ <button type="button" class="primary-btn" onclick="closeFilterSheet()">వర్తించు</button>
  </div>
  </div>
 </div>
@@ -11126,38 +11155,38 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 <div id="profileEditModal" class="consult-modal" onclick="if (event.target === this) closeProfileEdit()">
  <div class="sheet-card">
  <button type="button" class="login-close" onclick="closeProfileEdit()" aria-label="Close">✕</button>
- <div class="sheet-title">✏ Edit Profile</div>
- <div class="sheet-sub">You can change your name, number, birth details and photo</div>
+ <div class="sheet-title">✏ ప్రొఫైల్ ఎడిట్</div>
+ <div class="sheet-sub">మీ పేరు, నంబర్, జన్మ వివరాలు, ఫోటో మార్చుకోవచ్చు</div>
  <div class="photo-edit">
  <div class="pe-pic" id="editPhotoPic">👤</div>
- <button type="button" class="mini-btn" onclick="document.getElementById('editPhotoInput').click()">📷 Change photo</button>
+ <button type="button" class="mini-btn" onclick="document.getElementById('editPhotoInput').click()">📷 ఫోటో మార్చు</button>
  <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" onchange="onEditPhoto(event)">
             </div>
             <div class="input-group">
-                <label class="input-label">Full name</label>
+                <label class="input-label">పూర్తి పేరు</label>
                 <input type="text" id="editName" class="input-field" placeholder="Your name" autocomplete="name">
             </div>
             <div class="input-group">
-                <label class="input-label">Mobile number</label>
+                <label class="input-label">మొబైల్ నంబర్</label>
                 <input type="tel" id="editMobile" class="input-field" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
             </div>
             <div class="row-split">
                 <div class="input-group">
-                    <label class="input-label">Date of birth</label>
+                    <label class="input-label">పుట్టిన తేదీ</label>
                     <input type="date" id="editDob" class="input-field">
                 </div>
                 <div class="input-group">
-                    <label class="input-label">Time of birth</label>
+                    <label class="input-label">పుట్టిన సమయం</label>
                     <input type="time" id="editTob" class="input-field">
                 </div>
             </div>
             <div class="input-group">
-                <label class="input-label">Birth place</label>
+                <label class="input-label">జన్మ స్థలం</label>
                 <input type="text" id="editPlace" class="input-field" placeholder="Village / town / city">
             </div>
             <div class="as-nav-row" style="display:flex; gap:10px; margin-top:14px;">
-                <button type="button" class="primary-btn as-back-btn" onclick="closeProfileEdit()">Cancel</button>
-                <button type="button" class="primary-btn" onclick="saveProfileEdit()">Save</button>
+                <button type="button" class="primary-btn as-back-btn" onclick="closeProfileEdit()">రద్దు చేయండి</button>
+                <button type="button" class="primary-btn" onclick="saveProfileEdit()">సేవ్ చేయండి</button>
             </div>
         </div>
     </div>

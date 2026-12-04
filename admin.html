@@ -257,16 +257,8 @@ function getConsults(){ var c = lsGet(KEY.consults, []); return Array.isArray(c)
 
 function ensureRegistry(){
   if(getRegistry()) return;
-  var commission = getSettings().defaultCommission || DEFAULT_COMMISSION;
-  var seeded = SEED.map(function(a, i){
-    return {
-      id: 'a' + (i + 1),
-      name: a.name, mobile: '',
-      languages: a.languages.slice(), fee: a.fee, exp: a.exp, spec: a.spec,
-      commission: commission, active: i % 3 !== 2, assigned: false, publishedAt: null
-    };
-  });
-  setRegistry(seeded);
+  /* the list starts empty — every astrologer is added by the admin */
+  setRegistry([]);
 }
 ensureRegistry();
 
@@ -275,12 +267,12 @@ function byId(id){ return registry().filter(function(a){ return a.id === id; })[
 
 function nextFreeId(){
   var used = {};
-  registry().forEach(function(a){ used[a.id] = true; });
-  for(var i = 1; i < 999; i++){
-    var id = 'a' + i;
-    if(!used[id]) return id;
-  }
-  return 'a' + Date.now();
+  registry().forEach(function(a){ if(a && a.id) used[String(a.id).toLowerCase()] = true; });
+  var n = 1000 + Math.floor(Math.random() * 9000);
+  var id = 'lr' + n;
+  var guard = 0;
+  while(used[id.toLowerCase()] && guard < 5000){ n = 1000 + Math.floor(Math.random() * 9000); id = 'lr' + n; guard++; }
+  return id;
 }
 
 function partyOf(t){ return t.party === 'astrologer' ? 'astrologer' : 'customer'; }
@@ -501,7 +493,11 @@ function roleChip(secId){
 /* =====================================================================
    Astrologer roster
    ===================================================================== */
+function presenceMap(){
+  return lsGet('lrAstroPresence', {}) || {};
+}
 function renderAstro(){
+  var pres = presenceMap();
   var el = document.getElementById('scr-astro');
   var reg = registry();
   var last = getSettings().publishedAt;
@@ -530,6 +526,7 @@ function renderAstro(){
         +       '<span class="idbox">' + esc(a.id) + '</span>'
         +       (a.assigned ? '<span class="chip green">Assigned</span>' : '<span class="chip kum">Not assigned</span>')
         +       '<span class="chip ' + (a.active ? 'green' : '') + '">' + (a.active ? 'Active' : 'Inactive') + '</span>'
+        +       ((pres[a.id] && pres[a.id].online) ? '<span class="chip green">Logged in</span>' : '<span class="chip">Not logged in</span>')
         +     '</div>'
         +     '<div class="muted" style="font-size:14px;margin-top:4px">' + esc(a.languages.join(' · '))
         +       ' · ' + rupee(a.fee) + '/min · ' + a.commission + '% commission</div>'
@@ -792,11 +789,13 @@ document.addEventListener('click', function(ev){
 
     var list = registry();
     if(isNew){
+      var newId = nextFreeId();
       list.push({
-        id: nextFreeId(), name: name, mobile: mobile,
+        id: newId, name: name, mobile: mobile,
         languages: langs.length ? langs : ['Telugu'],
         fee: fee, exp: exp, spec: spec || 'Horoscope',
-        commission: comm, active: active, assigned: false, publishedAt: null
+        commission: comm, active: active, assigned: true, publishedAt: null,
+        joinedAt: new Date().toISOString()
       });
     } else {
       list = list.map(function(a){
@@ -811,7 +810,10 @@ document.addEventListener('click', function(ev){
     }
     setRegistry(list);
     overlay.classList.remove('on'); overlay.innerHTML='';
-    render(); toast('Saved'); return;
+    render();
+    if(isNew){ toast('Saved · ID ' + newId + ' — give it to the astrologer'); }
+    else { toast('Saved'); }
+    return;
   }
 
   var act = el.getAttribute('data-act');
