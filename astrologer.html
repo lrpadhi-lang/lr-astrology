@@ -959,7 +959,7 @@ function save(){
   try{
     localStorage.setItem(STORE, JSON.stringify({
       astro:S.astro, pin:S.pin, notifs:S.notifs,
-      online:S.online, settings:S.settings
+      online:S.online, chatOnline:S.chatOnline, settings:S.settings
     }));
     /* the website and the customer app read these same two keys */
     localStorage.setItem('lrAppOrders', JSON.stringify(S.orders.slice(-300)));
@@ -977,6 +977,7 @@ function load(){
     S.tx = lsGet('lrWalletTxns', d.tx || []);
     S.notifs = d.notifs || [];
     S.online = !!d.online;
+    S.chatOnline = !!d.chatOnline;
     S.settings = d.settings || {appId:'', tokenServer:''};
   }catch(e){ /* corrupt store */ }
 }
@@ -1031,6 +1032,7 @@ function render(){
   else {
     renderHome(); renderOrders(); renderWallet(); renderNotif(); renderProfile();
     showOnly(S.screen);
+    if(!callPoll) startCallPolling();
   }
   renderTabs();
 }
@@ -1109,6 +1111,13 @@ function renderHome(){
     + '<span class="grow"><span class="lbl">'+(S.chatOnline?'చాట్ ఆన్‌లైన్':'చాట్ ఆఫ్‌లైన్')+'</span>'
     + '<span class="muted" style="display:block;font-size:14px">'
     + (S.chatOnline ? 'చాట్‌లు అందుకుంటున్నారు' : 'చాట్‌లు రావు') + '</span></span></button>';
+
+  var st2 = pollStatus;
+  var stateTxt = !callBase() ? 'వర్కర్ చిరునామా లేదు'
+    : (st2.ok ? 'కనెక్ట్ అయింది · ఇప్పుడు ' + st2.count + ' అభ్యర్థనలు'
+              : (st2.error ? 'కనెక్ట్ కాలేదు (' + st2.error + ')' : 'కనెక్ట్ అవుతోంది…'));
+  html += '<div class="muted" style="font-size:13px;margin-top:6px;text-align:center">'
+    + 'కాల్ సర్వర్: ' + esc(String(callBase() || '—')) + ' · ' + esc(stateTxt) + '</div>';
 
   var pc = panchangamFor(APP_PLACE);
   html += '<div class="card" style="margin-top:14px">'
@@ -1292,14 +1301,16 @@ function renderProfile(){
 
   html += '<h2 style="margin-top:20px">Agora సెట్టింగ్‌లు</h2><div class="card">'
     + '<label class="f" for="pf-appid" style="margin-top:0">App ID</label>'
-    + '<input class="i" id="pf-appid" type="text" placeholder="Agora App ID" value="'+esc(S.settings.appId)+'">'
+    + '<input class="i" id="pf-appid" type="text" placeholder="Agora App ID" value="'+esc(S.settings.appId || '7f4dc900a68d4b769cf31d7f664a6678')+'">'
+    + '<label class="f" for="pf-callurl">కాల్ సర్వర్</label>'
+    + '<input class="i" id="pf-callurl" type="text" placeholder="https://lr-call.workers.dev" value="'+esc(callBase())+'">'
     + '<label class="f" for="pf-token">టోకెన్ సర్వర్</label>'
     + '<input class="i" id="pf-token" type="url" placeholder="https://…/api/token" value="'+esc(S.settings.tokenServer)+'">'
     + '<p class="muted" style="margin:10px 0 0;font-size:14px">App ID, టోకెన్ సర్వర్ రెండూ ఉంటేనే నిజమైన వాయిస్ కాల్ పనిచేస్తుంది. ఇవి లేకుండా యాప్ డెమో మోడ్‌లో నడుస్తుంది.</p>'
     + '<div class="btn-row"><button class="btn block" id="pf-save2">భద్రపరచు</button></div></div>';
 
   html += '<div class="btn-row"><button class="btn block kum" data-act="signout">సైన్ అవుట్</button></div>';
-  html += '<p class="stamp">v1.0 · 2026-11-23 · డెమో మోడ్ — డేటా ఈ ఫోన్‌లో మాత్రమే</p>';
+  html += '<p class="stamp">v1.2 · 2026-12-04 · కాల్ + చాట్ · డేటా ఈ ఫోన్‌లో మాత్రమే</p>';
   el.innerHTML = html;
 }
 
@@ -1403,6 +1414,56 @@ function wPost(path, body){
     .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
 }
 var seenCalls = {};
+var pollStatus = { at: 0, ok: false, count: 0, error: '' };
+/* ---------- stay awake and alert the astrologer ---------- */
+var wakeLock = null;
+function keepAwake(){
+  try{
+    if('wakeLock' in navigator && !wakeLock){
+      navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; }).catch(function(){});
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible'){
+    wakeLock = null; keepAwake();
+    if(S.unlocked && !callPoll) startCallPolling();
+  }
+});
+
+function askNotify(){
+  try{
+    if('Notification' in window && Notification.permission === 'default'){
+      Notification.requestPermission().catch(function(){});
+    }
+  }catch(e){}
+}
+
+function notifyIncoming(title, body){
+  try{
+    if('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible'){
+      new Notification(title, { body: body, tag: 'lr-call', requireInteraction: true });
+    }
+  }catch(e){}
+}
+
+function ringPhone(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    var ctx = new AC();
+    var beep = function(t){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 880; g.gain.value = 0.08;
+      o.start(t); o.stop(t + 0.25);
+    };
+    beep(ctx.currentTime);
+    beep(ctx.currentTime + 0.4);
+    setTimeout(function(){ try{ ctx.close(); }catch(e){} }, 1200);
+  }catch(e){}
+}
+
 function startCallPolling(){
   if(callPoll) return;
   var tick = function(){
@@ -1411,8 +1472,12 @@ function startCallPolling(){
     var id = (S.astro && S.astro.id) ? S.astro.id : '';
     if(!id) return;
     fetch(base + '/call/pending?astrologerId=' + encodeURIComponent(id), {cache:'no-store'})
-      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
       .then(function(d){
+        pollStatus = { at: Date.now(), ok: true, count: (d && d.calls) ? d.calls.length : 0, error: '' };
         if(!d || !d.calls || !d.calls.length) return;
         var req = null;
         for(var i = d.calls.length - 1; i >= 0; i--){
@@ -1422,15 +1487,33 @@ function startCallPolling(){
         if(!req) return;
         seenCalls[req.callId] = true;
         if(S.call || overlay.classList.contains('on')) return;
+        notifyIncoming('కొత్త అభ్యర్థన', (req.customer && req.customer.name) || 'కస్టమర్');
+        ringPhone();
         if(req.type === 'chat'){
           if(S.chatOnline) openChatPanel(req.callId, (req.customer && req.customer.name) || 'కస్టమర్', req.channel || '', req.customer || {});
           return;
         }
         if(S.online) showIncoming(req);
-      }).catch(function(){});
+      }).catch(function(e){ pollStatus = { at: Date.now(), ok: false, count: 0, error: (e && e.message) || 'failed' }; });
   };
-  callPoll = setInterval(tick, 2500);
-  tick();
+  var lastLocal = 0;
+  var localTick = function(){
+    try{
+      var all = lsGet('lrConsultRequests', []);
+      if(!Array.isArray(all) || !all.length) return;
+      var mine = all.filter(function(r){
+        return r && String(r.astrologerId || '') === String((S.astro && S.astro.id) || '') && new Date(r.at).getTime() > lastLocal;
+      });
+      if(!mine.length) return;
+      var r = mine[mine.length-1];
+      lastLocal = new Date(r.at).getTime();
+      if(S.call || overlay.classList.contains('on')) return;
+      if(r.type === 'chat'){ if(S.chatOnline) openChatPanel(r.chatId || r.callId, r.name || 'కస్టమర్', '', r); }
+      else if(S.online){ showIncoming(r); }
+    }catch(e){}
+  };
+  callPoll = setInterval(function(){ tick(); localTick(); }, 2500);
+  tick(); localTick();
 }
 
 /* ---------- Agora voice ---------- */
@@ -1768,7 +1851,8 @@ document.addEventListener('click', function(ev){
     S.astro.hours = hours || '09:00 – 21:00';
     S.astro.languages = langs.length ? langs : S.astro.languages;
     S.astro.spec = spec || S.astro.spec;
-    S.settings.appId = ((document.getElementById('pf-appid')||{}).value || '').trim();
+    S.settings.appId = ((document.getElementById('pf-appid')||{}).value || '').trim() || '7f4dc900a68d4b769cf31d7f664a6678';
+    S.settings.callUrl = (((document.getElementById('pf-callurl')||{}).value || '').trim() || 'https://lr-call.lrpadhi.workers.dev').replace(/\/+$/, '');
     S.settings.tokenServer = ((document.getElementById('pf-token')||{}).value || '').trim();
     save(); render(); toast('భద్రపరచబడింది');
     return;
@@ -1786,7 +1870,7 @@ document.addEventListener('click', function(ev){
   if(act === 'toggle'){
     S.online = !S.online;
     save(); writePresence(); render();
-    if(S.online){ toast('ఆన్‌లైన్'); startCallPolling(); }
+    if(S.online){ toast('ఆన్‌లైన్'); askNotify(); keepAwake(); startCallPolling(); }
     else { clearTimeout(demoCallTimer); toast('ఆఫ్‌లైన్'); }
     return;
   }
