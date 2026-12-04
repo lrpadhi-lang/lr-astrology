@@ -877,6 +877,42 @@ function roster(){
   return reg.filter(function(a){ return a && a.assigned; });
 }
 
+/* ---------- the admin publishes the list to the worker; a phone with no local copy fetches it ---------- */
+function fetchRegistryFromWorker(){
+  var base = callBase();
+  if(!base) return Promise.resolve([]);
+  return fetch(base + '/registry', {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(d && Array.isArray(d.list) && d.list.length){ lsSet('lrAstrologerRegistry', d.list); return d.list; }
+      return [];
+    }).catch(function(){ return []; });
+}
+function tryLoginPair(typed, mob){
+  var found = roster().filter(function(a){ return String(a.id).toLowerCase() === typed; })[0];
+  if(!found) return 'none';
+  if(found.mobile && String(found.mobile) !== mob) return 'mobile';
+  S.entry.id = found.id; S.entry.name = found.name; S.entry.mobile = mob; S.entry.step = 2;
+  render();
+  return 'ok';
+}
+function doLogin(typed, mob){
+  var res = tryLoginPair(typed, mob);
+  if(res === 'ok') return;
+  if(res === 'mobile'){ toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు'); return; }
+  if(roster().length){
+    toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
+    return;
+  }
+  toast('జాబితా తెస్తోంది…');
+  fetchRegistryFromWorker().then(function(list){
+    if(!list.length){ toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి'); return; }
+    var again = tryLoginPair(typed, mob);
+    if(again === 'mobile') toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు');
+    else if(again === 'none') toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
+  });
+}
+
 /* ---------- presence: tells the visitor site who is actually logged in ---------- */
 function writePresence(){
   if(!S.astro || !S.astro.id) return;
@@ -1543,14 +1579,7 @@ document.addEventListener('click', function(ev){
     var mob = ((document.getElementById('x-mob')||{}).value || '').replace(/\D/g,'');
     if(!typed){ toast('ఐడీ ఇవ్వండి'); return; }
     if(!/^\d{10}$/.test(mob)){ toast('10 అంకెల మొబైల్ నంబర్ ఇవ్వండి'); return; }
-    var found = roster().filter(function(a){ return String(a.id).toLowerCase() === typed; })[0];
-    if(!found){ toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి'); return; }
-    if(found.mobile && String(found.mobile) !== mob){ toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు'); return; }
-    S.entry.id = found.id;
-    S.entry.name = found.name;
-    S.entry.mobile = mob;
-    S.entry.step = 2;
-    render();
+    doLogin(typed, mob);
     return;
   }
   if(el.id === 'x-next2'){

@@ -8050,6 +8050,22 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  });
  }
  try { refreshAstrologers(); } catch (e) { console.warn('registry load failed', e); }
+
+ // a phone with no local copy fetches the published list from the call worker
+ function fetchRegistryFromWorker() {
+ const base = callUrlBase();
+ if (!base) return;
+ fetch(base + '/registry', { cache: 'no-store' })
+ .then(function (r) { return r.ok ? r.json() : null; })
+ .then(function (d) {
+ if (d && Array.isArray(d.list) && d.list.length) {
+ try { localStorage.setItem('lrAstrologerRegistry', JSON.stringify(d.list)); } catch (e) { }
+ refreshAstrologers();
+ if (typeof renderAstroGrid === 'function') renderAstroGrid();
+ }
+ }).catch(function () { });
+ }
+ try { if (!ASTROLOGERS.length) fetchRegistryFromWorker(); } catch (e) { }
  setInterval(function () {
  try {
  const before = ASTROLOGERS.map(function (a) { return a.id; }).join(',');

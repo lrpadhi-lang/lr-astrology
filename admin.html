@@ -263,6 +263,18 @@ function ensureRegistry(){
 ensureRegistry();
 
 function registry(){ return getRegistry() || []; }
+
+function pushRegistry(){
+  var base = String(getSettings().callUrl || '').replace(/\/+$/, '');
+  if(!base) return;
+  try{
+    fetch(base + '/registry', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ list: registry() })
+    }).catch(function(){});
+  }catch(e){}
+}
 function byId(id){ return registry().filter(function(a){ return a.id === id; })[0] || null; }
 
 function nextFreeId(){
@@ -543,6 +555,29 @@ function renderAstro(){
   el.innerHTML = html;
 }
 
+var SPEC_LIST = [
+  'జాతకం (Horoscope)',
+  'వివాహ పొంతన (Marriage matching)',
+  'ముహూర్తం (Muhurtam)',
+  'వాస్తు (Vastu)',
+  'గోచరం (Gochara)',
+  'దశలు (Dashas)',
+  'నాడీ జ్యోతిష్యం (Nadi)',
+  'సంఖ్యా జ్యోతిష్యం (Numerology)',
+  'దోష పరిహారం (Dosha remedies)',
+  'కెరీర్ (Career)',
+  'ఉద్యోగం (Job)',
+  'వ్యాపారం (Business)',
+  'ఆరోగ్యం (Health)',
+  'విద్య (Education)',
+  'ఆర్థికం (Finance)',
+  'సంతానం (Children)',
+  'గృహ ప్రవేశం (Housewarming)',
+  'కుటుంబ సమన్వయం (Family)',
+  'ప్రేమ (Love)',
+  'ఇతర (Other)'
+];
+
 function editSheet(id){
   var a = id ? byId(id) : null;
   var isNew = !a;
@@ -563,7 +598,13 @@ function editSheet(id){
     + '<label class="f" for="e-exp">Experience (years)</label>'
     + '<input class="i" id="e-exp" type="number" inputmode="numeric" min="0" value="' + (a ? a.exp : 10) + '">'
     + '<label class="f" for="e-spec">Specialisation</label>'
-    + '<input class="i" id="e-spec" value="' + esc(a ? a.spec : '') + '">'
+    + '<select class="i" id="e-spec">' + SPEC_LIST.map(function(sp){
+        var cur = a ? String(a.spec || '') : '';
+        var sel = (cur === sp) ? ' selected' : '';
+        return '<option value="' + esc(sp) + '"' + sel + '>' + esc(sp) + '</option>';
+      }).join('')
+      + ((a && a.spec && SPEC_LIST.indexOf(a.spec) === -1) ? '<option value="' + esc(a.spec) + '" selected>' + esc(a.spec) + '</option>' : '')
+      + '</select>'
     + '<label class="f" for="e-comm">Commission (%)</label>'
     + '<input class="i" id="e-comm" type="number" inputmode="numeric" min="0" max="90" value="' + (a ? a.commission : commission) + '">'
     + '<label class="f" for="e-active">Status</label>'
@@ -766,7 +807,7 @@ document.addEventListener('click', function(ev){
 
   if(el.hasAttribute('data-del')){
     var did = el.getAttribute('data-del');
-    setRegistry(registry().filter(function(x){ return x.id !== did; }));
+    setRegistry(registry().filter(function(x){ return x.id !== did; })); pushRegistry();
     overlay.classList.remove('on'); overlay.innerHTML='';
     render(); toast('Deleted'); return;
   }
@@ -808,7 +849,7 @@ document.addEventListener('click', function(ev){
         });
       });
     }
-    setRegistry(list);
+    setRegistry(list); pushRegistry();
     overlay.classList.remove('on'); overlay.innerHTML='';
     render();
     if(isNew){ toast('Saved · ID ' + newId + ' — give it to the astrologer'); }
@@ -826,7 +867,7 @@ document.addEventListener('click', function(ev){
     }
     var now = new Date().toISOString();
     reg2 = reg2.map(function(a){ return Object.assign({}, a, { publishedAt: now }); });
-    setRegistry(reg2);
+    setRegistry(reg2); pushRegistry();
     saveSettings({ publishedAt: now, defaultCommission: getSettings().defaultCommission || DEFAULT_COMMISSION });
     render(); toast('Sent to the astrologer app'); return;
   }
