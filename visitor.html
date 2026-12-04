@@ -3796,7 +3796,7 @@
  </div>
  <div class="input-group">
  <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
- <input type="text" id="asCityInput" class="input-field" placeholder="Type any village or city name in the world..." oninput="debouncedGlobalSearch('as')" autocomplete="off">
+ <input type="text" id="asCityInput" class="input-field" placeholder="ప్రపంచంలోని ఏ గ్రామం లేదా నగరం పేరైనా టైప్ చేయండి..." oninput="debouncedGlobalSearch('as')" autocomplete="off">
  <div id="asCitySuggestions" class="autocomplete-list"></div>
  </div>
  <div class="coords-toggle" onclick="toggleCoordsPanel('as')">
@@ -4410,11 +4410,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  function initFormSelectors(prefix) {
  const daySel = document.getElementById(prefix + 'Day');
- const monthSel = document.getElementById(prefix + 'మాసం');
+ const monthSel = document.getElementById(prefix + 'Month');
  const yearSel = document.getElementById(prefix + 'Year');
  const hourSel = document.getElementById(prefix + 'Hour');
  const minSel = document.getElementById(prefix + 'Min');
- const countrySel = document.getElementById(prefix + 'దేశం');
+ const countrySel = document.getElementById(prefix + 'Country');
 
  const today = new Date();
  let defDay = today.getDate();
@@ -4588,7 +4588,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  function onCountryChanged(prefix) {
- const code = document.getElementById(prefix + 'దేశం').value;
+ const code = document.getElementById(prefix + 'Country').value;
  const countryObj = WORLD_COUNTRIES.find(c => c.code === code);
  if (!countryObj) return;
  document.getElementById(prefix + 'Lat').value = countryObj.lat;
@@ -4616,7 +4616,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  async function fetchGlobalLocations(prefix) {
  const query = document.getElementById(prefix + 'CityInput').value.trim();
- const countryCode = document.getElementById(prefix + 'దేశం').value;
+ const countryCode = document.getElementById(prefix + 'Country').value;
  const listBox = document.getElementById(prefix + 'CitySuggestions');
 
  if (query.length < 2) {
@@ -4669,7 +4669,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  if (place.country_code) {
  let cCode = place.country_code.toUpperCase();
- let cSelect = document.getElementById(prefix + 'దేశం');
+ let cSelect = document.getElementById(prefix + 'Country');
  if ([...cSelect.options].some(o => o.value === cCode)) {
  cSelect.value = cCode;
  }
@@ -8046,7 +8046,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  ASTROLOGERS.length = 0;
  list.forEach(function (a) {
  const p = pres[a.id];
- if (p && p.online) { a.online = true; ASTROLOGERS.push(a); }
+ a.online = !!(p && p.online);
+ ASTROLOGERS.push(a);
  });
  }
  try { refreshAstrologers(); } catch (e) { console.warn('registry load failed', e); }
@@ -9286,6 +9287,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  function openChat(idx) {
+ const whoChat = ASTROLOGERS[idx];
+ if (whoChat && !whoChat.online) {
+ alert('ఈ జ్యోతిష్యుడు ఇప్పుడు ఆన్‌లైన్‌లో లేరు. ఆన్‌లైన్ అయిన తర్వాత చాట్ చేయండి.');
+ return;
+ }
  chatIdx = idx;
  const a = ASTROLOGERS[idx];
  const p = (typeof profLoad === 'function') ? profLoad() : null;
@@ -9347,6 +9353,42 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  body.scrollTop = body.scrollHeight;
  }
 
+ let chatSessionId = '';
+ let chatPollTimer = null;
+ let chatLastAt = 0;
+
+ function chatPost(text) {
+ const base = callUrlBase();
+ if (!base || !chatSessionId || !text) return;
+ fetch(base + '/chat/send', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ chatId: chatSessionId, from: 'me', text: text })
+ }).catch(function () { });
+ }
+ function chatPollStart() {
+ clearInterval(chatPollTimer);
+ chatPollTimer = setInterval(function () {
+ const base = callUrlBase();
+ if (!base || !chatSessionId) return;
+ fetch(base + '/chat/list?chatId=' + encodeURIComponent(chatSessionId) + '&since=' + chatLastAt, { cache: 'no-store' })
+ .then(function (r) { return r.ok ? r.json() : null; })
+ .then(function (d) {
+ if (!d) return;
+ if (d.messages && d.messages.length) {
+ let msgs = [];
+ try { msgs = JSON.parse(localStorage.getItem('lrChat_' + chatIdx) || '[]'); } catch (e) { msgs = []; }
+ d.messages.forEach(function (m) {
+ if (m.from === 'astro') msgs.push({ from: 'astro', text: m.text, at: new Date(m.at).toISOString() });
+ });
+ try { localStorage.setItem('lrChat_' + chatIdx, JSON.stringify(msgs)); } catch (e) { }
+ renderChatBody();
+ }
+ if (d.now) chatLastAt = d.now;
+ }).catch(function () { });
+ }, 3000);
+ }
+
  function startChat() {
  const a = ASTROLOGERS[chatIdx];
  if (!walletEnough(a.fee)) {
@@ -9358,17 +9400,31 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  try {
  const prof = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
  const all = JSON.parse(localStorage.getItem('lrConsultRequests') || '[]');
+ chatSessionId = 'ch' + (a.id || chatIdx) + '_' + Date.now();
+ chatLastAt = Date.now();
  all.push({
  type: 'chat',
+ chatId: chatSessionId,
  astrologerId: a.id || ('a' + chatIdx),
  astrologer: a.name,
  name: prof.name || '',
  mobile: (prof.mobile || astroState.mobile || ''),
+ dob: prof.dob || '',
+ tob: prof.tob || '',
+ place: prof.place || '',
+ customer: {
+ name: prof.name || 'సందర్శకుడు',
+ mobile: prof.mobile || astroState.mobile || '',
+ dob: prof.dob || '',
+ tob: prof.tob || '',
+ place: prof.place || ''
+ },
  fee: a.fee,
  at: new Date().toISOString()
  });
  localStorage.setItem('lrConsultRequests', JSON.stringify(all.slice(-100)));
  } catch (e) { }
+ chatPollStart();
  renderChatBody();
  }
 
@@ -9380,6 +9436,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  try { msgs = JSON.parse(localStorage.getItem('lrChat_' + chatIdx) || '[]'); } catch (e) {}
  msgs.push({ from: 'me', text: text, at: new Date().toISOString() });
  try { localStorage.setItem('lrChat_' + chatIdx, JSON.stringify(msgs)); } catch (e) {}
+ chatPost(text);
  input.value = '';
  input.style.height = '40px';
  renderChatBody();
@@ -9389,6 +9446,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
  function closeChat() {
+ clearInterval(chatPollTimer);
+ chatPollTimer = null;
+ chatSessionId = '';
  if (typeof stopChatCharging === 'function') stopChatCharging();
  const m = document.getElementById('chatModal');
  if (m) m.classList.remove('open');
@@ -9680,6 +9740,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  let callSeconds = 0;
 
  function startCall(idx) {
+ const who = ASTROLOGERS[idx];
+ if (who && !who.online) {
+ alert('ఈ జ్యోతిష్యుడు ఇప్పుడు ఆన్‌లైన్‌లో లేరు. ఆన్‌లైన్ అయిన తర్వాత కాల్ చేయండి.');
+ return;
+ }
  if (!astroGateOk()) return;
  callIdx = idx;
  const a = ASTROLOGERS[idx];
@@ -9736,7 +9801,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  callId: callId,
  astrologerId: String(a.id || callIdx),
  channel: callChannel,
- customer: { name: prof.name || 'సందర్శకుడు', mobile: prof.mobile || astroState.mobile || '' },
+ customer: {
+ name: prof.name || 'సందర్శకుడు',
+ mobile: prof.mobile || astroState.mobile || '',
+ dob: prof.dob || (astroState.birth && astroState.birth.dob) || '',
+ tob: prof.tob || (astroState.birth && astroState.birth.tob) || '',
+ place: prof.place || (astroState.birth && astroState.birth.place) || ''
+ },
  fee: a.fee
  });
  setCallStatus('Ringing ' + a.name + '…');
@@ -10623,8 +10694,17 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         const parsed = ppParseBirth(b);
 
         if (!parsed.y || !parsed.m || !parsed.d) {
-            ppBody().innerHTML = '<div class="pp-empty">No birth details saved yet.<br><br>' +
-                '<button type="button" class="pp-btn pri" style="max-width:220px;margin:0 auto;" onclick="ppAddBirth()">Add birth details</button></div>';
+            // no birth details yet — ask for them right here so the screen is never empty
+            ppBody().innerHTML = '<div class="pp-sub">జాతకం కోసం మీ జన్మ వివరాలు ఇవ్వండి.</div>' +
+                '<div class="pp-form">' +
+                '<div class="input-group"><label class="input-label">జన్మ తేదీ</label>' +
+                '<input type="date" id="ppBirthDob" class="input-field" value="' + ppEsc(b.dob || '') + '"></div>' +
+                '<div class="input-group"><label class="input-label">జన్మ సమయం</label>' +
+                '<input type="time" id="ppBirthTob" class="input-field" value="' + ppEsc(b.tob || '') + '"></div>' +
+                '<div class="input-group"><label class="input-label">జన్మ స్థలం</label>' +
+                '<input type="text" id="ppBirthPlace" class="input-field" placeholder="గ్రామం / నగరం" value="' + ppEsc(b.place || '') + '"></div>' +
+                '<div class="pp-actions"><button type="button" class="pp-btn pri" onclick="ppBirthSave()">సేవ్ చేసి జాతకం చూడండి</button></div>' +
+                '</div>';
             return;
         }
 
@@ -10720,6 +10800,22 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
         ppBody().innerHTML = html;
         ppDrawCharts(res);
+    }
+
+    function ppBirthSave() {
+        const val = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+        const dob = val('ppBirthDob'), tob = val('ppBirthTob'), place = val('ppBirthPlace');
+        if (!dob) { alert('జన్మ తేదీ ఇవ్వండి.'); return; }
+        if (!tob) { alert('జన్మ సమయం ఇవ్వండి.'); return; }
+        let p = (typeof profLoad === 'function') ? (profLoad() || null) : null;
+        if (!p) p = { wallet: 0, tx: [] };
+        p.dob = dob; p.tob = tob; p.place = place;
+        try { profSave(p); } catch (e) { }
+        try {
+            astroState.birth = Object.assign({}, astroState.birth || {}, { dob: dob, tob: tob, place: place });
+            saveAstroState();
+        } catch (e) { }
+        ppHoroscope();
     }
 
     function ppAddBirth() {

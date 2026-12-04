@@ -945,7 +945,7 @@ var S = {
   astro:null, pin:'', orders:[], tx:[], notifs:[], online:false,
   screen:'home', settings:{appId:'', tokenServer:''},
   entry:{step:1, name:'', id:'', mobile:'', pin:'', pin2:''},
-  call:null, pinInput:'', unlocked:false
+  call:null, pinInput:'', unlocked:false, chatOnline:false
 };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
@@ -1103,6 +1103,12 @@ function renderHome(){
     + '<span class="grow"><span class="lbl">'+(S.online?'ఆన్‌లైన్':'ఆఫ్‌లైన్')+'</span>'
     + '<span class="muted" style="display:block;font-size:14px">'
     + (S.online ? 'కాల్స్ అందుకుంటున్నారు' : 'కాల్స్ రావు') + '</span></span></button>';
+
+  html += '<button class="switchbar '+(S.chatOnline?'on':'')+'" data-act="togglechat" style="margin-top:10px">'
+    + '<span class="track"><span class="knob"></span></span>'
+    + '<span class="grow"><span class="lbl">'+(S.chatOnline?'చాట్ ఆన్‌లైన్':'చాట్ ఆఫ్‌లైన్')+'</span>'
+    + '<span class="muted" style="display:block;font-size:14px">'
+    + (S.chatOnline ? 'చాట్‌లు అందుకుంటున్నారు' : 'చాట్‌లు రావు') + '</span></span></button>';
 
   var pc = panchangamFor(APP_PLACE);
   html += '<div class="card" style="margin-top:14px">'
@@ -1333,14 +1339,11 @@ function ringStart(customer){
 function ringStop(){ clearInterval(ringTimer); ringTimer = null; stopAudio(); }
 
 var demoCallTimer = null;
+/* No demo calls. The phone rings only when a real visitor request arrives
+   from the call worker or from a pending request on this device. */
 function scheduleDemoCall(){
   clearTimeout(demoCallTimer);
-  if(!S.online || !S.unlocked || S.call) return;
-  demoCallTimer = setTimeout(function(){
-    if(!(S.online && S.unlocked && !S.call && !overlay.classList.contains('on'))) return;
-    var req = pendingConsult();
-    if(req) showIncoming(req); else showIncoming();
-  }, 6000);
+  demoCallTimer = null;
 }
 
 var lastConsultAt = null;
@@ -1446,12 +1449,103 @@ function leaveAgora(){
   agoraMic = null; agoraClient = null;
 }
 
+/* ---------- chat from the visitor ---------- */
+var chatPoll = null, chatSeenAt = 0, chatId = '', chatName = '', chatTimer = null;
+
+function startChatPolling(){
+  if(chatPoll) return;
+  chatSeenAt = Date.now();
+  chatPoll = setInterval(function(){
+    var base = callBase();
+    if(!base || !S.chatOnline || !S.unlocked || chatId) return;
+    var id = (S.astro && S.astro.id) ? S.astro.id : '';
+    if(!id) return;
+    fetch(base + '/call/pending?astrologerId=' + encodeURIComponent(id) + '&since=' + chatSeenAt, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d) return;
+        chatSeenAt = d.now || chatSeenAt;
+        var chats = (d.calls || []).filter(function(c){ return c.type === 'chat'; });
+        if(!chats.length || chatId) return;
+        var c = chats[chats.length-1];
+        openChatPanel(c.callId, (c.customer && c.customer.name) || 'కస్టమర్', c.channel || '', c.customer || {});
+      }).catch(function(){});
+  }, 3000);
+}
+
+function openChatPanel(id, name, channel, cust){
+  chatId = id; chatName = name;
+  cust = cust || {};
+  overlay.innerHTML = '<div class="full"><div class="callscr" style="justify-content:flex-start;padding-top:18px">'
+    + '<div class="row" style="width:100%"><div class="grow"><b style="color:var(--wheat)">చాట్ · ' + esc(name) + '</b>'
+    + (cust.mobile || cust.dob || cust.tob || cust.place
+        ? '<div style="color:var(--wheat);font-size:12px;margin-top:4px;line-height:1.5">'
+          + [cust.mobile ? esc(cust.mobile) : '', cust.dob ? ('జ. ' + esc(cust.dob)) : '', cust.tob ? ('స. ' + esc(cust.tob)) : '', cust.place ? esc(cust.place) : '']
+              .filter(Boolean).join(' · ') + '</div>'
+        : '')
+    + '</div>'
+    + '<button class="cbtn end" id="btn-chatclose" style="padding:6px 14px">మూసివేయి</button></div>'
+    + '<div id="chatList" style="width:100%;flex:1;overflow-y:auto;margin:12px 0;text-align:left"></div>'
+    + '<div class="row" style="width:100%;gap:8px">'
+    +   '<input id="chatInput" class="i grow" placeholder="సందేశం రాయండి" style="background:#fff">'
+    +   '<button class="cbtn answer" id="btn-chatsend" style="padding:10px 16px">పంపండి</button>'
+    + '</div></div></div>';
+  overlay.classList.add('on');
+  chatLoad();
+  clearInterval(chatTimer);
+  chatTimer = setInterval(chatLoad, 3000);
+}
+
+function chatLoad(){
+  var base = callBase();
+  if(!base || !chatId) return;
+  fetch(base + '/chat/list?chatId=' + encodeURIComponent(chatId) + '&since=0', {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || !d.messages) return;
+      var box = document.getElementById('chatList');
+      if(!box) return;
+      box.innerHTML = d.messages.map(function(m){
+        var mine = m.from === 'astro';
+        return '<div style="margin:6px 0;text-align:' + (mine ? 'right' : 'left') + '">'
+          + '<span style="display:inline-block;max-width:80%;padding:8px 12px;border-radius:12px;'
+          + 'background:' + (mine ? '#2f3a6b' : '#fff') + ';color:' + (mine ? '#fff' : '#3f2a1a') + ';font-size:15px">'
+          + esc(m.text) + '</span></div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }).catch(function(){});
+}
+
+function chatSend(){
+  var el = document.getElementById('chatInput');
+  var text = ((el && el.value) || '').trim();
+  if(!text || !chatId) return;
+  var base = callBase();
+  el.value = '';
+  if(!base) return;
+  fetch(base + '/chat/send', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ chatId: chatId, from: 'astro', text: text })
+  }).then(chatLoad).catch(function(){});
+}
+
+function closeChatPanel(){
+  clearInterval(chatTimer); chatTimer = null;
+  chatId = ''; chatName = '';
+  overlay.classList.remove('on'); overlay.innerHTML = '';
+}
+
 function showIncoming(req){
+  var cust = (req && req.customer) ? req.customer : {};
   var c = req
     ? { id:'c_' + (req.at || Date.now()),
-        name: req.mobile ? ('కస్టమర్ ' + String(req.mobile).slice(-4)) : 'కస్టమర్',
-        mobile: req.mobile || '' }
-    : CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+        name: cust.name || (req.mobile ? ('కస్టమర్ ' + String(req.mobile).slice(-4)) : 'కస్టమర్'),
+        mobile: cust.mobile || req.mobile || '',
+        dob: cust.dob || req.dob || '',
+        tob: cust.tob || req.tob || '',
+        place: cust.place || req.place || '' }
+    : null;
+  if(!req && !c){ return; }
   S.call = {customer:c, seconds:0, muted:false, connected:false, phase:'ringing',
             channel: (req && req.channel) ? req.channel : '',
             callId: (req && req.callId) ? req.callId : ''};
@@ -1462,6 +1556,13 @@ function showIncoming(req){
     + '<div class="avatar ring" style="margin:14px 0 10px">'+esc(c.name.trim().charAt(0))+'</div>'
     + '<div style="font-size:22px;font-weight:700;text-align:center">'+esc(c.name)+'</div>'
     + '<div style="color:var(--wheat);font-size:15px;margin-top:2px">'+esc(c.mobile)+'</div>'
+    + (c.dob || c.tob || c.place
+        ? '<div style="color:var(--wheat);font-size:14px;margin-top:10px;line-height:1.6;text-align:center">'
+          + (c.dob ? 'జన్మ తేదీ: ' + esc(c.dob) + '<br>' : '')
+          + (c.tob ? 'జన్మ సమయం: ' + esc(c.tob) + '<br>' : '')
+          + (c.place ? 'జన్మ స్థలం: ' + esc(c.place) : '')
+          + '</div>'
+        : '')
     + '<div style="color:var(--wheat);font-size:15px;margin-top:8px">'+rupee(S.astro.fee)+' / నిమిషం</div>'
     + '<div class="timer" id="call-timer" style="margin-top:22px;font-size:30px">రింగ్ అవుతోంది…</div>'
     + '<div class="callbtns">'
@@ -1489,7 +1590,13 @@ function acceptCall(){
   callStartAt = Date.now();
 
   var el = overlay.querySelector('.callscr');
+  var cc = S.call.customer || {};
   el.innerHTML = '<div style="font-size:15px;color:var(--wheat)">కాల్‌లో ఉంది</div>'
+    + (cc.dob || cc.tob || cc.place
+        ? '<div style="color:var(--wheat);font-size:13px;margin-top:6px;text-align:center;line-height:1.5">'
+          + [cc.dob ? ('జ. ' + esc(cc.dob)) : '', cc.tob ? ('స. ' + esc(cc.tob)) : '', cc.place ? esc(cc.place) : '']
+              .filter(Boolean).join(' · ') + '</div>'
+        : '')
     + '<div class="avatar" style="margin:14px 0 10px">'+esc(S.call.customer.name.trim().charAt(0))+'</div>'
     + '<div style="font-size:22px;font-weight:700;text-align:center">'+esc(S.call.customer.name)+'</div>'
     + '<div class="timer" id="call-timer" style="margin-top:22px">00:00</div>'
@@ -1551,18 +1658,20 @@ function finishCall(status){
   closeOverlay();
   toast(status === 'done' ? 'కాల్ ముగిసింది · ' + rupee(share) : 'కాల్ తప్పిపోయింది');
   render();
-  scheduleDemoCall();
+  startCallPolling();
 }
 
 /* =========================================================
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-chatsend,#btn-chatclose') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
 
+  if(el.id === 'btn-chatsend'){ chatSend(); return; }
+  if(el.id === 'btn-chatclose'){ closeChatPanel(); return; }
   if(el.id === 'btn-accept'){ acceptCall(); return; }
   if(el.id === 'btn-reject'){ finishCall('cancelled'); return; }
   if(el.id === 'btn-end'){ finishCall('done'); return; }
@@ -1603,13 +1712,12 @@ document.addEventListener('click', function(ev){
     S.pin = p1; S.unlocked = true; S.entry = {step:1,name:'',id:'',mobile:'',pin:'',pin2:''};
     save(); writePresence(); S.screen = 'home'; render();
     toast('స్వాగతం, ' + S.astro.name);
-    scheduleDemoCall();
     return;
   }
   if(el.id === 'p-go'){
     var v = ((document.getElementById('p-in')||{}).value || '').trim();
     if(v !== S.pin){ toast('PIN తప్పు'); return; }
-    S.unlocked = true; render(); scheduleDemoCall(); return;
+    S.unlocked = true; render(); return;
   }
 
   /* profile saves */
@@ -1630,10 +1738,17 @@ document.addEventListener('click', function(ev){
 
   /* data-act */
   var act = el.getAttribute('data-act');
+  if(act === 'togglechat'){
+    S.chatOnline = !S.chatOnline;
+    save(); render();
+    toast(S.chatOnline ? 'చాట్ ఆన్‌లైన్' : 'చాట్ ఆఫ్‌లైన్');
+    if(S.chatOnline) startChatPolling();
+    return;
+  }
   if(act === 'toggle'){
     S.online = !S.online;
     save(); writePresence(); render();
-    if(S.online){ toast('ఆన్‌లైన్'); scheduleDemoCall(); }
+    if(S.online){ toast('ఆన్‌లైన్'); startCallPolling(); }
     else { clearTimeout(demoCallTimer); toast('ఆఫ్‌లైన్'); }
     return;
   }
