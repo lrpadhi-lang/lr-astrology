@@ -1415,6 +1415,23 @@ function wPost(path, body){
 }
 var seenCalls = {};
 var pollStatus = { at: 0, ok: false, count: 0, error: '' };
+/* ---------- tell the worker who is online ---------- */
+function pushStatus(){
+  var base = callBase();
+  if(!base || !S.astro || !S.astro.id) return;
+  fetch(base + '/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      astrologerId: S.astro.id,
+      name: S.astro.name,
+      online: !!S.online,
+      chatOnline: !!S.chatOnline
+    })
+  }).catch(function(){});
+}
+setInterval(function(){ if(S.astro && S.unlocked) pushStatus(); }, 20000);
+
 /* ---------- stay awake and alert the astrologer ---------- */
 var wakeLock = null;
 function keepAwake(){
@@ -1831,7 +1848,7 @@ document.addEventListener('click', function(ev){
       hours: '09:00 – 21:00'
     };
     S.pin = p1; S.unlocked = true; S.entry = {step:1,name:'',id:'',mobile:'',pin:'',pin2:''};
-    save(); writePresence(); S.screen = 'home'; render();
+    save(); writePresence(); pushStatus(); S.screen = 'home'; render();
     toast('స్వాగతం, ' + S.astro.name);
     return;
   }
@@ -1862,7 +1879,7 @@ document.addEventListener('click', function(ev){
   var act = el.getAttribute('data-act');
   if(act === 'togglechat'){
     S.chatOnline = !S.chatOnline;
-    save(); render();
+    save(); pushStatus(); render();
     toast(S.chatOnline ? 'చాట్ ఆన్‌లైన్' : 'చాట్ ఆఫ్‌లైన్');
     if(S.chatOnline) startChatPolling();
     return;
@@ -1870,6 +1887,7 @@ document.addEventListener('click', function(ev){
   if(act === 'toggle'){
     S.online = !S.online;
     save(); writePresence(); render();
+    pushStatus();
     if(S.online){ toast('ఆన్‌లైన్'); askNotify(); keepAwake(); startCallPolling(); }
     else { clearTimeout(demoCallTimer); toast('ఆఫ్‌లైన్'); }
     return;

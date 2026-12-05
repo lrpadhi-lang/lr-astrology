@@ -8047,13 +8047,31 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  function astroPresence() {
  try { return JSON.parse(localStorage.getItem('lrAstroPresence') || '{}') || {}; } catch (e) { return {}; }
  }
+ let workerStatus = {};
+
+ function fetchWorkerStatus() {
+ const base = callUrlBase();
+ if (!base) return;
+ fetch(base + '/status', { cache: 'no-store' })
+ .then(function (r) { return r.ok ? r.json() : null; })
+ .then(function (d) {
+ if (!d || !d.statuses) return;
+ workerStatus = d.statuses;
+ refreshAstrologers();
+ if (typeof renderAstroGrid === 'function') renderAstroGrid();
+ }).catch(function () { });
+ }
+ setInterval(function () { fetchWorkerStatus(); }, 15000);
+
  function refreshAstrologers() {
  const list = astroFromRegistry() || [];
  const pres = astroPresence();
  ASTROLOGERS.length = 0;
  list.forEach(function (a) {
+ const w = workerStatus[a.id];
  const p = pres[a.id];
- a.online = !!(p && p.online);
+ a.online = !!((w && w.online) || (p && p.online));
+ a.chatOnline = !!((w && w.chatOnline) || (p && p.online));
  ASTROLOGERS.push(a);
  });
  }
@@ -8074,6 +8092,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }).catch(function () { });
  }
  try { if (!ASTROLOGERS.length) fetchRegistryFromWorker(); } catch (e) { }
+ try { fetchWorkerStatus(); } catch (e) { }
  setInterval(function () {
  try {
  const before = ASTROLOGERS.map(function (a) { return a.id; }).join(',');
