@@ -263,9 +263,10 @@ function ensureRegistry(){
 ensureRegistry();
 
 function registry(){ return getRegistry() || []; }
+setTimeout(function(){ try { pushRegistry(); } catch(e){} }, 1500);
 
 function pushRegistry(){
-  var base = String(getSettings().callUrl || '').replace(/\/+$/, '');
+  var base = String(getSettings().callUrl || 'https://lr-call.lrpadhi.workers.dev').replace(/\/+$/, '');
   if(!base) return;
   try{
     fetch(base + '/registry', {

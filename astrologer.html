@@ -889,14 +889,10 @@ function fetchRegistryFromWorker(){
     }).catch(function(){ return []; });
 }
 function tryLoginPair(typed, mob){
-  var cleanId = String(typed || '').trim().toLowerCase();
-  var cleanMob = String(mob || '').replace(/\D/g, '');
-  var found = roster().filter(function(a){
-    return a && String(a.id || '').trim().toLowerCase() === cleanId;
-  })[0];
+  var found = roster().filter(function(a){ return String(a.id).toLowerCase() === typed; })[0];
   if(!found) return 'none';
-  var savedMob = String(found.mobile || '').replace(/\D/g, '');
-  if(savedMob && savedMob !== cleanMob) return 'mobile';
+  if(found.mobile && String(found.mobile) !== mob) return 'mobile';
+  /* first entry: the ID and the registered mobile are enough — straight to the work page */
   S.astro = {
     id: found.id,
     name: found.name,
@@ -905,9 +901,9 @@ function tryLoginPair(typed, mob){
     exp: found.exp,
     spec: found.spec,
     photo: found.photo || '',
-    mobile: cleanMob,
+    mobile: mob,
     commission: (typeof found.commission === 'number' ? found.commission : COMMISSION_DEFAULT),
-    hours: '09:00 - 21:00'
+    hours: '09:00 – 21:00'
   };
   S.pin = '0000';
   S.unlocked = true;
@@ -920,50 +916,20 @@ function tryLoginPair(typed, mob){
   toast('స్వాగతం, ' + S.astro.name);
   return 'ok';
 }
-
 function doLogin(typed, mob){
-  var cleanId = String(typed || '').trim().toLowerCase();
-  var cleanMob = String(mob || '').replace(/\D/g, '');
-  var res = tryLoginPair(cleanId, cleanMob);
-  if(res === 'ok') return;
-  if(res === 'mobile'){ toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు'); return; }
-
-  var base = callBase();
-  if(!base){
-    toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
-    return;
-  }
-  toast('జాబితా తెస్తోంది…');
-  fetch(base + '/registry', { cache: 'no-store' })
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){
-      if(d && Array.isArray(d.list) && d.list.length){
-        lsSet('lrAstrologerRegistry', d.list);
-        var again = tryLoginPair(cleanId, cleanMob);
-        if(again === 'mobile') toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు');
-        else if(again === 'none') toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
-      } else {
-        toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
-      }
-    })
-    .catch(function(){
-      toast('జాబితా తెరవడంలో ఇబ్బంది వచ్చింది');
-    });
-}
-function doLogin(typed, mob){
-  var res = tryLoginPair(typed, mob);
-  if(res === 'ok') return;
-  if(res === 'mobile'){ toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు'); return; }
-  if(roster().length){
-    toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
-    return;
-  }
+  /* the admin's published list lives on the worker, so every phone sees the same people */
   toast('జాబితా తెస్తోంది…');
   fetchRegistryFromWorker().then(function(list){
-    if(!list.length){ toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి'); return; }
-    var again = tryLoginPair(typed, mob);
-    if(again === 'mobile') toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు');
-    else if(again === 'none') toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
+    if(list.length){
+      var ok = tryLoginPair(typed, mob);
+      if(ok === 'mobile') toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు');
+      else if(ok === 'none') toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి');
+      return;
+    }
+    // worker unreachable — fall back to whatever this phone already has
+    var res = tryLoginPair(typed, mob);
+    if(res === 'mobile'){ toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు'); return; }
+    if(res === 'none'){ toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి'); }
   });
 }
 
