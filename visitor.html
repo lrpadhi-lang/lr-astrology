@@ -1,341 +1,1150 @@
 <!DOCTYPE html>
 <html lang="te">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LR జ్యోతిష్కులు — సంప్రదింపు వేదిక</title>
-  <link href="https://fonts.googleapis.com/css2?family=Italianno&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans Telugu", sans-serif; }
-    body { background: #faf6ec; color: #3a2415; min-height: 100vh; padding-bottom: 40px; }
-    .hdr { position: sticky; top: 0; z-index: 40; background: #fdf7ec; border-bottom: 1px solid #e9d1a8; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-    .disc { width: 42px; height: 42px; border-radius: 50%; background: #6f4a2e; color: #fdf7ec; border: 2px solid #b3221f; display: flex; align-items: center; justify-content: center; font-family: "Italianno", cursive; font-size: 26px; }
-    .brand { font-family: "Italianno", cursive; font-size: 34px; color: #6f4a2e; line-height: 1; }
-    .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
-    .card { background: #fffaf1; border: 1px solid #e9d1a8; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-    .row { display: flex; align-items: center; gap: 10px; }
-    .grow { flex: 1; min-width: 0; }
-    label { display: block; font-size: 14px; font-weight: 700; color: #6f4a2e; margin: 8px 0 4px; }
-    input.inp { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d9b88c; background: #fff; font-size: 16px; }
-    .astro-card { background: #fffaf1; border: 1px solid #e9d1a8; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .astro-name { font-size: 18px; font-weight: 800; color: #6f4a2e; }
-    .astro-meta { font-size: 14px; color: #8b5e3c; margin-top: 2px; }
-    .badge-on { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #dcfce7; color: #166534; }
-    .badge-off { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f3ecdc; color: #8b5e3c; }
-    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
-    .btn { flex: 1; padding: 11px 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .btn-call { background: #1f6f43; color: #fff; }
-    .btn-chat { background: #6f4a2e; color: #fff; }
-    .box-pop { position: fixed; left: 12px; right: 12px; bottom: 16px; max-width: 480px; margin: 0 auto; z-index: 999; background: #fdf7ec; border: 2px solid #b3221f; border-radius: 16px; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); }
-    .msgs { max-height: 220px; overflow-y: auto; background: #fff; border: 1px solid #e9d1a8; border-radius: 10px; padding: 8px; margin-bottom: 8px; }
-  </style>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>LR జ్యోతిష్కులు — సంప్రదింపు వేదిక</title>
+ <meta name="description" content="LR Astrology — Telugu Vedic astrology platform. Birth Kundli, Navamsa, Vimsottari Dashas, daily Panchangam, Gochara and auspicious Muhurtams — with accurate planetary calculation.">
+ <meta name="theme-color" content="#2f3a6b">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="default">
+ <meta name="apple-mobile-web-app-title" content="LR Astrology">
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="LR Astrology">
+ <meta property="og:title" content="LR Astrology — Vedic Astrology Platform">
+ <meta property="og:description" content="Horoscope, Panchangam, Gochara, Muhurtam — on one platform.">
+ <meta property="og:locale" content="te_IN">
+ <link rel="icon" href="assets/icon-192.png" sizes="192x192">
+ <link rel="apple-touch-icon" href="assets/icon-192.png">
+ <link rel="manifest" href="manifest.webmanifest">
+ 
+ <link href="https://fonts.googleapis.com/css2?family=Italianno&display=swap" rel="stylesheet">
+ <style>
+ html { font-size: 18px; } 
+
+ :root {
+ --bg-dawn-sky: linear-gradient(180deg, #faf6ec 0%, #f1e8d6 100%);
+ --surf-white: rgba(255, 255, 255, 0.96);
+ --sky-deep: #2f3a6b;
+ --sky-mid: #3f4c86;
+ --sky-soft: #f3ecdc;
+ --dawn-amber: #a97b12;
+ --dawn-gold: #c9a227;
+ --dawn-peach: #f6ecd2;
+ --text-primary: #1f2a44;
+ --text-secondary: #4a5568;
+ --shadow-3d: 4px 4px 12px rgba(47, 58, 107, 0.10), -4px -4px 12px rgba(255, 255, 255, 0.9);
+ --shadow-in: inset 2px 2px 5px rgba(47, 58, 107, 0.07), inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+ }
+
+ * {
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+ }
+
+ body {
+ background: var(--bg-dawn-sky);
+ background-attachment: fixed;
+ color: var(--text-primary);
+ min-height: 100vh;
+ display: flex;
+ justify-content: center;
+ }
+
+ .mobile-frame {
+ width: 100%;
+ max-width: 480px;
+ background: var(--bg-dawn-sky);
+ min-height: 100vh;
+ display: flex;
+ flex-direction: column;
+ border-left: 1px solid rgba(2, 132, 199, 0.2);
+ border-right: 1px solid rgba(2, 132, 199, 0.2);
+ }
+
+ .top-bar {
+ background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, #e0f2fe 60%, #ffedd5 100%);
+ padding: 10px 16px;
+ display: flex;
+ align-items: center;
+ justify-content: flex-start;
+ border-bottom: 2px solid #7dd3fc;
+ box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12);
+ position: sticky;
+ top: 0;
+ z-index: 50;
+ }
+
+ .brand-wrap {
+ display: flex;
+ align-items: center;
+ justify-content: flex-start;
+ gap: 12px;
+ }
+
+ .top-emblem {
+ position: absolute;
+ right: 12px;
+ top: 50%;
+ transform: translateY(-50%);
+ width: 46px;
+ height: 46px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ color: #b91c1c;
+ }
+
+ .top-emblem svg {
+ width: 42px;
+ height: 42px;
+ filter: drop-shadow(0 1px 3px rgba(153, 27, 27, 0.28));
+ }
+
+ 
+ .logo-sun-lr {
+ position: relative;
+ width: 52px;
+ height: 52px;
+ flex-shrink: 0;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ user-select: none;
+ }
+
+ .logo-rays {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ width: 52px;
+ height: 52px;
+ margin: -26px 0 0 -26px;
+ transform-origin: 50% 50%;
+ animation: logo-sun-spin 26s linear infinite;
+ pointer-events: none;
+ }
+
+ .logo-disc {
+ position: relative;
+ width: 38px;
+ height: 38px;
+ border-radius: 50%;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ background: radial-gradient(circle at 32% 26%, #fffdf7 0%, #ffe9c7 40%, #fcd34d 74%, #f59e0b 100%);
+ border: 2px solid #d97706;
+ box-shadow:
+ inset 0 -2px 5px rgba(180, 83, 9, 0.30),
+ inset 0 2px 3px rgba(255, 255, 255, 0.9),
+ 0 0 0 3px rgba(254, 240, 138, 0.50),
+ 0 4px 10px rgba(217, 119, 6, 0.26);
+ animation: logo-sun-glow 6s ease-in-out infinite alternate;
+ }
+
+ .logo-disc span {
+ font-family: 'Italianno', 'Brush Script MT', cursive;
+ font-size: 1.62rem;
+ line-height: 1;
+ padding-top: 3px;
+ color: #991b1b;
+ text-shadow:
+ 0 1px 0 rgba(255, 255, 255, 0.85),
+ 0 2px 3px rgba(120, 20, 20, 0.40);
+ }
+
+ @keyframes logo-sun-spin {
+ from { transform: rotate(0deg); }
+ to { transform: rotate(360deg); }
+ }
+
+ @keyframes logo-sun-glow {
+ from {
+ box-shadow:
+ inset 0 -2px 5px rgba(180, 83, 9, 0.30),
+ inset 0 2px 3px rgba(255, 255, 255, 0.9),
+ 0 0 0 3px rgba(254, 240, 138, 0.40),
+ 0 4px 10px rgba(217, 119, 6, 0.22);
+ }
+ to {
+ box-shadow:
+ inset 0 -2px 5px rgba(180, 83, 9, 0.30),
+ inset 0 2px 3px rgba(255, 255, 255, 0.9),
+ 0 0 0 5px rgba(254, 240, 138, 0.70),
+ 0 4px 14px rgba(217, 119, 6, 0.34);
+ }
+ }
+
+ @media (prefers-reduced-motion: reduce) {
+ .logo-rays, .logo-disc { animation: none; }
+ }
+
+ .nav-back-right {
+ position: absolute;
+ right: 14px;
+ top: 50%;
+ transform: translateY(-50%);
+ background: #ffffff;
+ border: 1px solid #38bdf8;
+ padding: 7px 14px;
+ border-radius: 10px;
+ font-weight: 700;
+ color: var(--sky-deep);
+ cursor: pointer;
+ box-shadow: var(--shadow-3d);
+ font-size: 0.91rem;
+ }
+
+ .app-name {
+ position: absolute;
+ left: 50%;
+ transform: translateX(-50%);
+ white-space: nowrap;
+ font-family: 'Italianno', 'Brush Script MT', cursive;
+ font-size: 2.62rem;
+ font-weight: 700;
+ line-height: 1.05;
+ color: #991b1b;
+ letter-spacing: 0.4px;
+ text-align: center;
+ text-shadow:
+ 0 1px 0 rgba(255, 255, 255, 0.9),
+ 0.6px 0 0 currentColor,
+ -0.6px 0 0 currentColor;
+ }
+
+ .main-body {
+ flex: 1;
+ padding: 16px;
+ overflow-y: auto;
+ }
+
+ .card-box {
+ background: var(--surf-white);
+ border-radius: 18px;
+ padding: 16px;
+ border: 1px solid rgba(125, 211, 252, 0.55);
+ box-shadow: var(--shadow-3d);
+ margin-bottom: 16px;
+ }
+
+ body {
+ -webkit-user-select: none;
+ -moz-user-select: none;
+ -ms-user-select: none;
+ user-select: none;
+ -webkit-touch-callout: none;
+ }
+
+ input, select, textarea {
+ -webkit-user-select: text;
+ user-select: text;
+ }
+
+ .patrika {
+ border: 3px double #b91c1c;
+ border-radius: 10px;
+ padding: 18px 16px;
+ font-size: 0.95rem;
+ line-height: 1.85;
+ color: #0f172a;
+ background: #fffdfb;
+ }
+
+ .patrika-top { text-align: center; color: #b91c1c; font-weight: 800; font-size: 1rem; }
+ .patrika-title {
+ text-align: center;
+ font-size: 1.55rem;
+ font-weight: 800;
+ color: #991b1b;
+ margin: 4px 0 2px 0;
+ letter-spacing: 1px;
+ }
+ .patrika-rule { height: 2px; background: linear-gradient(90deg, transparent, #b91c1c, transparent); margin: 8px 0 14px 0; }
+ .patrika-line { margin-bottom: 9px; }
+ .patrika-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px 0; }
+ .patrika-table td { border-bottom: 1px dashed #e7c4c4; padding: 6px 4px; vertical-align: top; }
+ .patrika-table td:first-child { width: 38%; font-weight: 700; color: #7f1d1d; }
+ .patrika-turmeric {
+ background: #fffbeb;
+ border: 1px solid #fde68a;
+ border-radius: 10px;
+ padding: 9px 11px;
+ margin: 12px 0;
+ }
+ .patrika-note { font-size: 0.85rem; color: #475569; line-height: 1.7; }
+ 
+ .pk-page {
+ background: #fffdf3;
+ border: 5px double #b91c1c;
+ border-radius: 10px;
+ padding: 8px;
+ font-size: 0.8rem;
+ line-height: 1.6;
+ color: #3f0d0d;
+ }
+
+ .pk-frame {
+ border: 2px solid #d97706;
+ border-radius: 8px;
+ padding: 8px 10px 10px 10px;
+ background:
+ radial-gradient(circle at 6% 4%, #fff6dd 0%, transparent 28%),
+ radial-gradient(circle at 94% 96%, #fff6dd 0%, transparent 28%),
+ #fffdf6;
+ }
+
+ .pk-top-strip {
+ display: flex;
+ justify-content: space-between;
+ font-weight: 800;
+ color: #b91c1c;
+ font-size: 0.84rem;
+ margin-bottom: 3px;
+ }
+
+ .pk-ganesha-img {
+ width: 100%;
+ display: block;
+ border-radius: 8px;
+ border: 1.5px solid #d97706;
+ }
+
+ .pk-om-long {
+ color: #b91c1c;
+ font-size: 0.92rem;
+ font-weight: 800;
+ line-height: 1.45;
+ text-align: center;
+ padding: 0 4px;
+ }
+
+ .pk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+ .pk-medal { width: 74px; flex: 0 0 auto; }
+ .pk-medal svg { width: 100%; height: auto; }
+ .pk-top-mid { flex: 1; text-align: center; }
+ .pk-om { color: #b91c1c; font-size: 1.5rem; font-weight: 800; line-height: 1; }
+
+ .pk-title-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
+ .pk-logo { width: 34px; }
+ .pk-logo svg { width: 100%; height: auto; }
+ .pk-title {
+ background: linear-gradient(180deg, #c1121f 0%, #8f1616 100%);
+ border: 2.5px solid #d97706;
+ border-radius: 999px;
+ padding: 3px 18px;
+ color: #ffe9a8;
+ font-size: 1.35rem;
+ font-weight: 800;
+ letter-spacing: 0.5px;
+ }
+ .pk-sub { text-align: center; font-weight: 800; color: #0c4a6e; margin-top: 3px; font-size: 0.92rem; }
+
+ .pk-banner2 {
+ background: linear-gradient(180deg, #c1121f 0%, #8f1616 100%);
+ border: 1.8px solid #d97706;
+ border-radius: 999px;
+ padding: 2px 12px;
+ color: #ffe9a8;
+ font-weight: 800;
+ text-align: center;
+ margin: 8px 0 6px 0;
+ font-size: 0.86rem;
+ }
+
+ .pk-box { border: 1.4px solid #b91c1c; border-radius: 9px; background: #fffdf7; padding: 7px 9px; }
+ .pk-line { display: flex; gap: 5px; margin-bottom: 5px; align-items: baseline; }
+ .pk-line b { min-width: 34%; color: #7f1d1d; font-weight: 800; }
+ .pk-line .pk-val { flex: 1; border-bottom: 1px dotted #c98a8a; font-weight: 700; color: #0f172a; }
+
+ .pk-cols { display: flex; gap: 8px; align-items: stretch; }
+ .pk-col-left { flex: 1.1; }
+ .pk-col-right { flex: 1; }
+ .pk-chart { text-align: center; }
+ .pk-chart svg { width: 100%; max-width: 200px; height: auto; }
+
+ .pk-row { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dotted #e0b4b4; padding: 3px 0; }
+ .pk-row span:first-child { font-weight: 800; color: #7f1d1d; }
+ .pk-row span:last-child { font-weight: 700; color: #0f172a; }
+
+ .pk-bullets { background: #fde8f0; border: 1.4px solid #c1121f; border-radius: 9px; padding: 7px 9px 7px 22px; margin: 0; }
+ .pk-bullets li { margin-bottom: 4px; font-weight: 700; }
+
+ .pk-note { border: 1.4px solid #b91c1c; border-radius: 9px; background: #fffdf7; padding: 7px 9px; }
+ .pk-blank { border-bottom: 1px dotted #c98a8a; height: 13px; margin-bottom: 7px; }
+
+ .pk-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 6px; }
+ .pk-diya { width: 46px; flex: 0 0 auto; }
+ .pk-diya svg { width: 100%; height: auto; }
+ .pk-bless { flex: 1; margin: 0 0 4px 0; font-size: 0.95rem; padding: 4px 10px; }
+ .pk-acharya { text-align: right; font-size: 0.82rem; font-weight: 700; line-height: 1.5; }
+ .pk-acharya b { color: #7f1d1d; }
+
+ .patrika-ganesha { text-align: center; margin: 0 0 4px 0; }
+ .patrika-ganesha svg { width: 92px; height: 92px; }
+ .patrika-chart { text-align: center; margin: 14px 0 8px 0; page-break-inside: avoid; }
+ .patrika-chart-title { font-weight: 800; color: #7f1d1d; margin-bottom: 3px; }
+ .patrika-chart-cap { font-size: 0.85rem; color: #475569; margin-bottom: 6px; }
+ .patrika-chart svg { width: 250px; max-width: 100%; height: auto; }
+ .patrika-sign {
+ display: flex;
+ justify-content: space-between;
+ gap: 16px;
+ margin-top: 30px;
+ font-weight: 700;
+ font-size: 0.9rem;
+ }
+
+ .print-head { text-align: center; margin-bottom: 10px; }
+ .print-brand { font-size: 1.4rem; font-weight: 800; color: #991b1b; }
+ .print-title { font-size: 1.15rem; font-weight: 800; color: #0c4a6e; margin-top: 2px; }
+ .print-sub { font-size: 0.85rem; color: #475569; }
+ #printArea { display: none; }
+
+ @media print {
+ body > *:not(#printArea) { display: none !important; }
+ #printArea { display: block !important; }
+ body { background: #ffffff !important; }
+ #printArea .card-box,
+ #printArea .accordion-card,
+ #printArea .top-info-box {
+ box-shadow: none !important;
+ border: 1px solid #cbd5e1 !important;
+ page-break-inside: avoid;
+ margin-bottom: 8px;
+ }
+ #printArea .chart-wrapper svg { max-width: 300px; height: auto; }
+ #printArea .patrika-chart svg { width: 240px; height: auto; }
+ #printArea .pk-page { page-break-inside: avoid; }
+ #printArea .pk-chart svg { width: 190px; }
+ #printArea .style-tabs,
+ #printArea button,
+ #printArea .accordion-arrow,
+ #printArea .tap-hint { display: none !important; }
+ #printArea .section-heading { font-size: 1rem; }
+ @page { size: A4; margin: 12mm; }
+ }
+
+ .nak-result-wrap { margin: -4px 0 12px 0; }
+ .nak-helper { background: #f0f9ff; border: 1px dashed #7dd3fc; border-radius: 12px; padding: 9px 10px; margin: -4px 0 12px 0; }
+ .nak-helper-title { font-size: 0.85rem; font-weight: 800; color: #0369a1; margin-bottom: 6px; }
+ .nak-helper-text { font-size: 0.8rem; line-height: 1.6; color: #475569; font-weight: 600; }
+ .nak-helper-note { font-size: 0.82rem; font-weight: 700; color: #475569; margin-top: 6px; line-height: 1.6; }
+ .nak-result-big { background: #ffffff; border: 1.5px solid #0284c7; border-radius: 10px; padding: 8px 10px; margin-top: 7px; text-align: center; }
+ .nak-result-big .nak-name { display: block; font-size: 1.15rem; font-weight: 800; color: #0c4a6e; }
+ .nak-result-big .nak-pada { display: block; font-size: 0.82rem; font-weight: 700; color: #b45309; }
+
+ .mode-tabs { display: flex; gap: 8px; }
+ .mode-tab {
+ flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+ gap: 5px; padding: 10px 8px; border-radius: 12px; border: 1px solid #7dd3fc;
+ background: #f8fafc; color: #0369a1; font-size: 0.85rem; font-weight: 800; line-height: 1.3;
+ cursor: pointer; -webkit-tap-highlight-color: transparent;
+ }
+ .mode-tab input { display: none; }
+ .mode-tab.active { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-color: #0369a1; color: #ffffff; }
+
+ .date-hint-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 10px 0; }
+ .date-hint { font-size: 0.82rem; font-weight: 700; color: #475569; }
+ .today-btn { background: #ffffff; border: 1px solid #38bdf8; color: #0369a1; border-radius: 10px; padding: 6px 12px; font-size: 0.85rem; font-weight: 800; cursor: pointer; box-shadow: var(--shadow-3d); white-space: nowrap; }
+
+ .value-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+ .tap-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; margin-left: auto; flex: 0 0 auto; border-radius: 50%; border: 1px solid #7dd3fc; background: #e0f2fe; color: #0c4a6e; font-size: 0.95rem; line-height: 1; cursor: pointer; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
+ .tap-btn:active { background: #bae6fd; border-color: #0284c7; }
+ .tap-hint { font-size: 0.8rem; color: #475569; font-weight: 700; margin-bottom: 8px; }
+
+ .top-date { font-size: 1.03rem; font-weight: 800; color: #b45309; margin-bottom: 4px; }
+ .top-location { font-size: 1.05rem; font-weight: 800; color: #0c4a6e; margin-bottom: 5px; }
+ .since-note { font-weight: 600; color: #475569; font-size: 0.83rem; }
+
+ .section-heading { font-size: 1.08rem; font-weight: 800; color: var(--sky-deep); margin-bottom: 12px; }
+ .input-group { margin-bottom: 12px; position: relative; }
+ .input-label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; color: var(--text-primary); }
+ .input-field, .select-field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #7dd3fc; background: #f8fafc; box-shadow: var(--shadow-in); font-size: 0.97rem; color: #0f172a; outline: none; }
+ .row-split { display: flex; gap: 8px; }
+ .row-split .input-group { flex: 1; }
+ .hint-text { font-size: 0.83rem; color: var(--text-secondary); margin-top: -6px; margin-bottom: 12px; line-height: 1.4; }
+ .autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; background: #ffffff; border: 1.5px solid #38bdf8; border-top: none; border-radius: 0 0 12px 12px; max-height: 230px; overflow-y: auto; z-index: 99; box-shadow: 0 8px 18px rgba(2, 132, 199, 0.16); display: none; }
+ .autocomplete-item { padding: 10px 12px; font-size: 0.92rem; color: #0f172a; border-bottom: 1px solid #e0f2fe; cursor: pointer; font-weight: 600; line-height: 1.4; }
+ .autocomplete-item:hover { background: #f0f9ff; color: var(--sky-deep); }
+ .search-status { padding: 10px 12px; font-size: 0.88rem; color: var(--sky-deep); font-weight: 600; text-align: center; }
+ .coords-toggle { background: linear-gradient(90deg, #f0f9ff, #fff7ed); border: 1px solid #7dd3fc; color: var(--sky-deep); padding: 10px 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+ .primary-btn { flex: 1.5; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; padding: 13px 10px; border-radius: 14px; font-size: 1.0rem; font-weight: 800; cursor: pointer; box-shadow: 0 5px 14px rgba(2, 132, 199, 0.3); }
+
+ .accordion-card { background: rgba(255, 255, 255, 0.95); border: 1.5px solid #7dd3fc; border-radius: 16px; margin-bottom: 12px; overflow: hidden; box-shadow: 4px 4px 12px rgba(2, 132, 199, 0.1), -4px -4px 12px rgba(255, 255, 255, 0.95); }
+ .accordion-header { background: linear-gradient(90deg, #e0f2fe 0%, #f0f9ff 60%, #ffedd5 100%); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 1.03rem; font-weight: 800; color: #0369a1; user-select: none; }
+ .accordion-arrow { font-size: 0.91rem; transition: transform 0.25s ease; color: #0284c7; }
+ .accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+ .accordion-body { display: none; padding: 14px; background: #ffffff; border-top: 1px solid #bae6fd; }
+ .info-grid { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+ .info-grid td { padding: 9px 10px; border-bottom: 1px solid #e0f2fe; color: #0f172a; }
+ .info-grid tr:nth-child(odd) td { background: #f0f9ff; }
+ .info-grid td:first-child { font-weight: 700; color: #0369a1; width: 44%; }
+
+ body { display: block; background: #faf6ec; color: #1f2a44; }
+ .site-shell { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+ .site-header { position: sticky; top: 0; z-index: 90; background: rgba(252, 249, 242, 0.94); border-bottom: 1px solid rgba(201, 162, 39, 0.35); }
+ .site-header-inner { max-width: 1180px; margin: 0 auto; padding: 12px 26px; display: flex; align-items: center; gap: 18px; }
+ .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+ .brand-name { font-family: 'Italianno', 'Brush Script MT', cursive; font-size: 2rem; font-weight: 700; color: #6f4a2e; }
+ .brand-tag { font-size: 0.68rem; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 700; color: #a97b12; }
+ .site-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+ .nav-link { padding: 9px 16px; border-radius: 999px; font-size: 0.93rem; font-weight: 700; color: #6f4a2e; cursor: pointer; }
+ .header-cta { margin-left: 10px; padding: 11px 22px; border: none; border-radius: 999px; font-size: 0.9rem; font-weight: 800; color: #5a2b12; cursor: pointer; background: linear-gradient(180deg, #fffdf7 0%, #f8ecd2 100%); box-shadow: 0 3px 9px rgba(59, 38, 26, 0.10); }
+ .site-main { flex: 1; width: 100%; }
+ .main-body { max-width: 1180px; margin: 0 auto; width: 100%; padding: 30px 26px 10px; }
+ .site-footer { margin-top: 64px; background: linear-gradient(180deg, #4a3122 0%, #33200f 100%); color: #f2e3c8; }
+ .footer-inner { max-width: 1180px; margin: 0 auto; padding: 50px 26px 30px; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 36px; }
+ .footer-brand { display: flex; flex-direction: column; gap: 12px; }
+ .footer-brand .brand-name { color: #fff9ec; }
+ .footer-brand .brand-tag { color: #ffd98a; }
+ .footer-brand p { font-size: 0.88rem; line-height: 1.75; color: #f0dfc2; max-width: 42ch; }
+ .footer-col h4 { color: #ffd98a; font-size: 0.86rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+ .footer-col a { display: block; color: #f7e6c4; font-size: 0.9rem; padding: 6px 0; cursor: pointer; text-decoration: none; }
+ .footer-bottom { border-top: 1px solid rgba(255, 255, 255, 0.18); padding: 18px 26px; text-align: center; font-size: 0.8rem; color: #e8d6b8; line-height: 1.7; }
+ .visit-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; padding: 16px 26px; font-size: 0.82rem; color: #f7e6c4; font-weight: 700; }
+
+ .menu-toggle { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid rgba(201, 162, 39, 0.45); background: #fffdf7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+ .menu-toggle span { display: block; width: 20px; height: 2.4px; border-radius: 2px; background: #2f3a6b; }
+ .drawer-overlay { position: fixed; inset: 0; background: rgba(8, 47, 73, 0.45); opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease; z-index: 120; }
+ .drawer-overlay.open { opacity: 1; visibility: visible; }
+ .site-drawer { position: fixed; top: 0; left: 0; height: 100%; width: 304px; max-width: 86vw; background: #fffdf8; z-index: 130; display: flex; flex-direction: column; transform: translateX(-102%); transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+ .site-drawer.open { transform: translateX(0); }
+ .drawer-head { position: relative; padding: 22px 20px 18px; background: linear-gradient(135deg, #5b3d28 0%, #4a3122 58%, #3b261a 100%); color: #fff9ec; display: flex; flex-direction: column; gap: 2px; }
+ .drawer-head .brand-name { color: #fff9ec; font-size: 1.9rem; line-height: 1.1; }
+ .drawer-head .brand-tag { color: #f7e6c4; font-size: 0.64rem; }
+ .drawer-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); color: #ffffff; cursor: pointer; }
+ .drawer-user { padding: 14px 20px; border-bottom: 1px solid rgba(139, 94, 60, 0.22); background: #fdf7ec; font-size: 0.84rem; color: #6f4a2e; line-height: 1.55; }
+ .drawer-nav { flex: 1; overflow-y: auto; padding: 10px 10px 16px; }
+ .drawer-link { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; color: #6f4a2e; font-weight: 700; font-size: 0.94rem; cursor: pointer; }
+ .drawer-sep { height: 1px; background: rgba(139, 94, 60, 0.22); margin: 8px 12px; }
+ .drawer-foot { padding: 14px 20px; border-top: 1px solid rgba(139, 94, 60, 0.22); font-size: 0.75rem; color: #7a6250; line-height: 1.6; background: #fdf7ec; }
+
+ .login-modal { position: fixed; inset: 0; background: rgba(8, 47, 73, 0.5); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 150; }
+ .login-modal.open { display: flex; }
+ .login-card { position: relative; background: #ffffff; border-radius: 20px; padding: 28px; width: 100%; max-width: 390px; }
+ .login-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 9px; border: 1px solid #e2eef7; background: #f8fcff; color: #64748b; cursor: pointer; }
+
+ #astrologersPage { max-width: 1120px; margin: 0 auto; }
+ .otp-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+ .otp-cc { display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: #fffdf7; border: 1px solid rgba(139, 94, 60, 0.26); font-weight: 800; color: #6f4a2e; font-size: 0.92rem; }
+ .otp-row .input-field { flex: 1 1 160px; }
+ .lang-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+ .lang-chip { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(139, 94, 60, 0.26); background: #fffdf8; color: #6f4a2e; font-weight: 800; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+ .lang-chip.active { background: #fdf1e6; color: #4a2f1c; border-color: #8b5e3c; }
+ .astro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+ .as-steps { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; }
+ .as-step { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #fffdf8; border: 1px solid rgba(139, 94, 60, 0.26); color: #6f4a2e; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+ .as-step.active { background: #fdf1e6; color: #4a2f1c; border-color: #8b5e3c; }
+ .as-nav-row { display: flex; gap: 10px; margin-top: 16px; }
+ .as-back-btn { flex: 0 0 auto; padding: 13px 20px; border-radius: 14px; background: #fffdf7; color: #5a2b12; border: 1px solid rgba(139, 94, 60, 0.35); font-weight: 800; cursor: pointer; }
+
+ .mini-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border-radius: 999px; border: 1px solid #d8b892; background: #fffdf8; color: #7a4a1d; font-weight: 700; font-size: .76rem; cursor: pointer; white-space: nowrap; }
+ .astro-head2 { display: flex; align-items: center; gap: 12px; }
+ .astro-head2 .atb-pic { width: 54px; height: 54px; border-radius: 50%; background: #fdf7ec; border: 1px solid rgba(201,162,39,.55); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; flex-shrink: 0; }
+ .astro-head2 .atb-pic img { width: 100%; height: 100%; object-fit: cover; }
+ .astro-head2 .atb-name { font-family: 'Italianno', 'Brush Script MT', cursive; font-size: 1.9rem; color: #5a2b12; line-height: 1.1; flex: 1 1 auto; min-width: 0; }
+ .head-acts { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+ .wallet-line2 { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid rgba(139,94,60,.18); border-bottom: 1px solid rgba(139,94,60,.18); margin-bottom: 14px; }
+ .wallet-line2 .wl2 { font-size: 0.92rem; font-weight: 800; color: #b3221f; }
+ .wallet-line2 .wa2 { font-size: 1.2rem; font-weight: 800; color: #3f2a1a; }
+ .wallet-line2 .rc2 { margin-left: auto; padding: 8px 18px; border-radius: 999px; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 0.8rem; color: #5a2b12; background: linear-gradient(90deg, rgba(233,209,168,.55) 0%, rgba(233,209,168,.15) 100%); border: 1px solid rgba(201,162,39,.5); }
+
+ .astro-card2 { display: flex; flex-wrap: wrap; gap: 12px; background: #fffdf8; border: 1px solid rgba(139,94,60,.18); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+ .ac2-left { width: 62px; flex-shrink: 0; text-align: center; }
+ .ac2-avatar { width: 62px; height: 62px; border-radius: 50%; background: #fdf7ec; border: 2px solid rgba(201,162,39,.5); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; color: #b3221f; }
+ .ac2-mid { flex: 1; min-width: 0; }
+ .ac2-name { font-weight: 800; color: #3f2a1a; font-size: 0.95rem; }
+ .ac2-spec { font-size: 0.76rem; color: #7a6250; margin-top: 2px; }
+ .ac2-langs { font-size: 0.74rem; color: #8b5e3c; margin-top: 2px; }
+ .ac2-exp { font-size: 0.72rem; color: #9a8574; margin-top: 2px; }
+ .ac2-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; }
+ .ac2-fee2 { font-size: 0.95rem; font-weight: 800; color: #b3221f; white-space: nowrap; }
+ .ac2-fee2 span { font-size: 0.7rem; color: #8b5e3c; font-weight: 700; }
+ .ac2-actions { width: 100%; display: flex; gap: 10px; margin-top: 4px; }
+ .ac2-actions .ac2-btn { flex: 1; padding: 9px; border-radius: 999px; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 0.8rem; color: #5a2b12; background: linear-gradient(90deg, rgba(233,209,168,.5) 0%, rgba(233,209,168,.12) 100%); border: 1px solid rgba(201,162,39,.45); }
+ .ac2-actions .ac2-btn.call { border-color: rgba(31,111,67,.5); color: #14522f; }
+ .online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; margin-left: 6px; vertical-align: middle; }
+ .offline-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; margin-left: 6px; vertical-align: middle; }
+ .online-text { font-size: .68rem; color: #15803d; font-weight: 700; margin-left: 4px; }
+ .online-text.off { color: #94a3b8; }
+
+ .pp-page { max-width: 720px; margin: 0 auto; padding: 14px 14px 48px; }
+ .pp-top { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
+ .pp-top h2 { font-size: 1.02rem; color: #2f3a6b; margin: 0; }
+ .pp-back { border: none; background: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; line-height: 1; box-shadow: 0 2px 8px rgba(47,58,107,.14); cursor: pointer; color: #2f3a6b; }
+ .pp-empty { text-align: center; color: #6b7280; padding: 30px 14px; font-size: .88rem; background: #fff; border-radius: 14px; }
+
+ @media (max-width: 860px) {
+ .site-nav, .header-cta { display: none; }
+ .brand-name { font-size: 1.7rem; }
+ .main-body { padding: 18px 14px 8px; }
+ .footer-inner { grid-template-columns: 1fr; gap: 26px; padding: 38px 22px 24px; }
+ }
+ </style>
 </head>
 <body>
-  <header class="hdr">
-    <div class="disc">LR</div>
-    <div class="grow">
-      <div class="brand">LR Astrology</div>
-      <div style="font-size:13px;color:#8b5e3c;">జ్యోతిష్కుల సంప్రదింపు వేదిక</div>
-    </div>
-  </header>
 
-  <main class="wrap">
-    <section class="card">
-      <h2 style="font-size:18px;color:#6f4a2e;margin-bottom:6px;">మీ వివరాలు</h2>
-      <label for="vName">పేరు</label>
-      <input id="vName" class="inp" type="text" placeholder="మీ పేరు రాయండి">
-      <label for="vMobile">మొబైల్ నంబర్</label>
-      <input id="vMobile" class="inp" type="tel" maxlength="10" placeholder="10 అంకెల నంబర్">
-      <label for="vDob">జన్మ తేదీ</label>
-      <input id="vDob" class="inp" type="date">
-      <label for="vTob">జన్మ సమయం</label>
-      <input id="vTob" class="inp" type="time">
-      <label for="vPlace">జన్మ స్థలం</label>
-      <input id="vPlace" class="inp" type="text" placeholder="ఊరు లేదా నగరం పేరు">
-    </section>
+<div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
 
-    <h2 style="font-size:19px;color:#6f4a2e;margin-bottom:10px;">జ్యోతిష్కులు</h2>
-    <div id="astroList"></div>
-  </main>
+<aside id="siteDrawer" class="site-drawer" aria-hidden="true" aria-label="Main Menu">
+ <div class="drawer-head">
+ <span class="brand-name">LR Astrology</span>
+ <span class="brand-tag">వేద జ్యోతిష్య వేదిక</span>
+ <button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="Close">&#10005;</button>
+ </div>
 
-  <script>
-  (function(){
-    const CALL_WORKER = 'https://lr-call.lrpadhi.workers.dev';
-    const AGORA_APP_ID = '7f4dc900a68d4b769cf31d7f664a6678';
+ <div class="drawer-user" id="drawerUser">
+ <strong>మీరు లాగిన్ అవలేదు</strong>
+ జాతక వివరాలను సేవ్ చేయడానికి లాగిన్ చేయండి.
+ </div>
 
-    let activeCallId = '';
-    let activeChannel = '';
-    let statusTimer = null;
-    let rtcClient = null;
-    let rtcMic = null;
+ <nav class="drawer-nav">
+ <a class="drawer-link" onclick="closeDrawer(); showPage('astrologersPage');">జ్యోతిష్కులు</a>
+ <div class="drawer-sep"></div>
+ <a class="drawer-link" onclick="closeDrawer(); ppOpen();">ప్రొఫైల్ &amp; సెట్టింగ్స్</a>
+ </nav>
 
-    let activeChatId = '';
-    let chatTimer = null;
-    let astrologers = [];
-    let liveStatuses = {};
+ <div class="drawer-foot">© 2026 LR Astrology<br>జ్యోతిష్య ఫలితాలు కేవలం సూచిక మాత్రమే.</div>
+</aside>
 
-    function esc(s){
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-        return ({ '&':'&', '<':'<', '>':'>', '"':'"', "'":''' })[c];
-      });
-    }
+<div id="loginModal" class="login-modal" onclick="if (event.target === this) closeLogin()">
+ <div class="login-card">
+ <button type="button" class="login-close" onclick="closeLogin()" aria-label="Close">&#10005;</button>
+ <h3 style="margin-bottom:8px;color:#6f4a2e;">లాగిన్</h3>
+ <p style="font-size:0.86rem;color:#4a5568;margin-bottom:14px;">మీ పేరు మరియు మొబైల్ నంబర్ ఇవ్వండి.</p>
+ <div class="input-group">
+ <label class="input-label">పూర్తి పేరు</label>
+ <input type="text" id="loginName" class="input-field" placeholder="మీ పేరు" autocomplete="name">
+ </div>
+ <div class="input-group">
+ <label class="input-label">మొబైల్ నంబర్</label>
+ <input type="tel" id="loginMobile" class="input-field" placeholder="10 అంకెల మొబైల్ నంబర్" maxlength="10" inputmode="numeric" autocomplete="tel">
+ </div>
+ <button type="button" class="primary-btn" style="width:100%;" onclick="doLogin()">లాగిన్</button>
+ </div>
+</div>
 
-    function visitorInfo(){
-      return {
-        name: ((document.getElementById('vName') || {}).value || '').trim() || 'సందర్శకుడు',
-        mobile: ((document.getElementById('vMobile') || {}).value || '').trim(),
-        dob: ((document.getElementById('vDob') || {}).value || '').trim(),
-        tob: ((document.getElementById('vTob') || {}).value || '').trim(),
-        place: ((document.getElementById('vPlace') || {}).value || '').trim()
-      };
-    }
+<div class="site-shell">
+ <header class="site-header">
+ <div class="site-header-inner">
+ <button type="button" class="menu-toggle" id="menuToggle" onclick="openDrawer()"
+ aria-label="Open menu" aria-controls="siteDrawer" aria-expanded="false">
+ <span></span><span></span><span></span>
+ </button>
+ <div class="logo-sun-lr" role="img" aria-label="LR Astrology">
+ <svg class="logo-rays" viewBox="0 0 100 100" aria-hidden="true">
+ <g fill="none" stroke="#b45309" stroke-linecap="round" opacity="0.92">
+ <line x1="50.0" y1="12.0" x2="50.0" y2="1.0" stroke-width="3.4"/>
+ <line x1="61.7" y1="13.9" x2="63.9" y2="7.2" stroke-width="3.0"/>
+ <line x1="72.3" y1="19.3" x2="78.8" y2="10.4" stroke-width="3.4"/>
+ <line x1="80.7" y1="27.7" x2="86.4" y2="23.5" stroke-width="3.0"/>
+ <line x1="86.1" y1="38.3" x2="96.6" y2="34.9" stroke-width="3.4"/>
+ <line x1="88.0" y1="50.0" x2="95.0" y2="50.0" stroke-width="3.0"/>
+ <line x1="86.1" y1="61.7" x2="96.6" y2="65.1" stroke-width="3.4"/>
+ <line x1="80.7" y1="72.3" x2="86.4" y2="76.5" stroke-width="3.0"/>
+ <line x1="72.3" y1="80.7" x2="78.8" y2="89.6" stroke-width="3.4"/>
+ <line x1="61.7" y1="86.1" x2="63.9" y2="92.8" stroke-width="3.0"/>
+ <line x1="50.0" y1="88.0" x2="50.0" y2="99.0" stroke-width="3.4"/>
+ <line x1="38.3" y1="86.1" x2="36.1" y2="92.8" stroke-width="3.0"/>
+ <line x1="27.7" y1="80.7" x2="21.2" y2="89.6" stroke-width="3.4"/>
+ <line x1="19.3" y1="72.3" x2="13.6" y2="76.5" stroke-width="3.0"/>
+ <line x1="13.9" y1="61.7" x2="3.4" y2="65.1" stroke-width="3.4"/>
+ <line x1="12.0" y1="50.0" x2="5.0" y2="50.0" stroke-width="3.0"/>
+ <line x1="13.9" y1="38.3" x2="3.4" y2="34.9" stroke-width="3.4"/>
+ <line x1="19.3" y1="27.7" x2="13.6" y2="23.5" stroke-width="3.0"/>
+ <line x1="27.7" y1="19.3" x2="21.2" y2="10.4" stroke-width="3.4"/>
+ <line x1="38.3" y1="13.9" x2="36.1" y2="7.2" stroke-width="3.0"/>
+ </g>
+ </svg>
+ <div class="logo-disc"><span>LR</span></div>
+ </div>
+ <span class="brand-text">
+ <span class="brand-name">LR Astrology</span>
+ <span class="brand-tag">వేద జ్యోతిష్య వేదిక</span>
+ </span>
 
-    async function loadAstrologers(){
-      try{
-        const r = await fetch(CALL_WORKER + '/registry', { cache: 'no-store' });
-        if(r.ok){
-          const d = await r.json();
-          if(Array.isArray(d.list) && d.list.length){
-            astrologers = d.list.filter(function(a){ return a && a.assigned; });
-          }
-        }
-      }catch(e){}
+ <nav class="site-nav" id="siteNav" aria-label="Main Menu">
+ <a class="nav-link active" data-page="astrologersPage" onclick="showPage('astrologersPage')">జ్యోతిష్కులు</a>
+ </nav>
 
-      try{
-        const sr = await fetch(CALL_WORKER + '/status', { cache: 'no-store' });
-        if(sr.ok){
-          const sd = await sr.json();
-          if(sd && sd.statuses) liveStatuses = sd.statuses;
-        }
-      }catch(e){}
+ <button type="button" class="header-cta" onclick="showPage('astrologersPage')">సంప్రదించండి</button>
+ </div>
+ </header>
 
+ <main class="site-main">
+ <div class="main-body">
+ <div id="profilePage" class="pp-page" style="display:none;">
+ <div class="pp-top">
+ <button type="button" class="pp-back" onclick="ppBack()" aria-label="Back">&#8249;</button>
+ <h2 id="ppTitle">ప్రొఫైల్ &amp; సెట్టింగ్స్</h2>
+ </div>
+ <div id="ppBody"></div>
+ </div>
+
+ <div id="astrologersPage" style="display:block;">
+ <div class="as-steps" id="asSteps">
+ <div class="as-step active" data-step="3"><span>1</span> జన్మ వివరాలు</div>
+ <div class="as-step" data-step="4"><span>2</span> స్థలం</div>
+ <div class="as-step" data-step="5"><span>3</span> సరిచూడండి</div>
+ </div>
+
+ <div class="card-box as-panel" id="asPanel3" style="display:none;">
+ <div class="section-heading">1️⃣ జన్మ వివరాలు</div>
+ <div class="input-group">
+ <label class="input-label">పూర్తి పేరు</label>
+ <input type="text" id="asName" class="input-field" placeholder="మీ పేరు" autocomplete="name">
+ </div>
+ <div class="row-split">
+ <div class="input-group">
+ <label class="input-label">జన్మ తేదీ</label>
+ <input type="date" id="asDob" class="input-field">
+ </div>
+ <div class="input-group">
+ <label class="input-label">జన్మ సమయం</label>
+ <input type="time" id="asTob" class="input-field">
+ </div>
+ </div>
+ <div class="as-nav-row">
+ <button type="button" class="primary-btn" onclick="asShowStep(4)">తర్వాత →</button>
+ </div>
+ </div>
+
+ <div class="card-box as-panel" id="asPanel4" style="display:none;">
+ <div class="section-heading">2️⃣ జన్మ స్థలం</div>
+ <div class="input-group">
+ <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
+ <input type="text" id="asCityInput" class="input-field" placeholder="మీ ఊరు లేదా నగరం పేరు">
+ </div>
+ <div class="as-nav-row">
+ <button type="button" class="as-back-btn" onclick="asShowStep(3)">← వెనుకకు</button>
+ <button type="button" class="primary-btn" onclick="asShowStep(5)">తర్వాత →</button>
+ </div>
+ </div>
+
+ <div class="card-box as-panel" id="asPanel5" style="display:none;">
+ <div class="section-heading">3️⃣ సరిచూడండి</div>
+ <table class="info-grid" id="asReviewTable"></table>
+ <div class="as-nav-row">
+ <button type="button" class="as-back-btn" onclick="asShowStep(4)">← వెనుకకు</button>
+ <button type="button" class="primary-btn" onclick="asSaveAll()">💾 సేవ్ చేయండి</button>
+ </div>
+ </div>
+
+ <div class="card-box as-panel" id="asPanel6" style="display:block;">
+ <div class="astro-head2">
+ <div class="atb-pic" id="atbPic">👤</div>
+ <div class="atb-name" id="atbName">సందర్శకుడు</div>
+ <div class="head-acts">
+ <button type="button" class="mini-btn" onclick="asShowStep(3)">✎ వివరాలు</button>
+ </div>
+ </div>
+
+ <div class="wallet-line2">
+ <span class="wl2">వాలెట్ బ్యాలెన్స్</span>
+ <span class="wa2" id="atbWallet">₹500</span>
+ <button type="button" class="rc2" onclick="addDemoWallet()">+ ₹100</button>
+ </div>
+
+ <div class="astro-grid" id="astroGrid"></div>
+ </div>
+ </div>
+ </div>
+ </main>
+
+ <footer class="site-footer">
+ <div class="footer-inner">
+ <div class="footer-brand">
+ <span class="brand-name">LR Astrology</span>
+ <span class="brand-tag">వేద జ్యోతిష్య వేదిక</span>
+ <p>ఖచ్చితమైన గ్రహ గణనలతో కూడిన పూర్తి జ్యోతిష్య వేదిక.</p>
+ </div>
+ <div class="footer-col">
+ <h4>సేవలు</h4>
+ <a onclick="showPage('astrologersPage')">జ్యోతిష్కులు</a>
+ </div>
+ <div class="footer-col">
+ <h4>సమాచారం</h4>
+ <a onclick="ppOpen()">ప్రొఫైల్ &amp; సెట్టింగ్స్</a>
+ </div>
+ </div>
+ <div class="visit-strip">
+ <span>👥 ఈరోజు సందర్శకులు: <b id="visToday">1</b></span>
+ <span>మొత్తం సందర్శకులు: <b id="visTotal">1</b></span>
+ </div>
+ <div class="footer-bottom">
+ © 2026 LR Astrology · సర్వ హక్కులు కలవు
+ </div>
+ </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const CALL_WORKER = 'https://lr-call.lrpadhi.workers.dev';
+  const AGORA_APP_ID = '7f4dc900a68d4b769cf31d7f664a6678';
+
+  let liveStatuses = {};
+  let activeCallId = '';
+  let activeChannel = '';
+  let callStatusTimer = null;
+  let rtcClient = null;
+  let rtcMic = null;
+  let activeChatId = '';
+  let chatTimer = null;
+
+  function lsGet(k, fb){
+    try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; }catch(e){ return fb; }
+  }
+  function lsSet(k, v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+  }
+
+  window.openDrawer = function(){
+    document.getElementById('drawerOverlay').classList.add('open');
+    document.getElementById('siteDrawer').classList.add('open');
+  };
+  window.closeDrawer = function(){
+    document.getElementById('drawerOverlay').classList.remove('open');
+    document.getElementById('siteDrawer').classList.remove('open');
+  };
+  window.openLogin = function(){
+    document.getElementById('loginModal').classList.add('open');
+  };
+  window.closeLogin = function(){
+    document.getElementById('loginModal').classList.remove('open');
+  };
+  window.doLogin = function(){
+    const nm = (document.getElementById('loginName')?.value || '').trim() || 'సందర్శకుడు';
+    const mb = (document.getElementById('loginMobile')?.value || '').trim();
+    lsSet('lrVisitorUser', { name: nm, mobile: mb });
+    const nameEl = document.getElementById('atbName');
+    if(nameEl) nameEl.textContent = nm;
+    closeLogin();
+  };
+
+  window.showPage = function(pageId){
+    document.getElementById('profilePage').style.display = (pageId === 'profilePage') ? 'block' : 'none';
+    document.getElementById('astrologersPage').style.display = (pageId === 'astrologersPage') ? 'block' : 'none';
+    if(pageId === 'astrologersPage'){
+      asShowStep(6);
       renderAstrologers();
     }
+  };
 
-    function renderAstrologers(){
-      const box = document.getElementById('astroList');
-      if(!box) return;
-      if(!astrologers.length){
-        box.innerHTML = '<div class="card"><div style="color:#8b5e3c;">జ్యోతిష్కుల జాబితా కోసం నిరీక్షిస్తోంది…</div></div>';
-        return;
-      }
-      box.innerHTML = astrologers.map(function(a){
-        const st = liveStatuses[a.id] || {};
-        const isOnline = !!st.online;
-        const isChatOn = !!st.chatOnline;
-        const fee = Number(a.fee) || 0;
-        return '<div class="astro-card">'
-          + '<div class="row">'
-          +   '<div class="grow">'
-          +     '<div class="astro-name">' + esc(a.name) + '</div>'
-          +     '<div class="astro-meta">' + esc(a.spec || 'వేద జ్యోతిషం') + ' · నిమిషానికి ₹' + fee + '</div>'
-          +   '</div>'
-          +   '<span class="' + (isOnline ? 'badge-on' : 'badge-off') + '">' + (isOnline ? 'కాల్ ఆన్‌లైన్' : 'కాల్ ఆఫ్‌లైన్') + '</span>'
-          +   '<span class="' + (isChatOn ? 'badge-on' : 'badge-off') + '">' + (isChatOn ? 'చాట్ ఆన్‌లైన్' : 'చాట్ ఆఫ్‌లైన్') + '</span>'
-          + '</div>'
-          + '<div class="btn-row">'
-          +   '<button type="button" class="btn btn-call" data-call-id="' + esc(a.id) + '" data-call-name="' + esc(a.name) + '" data-call-fee="' + fee + '">కాల్ చేయండి</button>'
-          +   '<button type="button" class="btn btn-chat" data-chat-id="' + esc(a.id) + '" data-chat-name="' + esc(a.name) + '" data-chat-fee="' + fee + '">చాట్ చేయండి</button>'
-          + '</div>'
-          + '</div>';
-      }).join('');
+  window.ppOpen = function(){
+    showPage('profilePage');
+    const u = lsGet('lrVisitorUser', { name: 'సందర్శకుడు', mobile: '' });
+    document.getElementById('ppBody').innerHTML =
+      `<div class="pp-empty"><b>${String(u.name || 'సందర్శకుడు').replace(/</g,'&lt;')}</b><br>మొబైల్: ${String(u.mobile || 'నమోదు కాలేదు').replace(/</g,'&lt;')}</div>`;
+  };
+  window.ppBack = function(){
+    showPage('astrologersPage');
+  };
+
+  window.asShowStep = function(step){
+    ['asPanel3','asPanel4','asPanel5','asPanel6'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.style.display = 'none';
+    });
+    const target = document.getElementById('asPanel' + step);
+    if(target) target.style.display = 'block';
+
+    if(step === 5){
+      const nm = document.getElementById('asName')?.value || '';
+      const dob = document.getElementById('asDob')?.value || '';
+      const tob = document.getElementById('asTob')?.value || '';
+      const pl = document.getElementById('asCityInput')?.value || '';
+      document.getElementById('asReviewTable').innerHTML =
+        `<tr><td>పేరు</td><td>${nm}</td></tr>` +
+        `<tr><td>జన్మ తేదీ</td><td>${dob}</td></tr>` +
+        `<tr><td>జన్మ సమయం</td><td>${tob}</td></tr>` +
+        `<tr><td>జన్మ స్థలం</td><td>${pl}</td></tr>`;
     }
-
-    async function ensureBox(id, title){
-      let box = document.getElementById(id);
-      if(!box){
-        box = document.createElement('div');
-        box.id = id;
-        box.className = 'box-pop';
-        document.body.appendChild(box);
-      }
-      box.innerHTML = '<div style="font-weight:800;color:#6f4a2e;margin-bottom:8px;">' + esc(title) + '</div><div id="' + id + '_body"></div>';
-      return document.getElementById(id + '_body');
+    if(step === 6){
+      renderAstrologers();
     }
+  };
 
-    async function joinVoice(channel){
-      if(!channel || !AGORA_APP_ID) return;
-      if(!window.AgoraRTC){
-        await new Promise(function(resolve, reject){
-          const s = document.createElement('script');
-          s.src = 'https://download.agora.io/sdk/web/AgoraRTC_N-production.js';
-          s.onload = resolve;
-          s.onerror = reject;
-          document.head.appendChild(s);
-        });
+  window.asSaveAll = function(){
+    const info = visitorInfo();
+    lsSet('lrVisitorBirth', info);
+    asShowStep(6);
+  };
+
+  window.addDemoWallet = function(){
+    const cur = Number(lsGet('lrVisitorWallet', 500)) || 500;
+    const next = cur + 100;
+    lsSet('lrVisitorWallet', next);
+    const el = document.getElementById('atbWallet');
+    if(el) el.textContent = '₹' + next;
+  };
+
+  function visitorInfo(){
+    const savedBirth = lsGet('lrVisitorBirth', {});
+    const savedUser = lsGet('lrVisitorUser', {});
+    return {
+      name: (document.getElementById('asName')?.value || savedBirth.name || savedUser.name || 'సందర్శకుడు').trim(),
+      mobile: (savedUser.mobile || '').trim(),
+      dob: (document.getElementById('asDob')?.value || savedBirth.dob || '').trim(),
+      tob: (document.getElementById('asTob')?.value || savedBirth.tob || '').trim(),
+      place: (document.getElementById('asCityInput')?.value || savedBirth.place || '').trim()
+    };
+  }
+
+  function getAstroList(){
+    const reg = lsGet('lrAstrologerRegistry', []);
+    if(Array.isArray(reg) && reg.length){
+      return reg.filter(a => a && a.assigned);
+    }
+    return [{
+      id: 'lr1001',
+      name: 'లింగరాజు సూర్యారాం శర్మ',
+      languages: ['తెలుగు'],
+      exp: 25,
+      spec: 'వేద జ్యోతిషం, నాడీ జ్యోతిష్యం',
+      fee: 20
+    }];
+  }
+
+  async function fetchStatuses(){
+    try{
+      const r = await fetch(`${CALL_WORKER}/status`, { cache: 'no-store' });
+      if(!r.ok) return;
+      const d = await r.json();
+      if(d && d.statuses){
+        liveStatuses = d.statuses;
+        renderAstrologers();
       }
-      const uid = Math.floor(Math.random() * 900000) + 100000;
-      rtcClient = window.AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-      let token = null;
-      try{
-        const tr = await fetch(CALL_WORKER + '/token?channel=' + encodeURIComponent(channel) + '&uid=' + uid);
-        if(tr.ok){
-          const tj = await tr.json();
-          if(tj && tj.token) token = tj.token;
-        }
-      }catch(e){}
-      await rtcClient.join(AGORA_APP_ID, channel, token, uid);
-      rtcMic = await window.AgoraRTC.createMicrophoneAudioTrack();
-      await rtcClient.publish([rtcMic]);
-      rtcClient.on('user-published', async function(user, mediaType){
-        await rtcClient.subscribe(user, mediaType);
-        if(mediaType === 'audio' && user.audioTrack){
-          user.audioTrack.play();
-        }
+    }catch(e){}
+  }
+
+  function renderAstrologers(){
+    const grid = document.getElementById('astroGrid');
+    if(!grid) return;
+    const list = getAstroList();
+    grid.innerHTML = list.map(a => {
+      const st = liveStatuses[a.id] || {};
+      const isOnline = !!st.online;
+      const isChatOnline = !!(st.chatOnline || st.online);
+      const safeName = String(a.name || 'జ్యోతిష్కుడు').replace(/'/g, "\\'");
+      return `<div class="astro-card2">
+        <div class="ac2-left">
+          <div class="ac2-avatar">${String(a.name || 'జ').trim().charAt(0)}</div>
+        </div>
+        <div class="ac2-mid">
+          <div class="ac2-name">${String(a.name || 'జ్యోతిష్కుడు').replace(/</g,'&lt;')}
+            <span class="${isOnline ? 'online-dot' : 'offline-dot'}"></span>
+            <span class="online-text ${isOnline ? '' : 'off'}">${isOnline ? 'ఆన్‌లైన్' : 'ఆఫ్‌లైన్'}</span>
+          </div>
+          <div class="ac2-spec">${String(a.spec || 'వేద జ్యోతిషం').replace(/</g,'&lt;')}</div>
+          <div class="ac2-langs">${Array.isArray(a.languages) ? a.languages.join(', ') : 'తెలుగు'}</div>
+          <div class="ac2-exp">అనుభవం: ${a.exp || 10} సం.</div>
+        </div>
+        <div class="ac2-right">
+          <div class="ac2-fee2">₹${a.fee || 20} <span>/ నిమిషం</span></div>
+        </div>
+        <div class="ac2-actions">
+          <button type="button" class="ac2-btn" onclick="startVisitorChat('${a.id}','${safeName}',${a.fee || 20})">💬 చాట్ ${isChatOnline ? '' : '(ఆఫ్‌లైన్)'}</button>
+          <button type="button" class="ac2-btn call" onclick="startVisitorCall('${a.id}','${safeName}',${a.fee || 20})">📞 కాల్ ${isOnline ? '' : '(ఆఫ్‌లైన్)'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function ensureBox(id, title){
+    let box = document.getElementById(id);
+    if(!box){
+      box = document.createElement('div');
+      box.id = id;
+      box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;max-width:440px;margin:0 auto;z-index:999;background:#fdf7ec;border:2px solid #b3221f;border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,0.22);';
+      document.body.appendChild(box);
+    }
+    box.innerHTML = `<div style="font-weight:800;color:#6f4a2e;margin-bottom:8px;">${title}</div><div id="${id}_body"></div>`;
+    return document.getElementById(`${id}_body`);
+  }
+
+  async function joinVoice(channel){
+    if(!channel || !AGORA_APP_ID) return;
+    if(!window.AgoraRTC){
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://download.agora.io/sdk/web/AgoraRTC_N-production.js';
+        s.onload = res;
+        s.onerror = rej;
+        document.head.appendChild(s);
       });
     }
-
-    async function leaveVoice(){
-      try{ if(rtcMic){ rtcMic.stop(); rtcMic.close(); } }catch(e){}
-      try{ if(rtcClient){ await rtcClient.leave(); rtcClient.removeAllListeners(); } }catch(e){}
-      rtcMic = null;
-      rtcClient = null;
-    }
-
-    async function startVisitorCall(astrologerId, astrologerName, fee){
-      clearInterval(statusTimer);
-      activeCallId = 'call_' + Date.now();
-      activeChannel = 'ch_' + astrologerId + '_' + Date.now();
-      const body = await ensureBox('lrVisitorCallBox', 'కాల్ · ' + (astrologerName || 'జ్యోతిష్కుడు'));
-      body.innerHTML = '<div id="lrCallMsg" style="color:#6f4a2e;margin-bottom:10px;">కాల్ అభ్యర్థన పంపుతోంది…</div>'
-        + '<button type="button" id="lrCancelCallBtn" class="btn" style="background:#b3221f;color:#fff;">కాల్ ఆపు</button>';
-      document.getElementById('lrCancelCallBtn').onclick = function(){ stopVisitorCall('cancelled'); };
-
-      await fetch(CALL_WORKER + '/call/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          callId: activeCallId,
-          type: 'call',
-          astrologerId: String(astrologerId),
-          channel: activeChannel,
-          customer: visitorInfo(),
-          fee: Number(fee) || 0
-        })
-      });
-
-      statusTimer = setInterval(async function(){
-        try{
-          const r = await fetch(CALL_WORKER + '/call/status?callId=' + encodeURIComponent(activeCallId), { cache: 'no-store' });
-          if(!r.ok) return;
-          const d = await r.json();
-          const msgEl = document.getElementById('lrCallMsg');
-          if(d.status === 'accepted'){
-            clearInterval(statusTimer);
-            if(msgEl) msgEl.textContent = 'కాల్ కనెక్ట్ అయింది. మాట్లాడవచ్చు.';
-            await joinVoice(d.channel || activeChannel);
-          } else if(d.status === 'missed' || d.status === 'ended' || d.status === 'ended-by-astrologer'){
-            clearInterval(statusTimer);
-            await leaveVoice();
-            if(msgEl) msgEl.textContent = 'కాల్ ముగిసింది.';
-          }
-        }catch(e){}
-      }, 2500);
-    }
-
-    async function stopVisitorCall(reason){
-      clearInterval(statusTimer);
-      if(activeCallId){
-        try{
-          await fetch(CALL_WORKER + '/call/end', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ callId: activeCallId, by: reason || 'visitor', seconds: 0 })
-          });
-        }catch(e){}
+    const uid = Math.floor(Math.random() * 900000) + 100000;
+    rtcClient = window.AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+    let token = null;
+    try{
+      const tr = await fetch(`${CALL_WORKER}/token?channel=${encodeURIComponent(channel)}&uid=${uid}`);
+      if(tr.ok){
+        const tj = await tr.json();
+        if(tj && tj.token) token = tj.token;
       }
-      await leaveVoice();
-      const box = document.getElementById('lrVisitorCallBox');
-      if(box) box.remove();
-      activeCallId = '';
-      activeChannel = '';
-    }
-
-    async function startVisitorChat(astrologerId, astrologerName, fee){
-      clearInterval(chatTimer);
-      activeChatId = 'chat_' + astrologerId + '_' + Date.now();
-      const body = await ensureBox('lrVisitorChatBox', 'చాట్ · ' + (astrologerName || 'జ్యోతిష్కుడు'));
-      body.innerHTML = '<div id="lrChatMsgs" class="msgs"></div>'
-        + '<div class="row">'
-        +   '<input id="lrChatText" class="inp grow" type="text" placeholder="సందేశం రాయండి…">'
-        +   '<button type="button" id="lrChatSendBtn" class="btn btn-chat" style="flex:0 0 auto;">పంపు</button>'
-        +   '<button type="button" id="lrChatCloseBtn" class="btn" style="flex:0 0 auto;background:#b3221f;color:#fff;">మూసివేయి</button>'
-        + '</div>';
-
-      await fetch(CALL_WORKER + '/call/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          callId: activeChatId,
-          type: 'chat',
-          astrologerId: String(astrologerId),
-          channel: activeChatId,
-          customer: visitorInfo(),
-          fee: Number(fee) || 0
-        })
-      });
-
-      async function sendMsg(){
-        const inp = document.getElementById('lrChatText');
-        const text = ((inp && inp.value) || '').trim();
-        if(!text || !activeChatId) return;
-        inp.value = '';
-        await fetch(CALL_WORKER + '/chat/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chatId: activeChatId, from: 'me', text: text })
-        });
-        await pullMsgs();
-      }
-
-      async function pullMsgs(){
-        if(!activeChatId) return;
-        try{
-          const r = await fetch(CALL_WORKER + '/chat/list?chatId=' + encodeURIComponent(activeChatId) + '&since=0', { cache: 'no-store' });
-          if(!r.ok) return;
-          const d = await r.json();
-          const listEl = document.getElementById('lrChatMsgs');
-          if(!listEl || !Array.isArray(d.messages)) return;
-          listEl.innerHTML = d.messages.map(function(m){
-            const mine = m.from === 'me';
-            return '<div style="margin:6px 0;text-align:' + (mine ? 'right' : 'left') + ';">'
-              + '<span style="display:inline-block;padding:7px 11px;border-radius:10px;background:' + (mine ? '#e9d1a8' : '#f3ecdc') + ';color:#3a2415;">'
-              + esc(m.text) + '</span></div>';
-          }).join('');
-          listEl.scrollTop = listEl.scrollHeight;
-        }catch(e){}
-      }
-
-      document.getElementById('lrChatSendBtn').onclick = sendMsg;
-      document.getElementById('lrChatText').addEventListener('keydown', function(e){
-        if(e.key === 'Enter') sendMsg();
-      });
-      document.getElementById('lrChatCloseBtn').onclick = function(){
-        clearInterval(chatTimer);
-        activeChatId = '';
-        const box = document.getElementById('lrVisitorChatBox');
-        if(box) box.remove();
-      };
-
-      chatTimer = setInterval(pullMsgs, 2500);
-      pullMsgs();
-    }
-
-    document.addEventListener('click', function(e){
-      const callBtn = e.target.closest && e.target.closest('[data-call-id]');
-      if(callBtn){
-        startVisitorCall(callBtn.getAttribute('data-call-id'), callBtn.getAttribute('data-call-name'), callBtn.getAttribute('data-call-fee'));
-        return;
-      }
-      const chatBtn = e.target.closest && e.target.closest('[data-chat-id]');
-      if(chatBtn){
-        startVisitorChat(chatBtn.getAttribute('data-chat-id'), chatBtn.getAttribute('data-chat-name'), chatBtn.getAttribute('data-chat-fee'));
+    }catch(e){}
+    await rtcClient.join(AGORA_APP_ID, channel, token, uid);
+    rtcMic = await window.AgoraRTC.createMicrophoneAudioTrack();
+    await rtcClient.publish([rtcMic]);
+    rtcClient.on('user-published', async (user, mediaType) => {
+      await rtcClient.subscribe(user, mediaType);
+      if(mediaType === 'audio' && user.audioTrack){
+        user.audioTrack.play();
       }
     });
+  }
 
-    loadAstrologers();
-    setInterval(loadAstrologers, 5000);
-  })();
-  </script>
+  async function leaveVoice(){
+    try{ if(rtcMic){ rtcMic.stop(); rtcMic.close(); } }catch(e){}
+    try{ if(rtcClient){ await rtcClient.leave(); rtcClient.removeAllListeners(); } }catch(e){}
+    rtcMic = null;
+    rtcClient = null;
+  }
+
+  window.startVisitorCall = async function(astrologerId, astrologerName, fee){
+    clearInterval(callStatusTimer);
+    activeCallId = 'call_' + Date.now();
+    activeChannel = 'ch_' + astrologerId + '_' + Date.now();
+    const body = await ensureBox('lrVisitorCallBox', `కాల్ · ${astrologerName || 'జ్యోతిష్కుడు'}`);
+    body.innerHTML = `<div id="lrCallMsg" style="color:#6f4a2e;margin-bottom:10px;">కాల్ రింగ్ అవుతోంది…</div>
+      <button type="button" id="lrCancelCallBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#b3221f;color:#fff;font-weight:700;cursor:pointer;">కాల్ ఆపు</button>`;
+    document.getElementById('lrCancelCallBtn').onclick = () => stopVisitorCall('visitor');
+
+    await fetch(`${CALL_WORKER}/call/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        callId: activeCallId,
+        type: 'call',
+        astrologerId: String(astrologerId),
+        channel: activeChannel,
+        customer: visitorInfo(),
+        fee: Number(fee) || 0
+      })
+    });
+
+    callStatusTimer = setInterval(async () => {
+      try{
+        const r = await fetch(`${CALL_WORKER}/call/status?callId=${encodeURIComponent(activeCallId)}`, { cache: 'no-store' });
+        if(!r.ok) return;
+        const d = await r.json();
+        const msgEl = document.getElementById('lrCallMsg');
+        if(d.status === 'accepted'){
+          clearInterval(callStatusTimer);
+          if(msgEl) msgEl.textContent = 'కాల్ కనెక్ట్ అయింది. మాట్లాడవచ్చు.';
+          await joinVoice(d.channel || activeChannel);
+        } else if(d.status === 'missed' || d.status === 'ended' || d.status === 'ended-by-astrologer'){
+          clearInterval(callStatusTimer);
+          await leaveVoice();
+          if(msgEl) msgEl.textContent = 'కాల్ ముగిసింది.';
+        }
+      }catch(e){}
+    }, 2500);
+  };
+
+  async function stopVisitorCall(by){
+    clearInterval(callStatusTimer);
+    if(activeCallId){
+      try{
+        await fetch(`${CALL_WORKER}/call/end`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callId: activeCallId, by: by || 'visitor', seconds: 0 })
+        });
+      }catch(e){}
+    }
+    await leaveVoice();
+    const box = document.getElementById('lrVisitorCallBox');
+    if(box) box.remove();
+    activeCallId = '';
+    activeChannel = '';
+  }
+
+  window.startVisitorChat = async function(astrologerId, astrologerName, fee){
+    clearInterval(chatTimer);
+    activeChatId = 'chat_' + astrologerId + '_' + Date.now();
+    const body = await ensureBox('lrVisitorChatBox', `చాట్ · ${astrologerName || 'జ్యోతిష్కుడు'}`);
+    body.innerHTML = `<div id="lrChatMsgs" style="max-height:210px;overflow-y:auto;background:#fff;border:1px solid #e9d1a8;border-radius:10px;padding:8px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:6px;">
+        <input id="lrChatText" type="text" placeholder="సందేశం రాయండి…" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #c9a227;">
+        <button type="button" id="lrChatSendBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#6f4a2e;color:#fff;font-weight:700;cursor:pointer;">పంపు</button>
+        <button type="button" id="lrChatCloseBtn" style="padding:8px 10px;border-radius:10px;border:none;background:#b3221f;color:#fff;font-weight:700;cursor:pointer;">మూసివేయి</button>
+      </div>`;
+
+    await fetch(`${CALL_WORKER}/call/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        callId: activeChatId,
+        type: 'chat',
+        astrologerId: String(astrologerId),
+        channel: activeChatId,
+        customer: visitorInfo(),
+        fee: Number(fee) || 0
+      })
+    });
+
+    async function sendMsg(){
+      const inp = document.getElementById('lrChatText');
+      const text = (inp?.value || '').trim();
+      if(!text || !activeChatId) return;
+      inp.value = '';
+      await fetch(`${CALL_WORKER}/chat/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: activeChatId, from: 'me', text })
+      });
+      await pullMsgs();
+    }
+
+    async function pullMsgs(){
+      if(!activeChatId) return;
+      try{
+        const r = await fetch(`${CALL_WORKER}/chat/list?chatId=${encodeURIComponent(activeChatId)}&since=0`, { cache: 'no-store' });
+        if(!r.ok) return;
+        const d = await r.json();
+        const listEl = document.getElementById('lrChatMsgs');
+        if(!listEl || !Array.isArray(d.messages)) return;
+        listEl.innerHTML = d.messages.map(m => {
+          const mine = m.from === 'me';
+          return `<div style="margin:6px 0;text-align:${mine ? 'right' : 'left'};"><span style="display:inline-block;padding:6px 10px;border-radius:10px;background:${mine ? '#e9d1a8' : '#f3ecdc'};color:#3a2415;">${String(m.text || '').replace(/</g, '&lt;')}</span></div>`;
+        }).join('');
+        listEl.scrollTop = listEl.scrollHeight;
+      }catch(e){}
+    }
+
+    document.getElementById('lrChatSendBtn').onclick = sendMsg;
+    document.getElementById('lrChatText').addEventListener('keydown', e => { if(e.key === 'Enter') sendMsg(); });
+    document.getElementById('lrChatCloseBtn').onclick = () => {
+      clearInterval(chatTimer);
+      activeChatId = '';
+      const box = document.getElementById('lrVisitorChatBox');
+      if(box) box.remove();
+    };
+
+    chatTimer = setInterval(pullMsgs, 2500);
+    pullMsgs();
+  };
+
+  const wVal = Number(lsGet('lrVisitorWallet', 500)) || 500;
+  const wEl = document.getElementById('atbWallet');
+  if(wEl) wEl.textContent = '₹' + wVal;
+
+  const uVal = lsGet('lrVisitorUser', null);
+  if(uVal && uVal.name){
+    const nEl = document.getElementById('atbName');
+    if(nEl) nEl.textContent = uVal.name;
+  }
+
+  renderAstrologers();
+  fetchStatuses();
+  setInterval(fetchStatuses, 5000);
+})();
+</script>
 </body>
 </html>
