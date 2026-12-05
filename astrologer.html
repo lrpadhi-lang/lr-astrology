@@ -117,6 +117,7 @@ input.i::placeholder{color:#a08a72}
   padding:12px 16px;font-size:16px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 
+/* online switch */
 .switchbar{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:12px;padding:14px 16px;
   background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);text-align:left}
 .switchbar .track{width:54px;height:30px;border-radius:999px;background:rgba(111,74,46,.25);position:relative;flex:0 0 54px;transition:background .2s}
@@ -125,6 +126,7 @@ input.i::placeholder{color:#a08a72}
 .switchbar.on .knob{left:27px}
 .switchbar .lbl{font-size:18px;font-weight:700;color:var(--sand)}
 
+/* incoming call */
 .callscr{position:absolute;inset:0;background:var(--sand);color:var(--cream);display:flex;
   flex-direction:column;align-items:center;padding:28px 20px calc(24px + env(safe-area-inset-bottom))}
 .callscr .avatar{width:96px;height:96px;flex:0 0 96px;font-size:34px;border-color:var(--kumkum);background:var(--sand2)}
@@ -179,297 +181,581 @@ input.i::placeholder{color:#a08a72}
 const ugadiCache = {};
 const RASI_FULL = ["మేషం", "వృషభం", "మిథునం", "కర్కాటకం", "సింహం", "కన్య", "తుల", "వృశ్చికం", "ధనుస్సు", "మకరం", "కుంభం", "మీనం"];
 const NAK_NAMES = [
-  "అశ్విని", "భరణి", "కృత్తిక", "రోహిణి", "మృగశిర", "ఆరుద్ర", "పునర్వసు", "పుష్యమి", "ఆశ్లేష",
-  "మఖ", "పుబ్బ", "ఉత్తర", "హస్త", "చిత్త", "స్వాతి", "విశాఖ", "అనూరాధ", "జ్యేష్ఠ",
-  "మూల", "పూర్వాషాఢ", "ఉత్తరాషాఢ", "శ్రవణం", "ధనిష్ఠ", "శతభిషం", "పూర్వాభాద్ర", "ఉత్తరాభాద్ర", "రేవతి"
-];
+        "అశ్విని", "భరణి", "కృత్తిక", "రోహిణి", "మృగశిర", "ఆరుద్ర", "పునర్వసు", "పుష్యమి", "ఆశ్లేష",
+        "మఖ", "పుబ్బ", "ఉత్తర", "హస్త", "చిత్త", "స్వాతి", "విశాఖ", "అనూరాధ", "జ్యేష్ఠ",
+        "మూల", "పూర్వాషాఢ", "ఉత్తరాషాఢ", "శ్రవణం", "ధనిష్ఠ", "శతభిషం", "పూర్వాభాద్ర", "ఉత్తరాభాద్ర", "రేవతి"
+    ];
 const NAK_LORDS = [
-  "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ",
-  "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ",
-  "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ"
-];
+        "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ",
+        "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ",
+        "కేతు", "శుక్ర", "సూర్య", "చంద్ర", "కుజ", "రాహు", "గురు", "శని", "బుధ"
+    ];
 const TITHI_NAMES = [
-  "శుక్ల పాడ్యమి", "శుక్ల విదియ", "శుక్ల తదియ", "శుక్ల చవితి", "శుక్ల పంచమి",
-  "శుక్ల షష్ఠి", "శుక్ల సప్తమి", "శుక్ల అష్టమి", "శుక్ల నవమి", "శుక్ల దశమి",
-  "శుక్ల ఏకాదశి", "శుక్ల ద్వాదశి", "శుక్ల త్రయోదశి", "శుక్ల చతుర్దశి", "పౌర్ణమి",
-  "బహుళ పాడ్యమి", "బహుళ విదియ", "బహుళ తదియ", "బహుళ చవితి", "బహుళ పంచమి",
-  "బహుళ షష్ఠి", "బహుళ సప్తమి", "బహుళ అష్టమి", "బహుళ నవమి", "బహుళ దశమి",
-  "బహుళ ఏకాదశి", "బహుళ ద్వాదశి", "బహుళ త్రయోదశి", "బహుళ చతుర్దశి", "అమావాస్య"
-];
+        "శుక్ల పాడ్యమి", "శుక్ల విదియ", "శుక్ల తదియ", "శుక్ల చవితి", "శుక్ల పంచమి",
+        "శుక్ల షష్ఠి", "శుక్ల సప్తమి", "శుక్ల అష్టమి", "శుక్ల నవమి", "శుక్ల దశమి",
+        "శుక్ల ఏకాదశి", "శుక్ల ద్వాదశి", "శుక్ల త్రయోదశి", "శుక్ల చతుర్దశి", "పౌర్ణమి",
+        "బహుళ పాడ్యమి", "బహుళ విదియ", "బహుళ తదియ", "బహుళ చవితి", "బహుళ పంచమి",
+        "బహుళ షష్ఠి", "బహుళ సప్తమి", "బహుళ అష్టమి", "బహుళ నవమి", "బహుళ దశమి",
+        "బహుళ ఏకాదశి", "బహుళ ద్వాదశి", "బహుళ త్రయోదశి", "బహుళ చతుర్దశి", "అమావాస్య"
+    ];
 const VARA_NAMES = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"];
 const YOGA_NAMES = [
-  "విష్కంభం", "ప్రీతి", "ఆయుష్మాన్", "సౌభాగ్యం", "శోభనం", "అతిగండం", "సుకర్మ", "ధృతి", "శూలం",
-  "గండం", "వృద్ధి", "ధ్రువం", "వ్యాఘాతం", "హర్షణం", "వజ్రం", "సిద్ధి", "వ్యతీపాతం", "వరీయాన్",
-  "పరిఘం", "శివం", "సిద్ధం", "సాధ్యం", "శుభం", "శుక్లం", "బ్రహ్మ", "ఐంద్రం", "వైధృతి"
-];
+        "విష్కంభం", "ప్రీతి", "ఆయుష్మాన్", "సౌభాగ్యం", "శోభనం", "అతిగండం", "సుకర్మ", "ధృతి", "శూలం",
+        "గండం", "వృద్ధి", "ధ్రువం", "వ్యాఘాతం", "హర్షణం", "వజ్రం", "సిద్ధి", "వ్యతీపాతం", "వరీయాన్",
+        "పరిఘం", "శివం", "సిద్ధం", "సాధ్యం", "శుభం", "శుక్లం", "బ్రహ్మ", "ఐంద్రం", "వైధృతి"
+    ];
 const KARANA_NAMES = ["బవ", "బాలవ", "కౌలవ", "తైతుల", "గరజ", "వణిజ", "భద్ర", "శకుని", "చతుష్పాద", "నాగవ", "కింస్తుఘ్న"];
 const DASHA_LORDS = [
-  { name: "కేతువు", short: "కే", years: 7 },
-  { name: "శుక్రుడు", short: "శు", years: 20 },
-  { name: "సూర్యుడు", short: "సూ", years: 6 },
-  { name: "చంద్రుడు", short: "చం", years: 10 },
-  { name: "కుజుడు", short: "కు", years: 7 },
-  { name: "రాహువు", short: "రా", years: 18 },
-  { name: "గురువు", short: "గు", years: 16 },
-  { name: "శని", short: "శ", years: 19 },
-  { name: "బుధుడు", short: "బు", years: 17 }
-];
+        { name: "కేతువు", short: "కే", years: 7 },
+        { name: "శుక్రుడు", short: "శు", years: 20 },
+        { name: "సూర్యుడు", short: "సూ", years: 6 },
+        { name: "చంద్రుడు", short: "చం", years: 10 },
+        { name: "కుజుడు", short: "కు", years: 7 },
+        { name: "రాహువు", short: "రా", years: 18 },
+        { name: "గురువు", short: "గు", years: 16 },
+        { name: "శని", short: "శ", years: 19 },
+        { name: "బుధుడు", short: "బు", years: 17 }
+    ];
 const DASHA_YEAR_DAYS = 365.2425;
 const SAMVATSARA_NAMES = [
-  'ప్రభవ', 'విభవ', 'శుక్ల', 'ప్రమోదూత', 'ప్రజోత్పత్తి', 'ఆంగీరస', 'శ్రీముఖ', 'భావ', 'యువ', 'ధాత',
-  'ఈశ్వర', 'బహుధాన్య', 'ప్రమాథి', 'విక్రమ', 'వృష', 'చిత్రభాను', 'స్వభాను', 'తారణ', 'పార్థివ', 'వ్యయ',
-  'సర్వజిత్', 'సర్వధారి', 'విరోధి', 'వికృతి', 'ఖర', 'నందన', 'విజయ', 'జయ', 'మన్మథ', 'దుర్ముఖి',
-  'హేవిలంబి', 'విలంబి', 'వికారి', 'శార్వరి', 'ప్లవ', 'శుభకృత్', 'శోభకృత్', 'క్రోధి', 'విశ్వావసు', 'పరాభవ',
-  'ప్లవంగ', 'కీలక', 'సౌమ్య', 'సాధారణ', 'విరోధికృత్', 'పరిధావి', 'ప్రమాదీచ', 'ఆనంద', 'రాక్షస', 'నల',
-  'పింగళ', 'కాళయుక్త', 'సిద్ధార్థి', 'రౌద్ర', 'దుర్మతి', 'దుందుభి', 'రుధిరోద్గారి', 'రక్తాక్షి', 'క్రోధన', 'అక్షయ'
-];
+        'ప్రభవ', 'విభవ', 'శుక్ల', 'ప్రమోదూత', 'ప్రజోత్పత్తి', 'ఆంగీరస', 'శ్రీముఖ', 'భావ', 'యువ', 'ధాత',
+        'ఈశ్వర', 'బహుధాన్య', 'ప్రమాథి', 'విక్రమ', 'వృష', 'చిత్రభాను', 'స్వభాను', 'తారణ', 'పార్థివ', 'వ్యయ',
+        'సర్వజిత్', 'సర్వధారి', 'విరోధి', 'వికృతి', 'ఖర', 'నందన', 'విజయ', 'జయ', 'మన్మథ', 'దుర్ముఖి',
+        'హేవిలంబి', 'విలంబి', 'వికారి', 'శార్వరి', 'ప్లవ', 'శుభకృత్', 'శోభకృత్', 'క్రోధి', 'విశ్వావసు', 'పరాభవ',
+        'ప్లవంగ', 'కీలక', 'సౌమ్య', 'సాధారణ', 'విరోధికృత్', 'పరిధావి', 'ప్రమాదీచ', 'ఆనంద', 'రాక్షస', 'నల',
+        'పింగళ', 'కాళయుక్త', 'సిద్ధార్థి', 'రౌద్ర', 'దుర్మతి', 'దుందుభి', 'రుధిరోద్గారి', 'రక్తాక్షి', 'క్రోధన', 'అక్షయ'
+    ];
 const TELUGU_MASA = ['చైత్రం', 'వైశాఖం', 'జ్యేష్ఠం', 'ఆషాఢం', 'శ్రావణం', 'భాద్రపదం',
-  'ఆశ్వయుజం', 'కార్తీకం', 'మార్గశిరం', 'పుష్యం', 'మాఘం', 'ఫాల్గుణం'];
+        'ఆశ్వయుజం', 'కార్తీకం', 'మార్గశిరం', 'పుష్యం', 'మాఘం', 'ఫాల్గుణం'];
 const MASA_BY_SUN_RASI = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0];
 const RITU_NAMES = ['వసంత', 'గ్రీష్మ', 'వర్ష', 'శరద్', 'హేమంత', 'శిశిర'];
 
-function norm360(deg){
-  let d = deg % 360;
-  return d < 0 ? d + 360 : d;
-}
-function formatDegMinSymbol(deg){
-  let d = Math.floor(deg);
-  let m = Math.floor((deg - d) * 60);
-  return String(d).padStart(2, '0') + '°' + String(m).padStart(2, '0') + "'";
-}
-function formatDegMinColon(deg){
-  let d = Math.floor(deg);
-  let m = Math.floor((deg - d) * 60);
-  return String(d).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-}
-function jdFromDate(y, m, d){
-  let yy = y, mm = m;
-  if(mm <= 2){ yy -= 1; mm += 12; }
-  const a = Math.floor(yy / 100), b = 2 - a + Math.floor(a / 4);
-  return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + b - 1524.5;
-}
-function ephemAt(dt, lat, lon, tz){
-  return calculateEphemeris(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(),
-    dt.getHours(), dt.getMinutes(), lat, lon, tz);
-}
-function signedAngle(target, value){
-  return ((value - target + 540) % 360) - 180;
-}
-function elongationAt(dt, lat, lon, tz){
-  const r = ephemAt(dt, lat, lon, tz);
-  return norm360(r.planets[1].lon - r.planets[0].lon);
-}
-function findElongationMoment(target, refMoment, dir, stepMs, maxSteps, lat, lon, tz){
-  let curMs = refMoment.getTime();
-  let prev = signedAngle(target, elongationAt(new Date(curMs), lat, lon, tz));
-  for(let i = 0; i < maxSteps; i++){
-    const nextMs = curMs + dir * stepMs;
-    const cur = signedAngle(target, elongationAt(new Date(nextMs), lat, lon, tz));
-    const crossed = dir > 0 ? (prev < 0 && cur >= 0) : (prev > 0 && cur <= 0);
-    if(crossed){
-      let lo = curMs, hi = nextMs;
-      for(let k = 0; k < 24; k++){
-        const mid = (lo + hi) / 2;
-        const sMid = signedAngle(target, elongationAt(new Date(mid), lat, lon, tz));
-        if(dir > 0){ if(sMid < 0) lo = mid; else hi = mid; }
-        else{ if(sMid > 0) lo = mid; else hi = mid; }
-      }
-      return new Date(dir > 0 ? hi : lo);
+function calculateEphemeris(year, month, day, hour24, min, lat, lon, tz) {
+        let utHour = hour24 + (min / 60) - tz;
+        let y = year, m = month, d = day + (utHour / 24);
+        if (m <= 2) { y -= 1; m += 12; }
+        let A = Math.floor(y / 100);
+        let B = 2 - A + Math.floor(A / 4);
+        let jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+        let T = (jd - 2451545.0) / 36525.0;
+        let d2000 = jd - 2451545.0;
+
+        let ayanamsha = 23.853056 + (1.396971 * T) + (0.000308 * T * T);
+        window.__ayanamsaUsed = ayanamsha;
+
+        let sunNirayana, moonNirayana, rahuNirayana, ketuNirayana;
+        let marsObj, mercObj, jupObj, venObj, satObj;
+        const hasAstro = (typeof Astronomy !== 'undefined' && Astronomy.GeoVector && Astronomy.Rotation_EQJ_ECT);
+        let astroDt = null;
+
+        if (hasAstro) {
+            const utMs = Date.UTC(1970, 0, 1) + ((jd - 2440587.5) * 86400000);
+            const dt = new Date(utMs);
+            astroDt = dt;
+            const rot = Astronomy.Rotation_EQJ_ECT(dt);
+            const B = Astronomy.Body;
+
+            const lonOf = (body, when) => {
+                const vec = Astronomy.GeoVector(body, when, true);
+                const v = Astronomy.RotateVector(rot, vec);
+                let l = Math.atan2(v.y, v.x) * 180 / Math.PI;
+                return norm360(l - ayanamsha);
+            };
+
+            const bodyWithRetro = (body) => {
+                const cur = lonOf(body, dt);
+                const nxt = lonOf(body, new Date(utMs + 86400000));
+                let diff = nxt - cur;
+                if (diff > 180) diff -= 360;
+                if (diff < -180) diff += 360;
+                return { lon: cur, retro: diff < 0 };
+            };
+
+            sunNirayana = lonOf(B.Sun, dt);
+            moonNirayana = lonOf(B.Moon, dt);
+            marsObj = bodyWithRetro(B.Mars);
+            mercObj = bodyWithRetro(B.Mercury);
+            jupObj = bodyWithRetro(B.Jupiter);
+            venObj = bodyWithRetro(B.Venus);
+            satObj = bodyWithRetro(B.Saturn);
+
+            rahuNirayana = norm360(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T
+                                   + (T * T * T) / 467441 - (T * T * T * T) / 60616000 - ayanamsha);
+            ketuNirayana = norm360(rahuNirayana + 180);
+        } else {
+            const legacy = (function () {
+        let L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+        let M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+        let Mrad = M * Math.PI / 180;
+        let C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
+              + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
+              + 0.000289 * Math.sin(3 * Mrad);
+        let sunTrop = norm360(L0 + C);
+        let sunNirayana = norm360(sunTrop - ayanamsha);
+
+        let Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+        let D = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+        let Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
+        let F = norm360(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T);
+
+        let Dr = D * Math.PI / 180, Mr = M * Math.PI / 180, Mpr = Mp * Math.PI / 180, Fr = F * Math.PI / 180;
+        let moonCorr = 6.288774 * Math.sin(Mpr)
+                     + 1.274027 * Math.sin(2 * Dr - Mpr)
+                     + 0.658314 * Math.sin(2 * Dr)
+                     + 0.213618 * Math.sin(2 * Mpr)
+                     - 0.185116 * Math.sin(Mr)
+                     - 0.114332 * Math.sin(2 * Fr)
+                     + 0.058793 * Math.sin(2 * Dr - 2 * Mpr)
+                     + 0.057066 * Math.sin(2 * Dr - Mr - Mpr)
+                     + 0.053322 * Math.sin(2 * Dr + Mpr);
+        let moonTrop = norm360(Lp + moonCorr);
+        let moonNirayana = norm360(moonTrop - ayanamsha);
+
+        let rahuTrop = norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
+        let rahuNirayana = norm360(rahuTrop - ayanamsha);
+        let ketuNirayana = norm360(rahuNirayana + 180);
+
+        function solvePlanetAt(dVal, N, i, w, a, e, M0, n) {
+            let M_p = norm360(M0 + n * dVal) * Math.PI / 180;
+            let E = M_p + e * Math.sin(M_p) * (1.0 + e * Math.cos(M_p));
+            for (let k = 0; k < 6; k++) {
+                E = E - (E - e * Math.sin(E) - M_p) / (1 - e * Math.cos(E));
+            }
+            let xv = a * (Math.cos(E) - e);
+            let yv = a * (Math.sqrt(1.0 - e * e) * Math.sin(E));
+            let v = Math.atan2(yv, xv);
+            let r = Math.sqrt(xv * xv + yv * yv);
+
+            let Nr = N * Math.PI / 180, ir = i * Math.PI / 180, wr = w * Math.PI / 180;
+            let xh = r * (Math.cos(Nr) * Math.cos(v + wr) - Math.sin(Nr) * Math.sin(v + wr) * Math.cos(ir));
+            let yh = r * (Math.sin(Nr) * Math.cos(v + wr) + Math.cos(Nr) * Math.sin(v + wr) * Math.cos(ir));
+
+            let T_n = dVal / 36525.0;
+            let L0_n = norm360(280.46646 + 36000.76983 * T_n + 0.0003032 * T_n * T_n);
+            let M_n = norm360(357.52911 + 35999.05029 * T_n - 0.0001537 * T_n * T_n) * Math.PI / 180;
+            let C_n = (1.914602 - 0.004817 * T_n) * Math.sin(M_n) + 0.019993 * Math.sin(2 * M_n);
+            let sunT_n = norm360(L0_n + C_n) * Math.PI / 180;
+            let R_earth = 1.00014 - 0.01671 * Math.cos(M_n);
+            let xe = -R_earth * Math.cos(sunT_n);
+            let ye = -R_earth * Math.sin(sunT_n);
+
+            let ay_n = 23.853056 + (1.396971 * T_n) + (0.000308 * T_n * T_n);
+            return norm360(Math.atan2(yh - ye, xh - xe) * 180 / Math.PI - ay_n);
+        }
+
+        function getPlanetWithRetro(N, i, w, a, e, M0, n) {
+            let cur = solvePlanetAt(d2000, N, i, w, a, e, M0, n);
+            let nxt = solvePlanetAt(d2000 + (1 / 24), N, i, w, a, e, M0, n);
+            let diff = nxt - cur;
+            if (diff < -180) diff += 360;
+            if (diff > 180) diff -= 360;
+            return { lon: cur, retro: diff < 0 };
+        }
+
+        let marsObj = getPlanetWithRetro(49.558, 1.8497, 286.502, 1.523688, 0.093405, 18.6021, 0.5240207766);
+        let mercObj = getPlanetWithRetro(48.331, 7.0049, 29.124, 0.387098, 0.205635, 168.6562, 4.0923344368);
+        let jupObj  = getPlanetWithRetro(100.464, 1.3033, 273.867, 5.20260, 0.048498, 19.8950, 0.0830853001);
+        let venObj  = getPlanetWithRetro(76.680, 3.3947, 54.884, 0.723330, 0.006773, 48.0052, 1.6021302244);
+        let satObj  = getPlanetWithRetro(113.665, 2.4889, 339.392, 9.55491, 0.055546, 316.9670, 0.0334442282);
+                return {
+                    sun: sunNirayana, moon: moonNirayana, rahu: rahuNirayana, ketu: ketuNirayana,
+                    mars: marsObj, merc: mercObj, jup: jupObj, ven: venObj, sat: satObj
+                };
+            })();
+            sunNirayana = legacy.sun;
+            moonNirayana = legacy.moon;
+            rahuNirayana = legacy.rahu;
+            ketuNirayana = legacy.ketu;
+            marsObj = legacy.mars;
+            mercObj = legacy.merc;
+            jupObj = legacy.jup;
+            venObj = legacy.ven;
+            satObj = legacy.sat;
+        }
+
+        let gmst;
+        if (hasAstro && astroDt) {
+            gmst = norm360(Astronomy.SiderealTime(astroDt) * 15);
+        } else {
+            gmst = norm360(280.46061837 + 360.98564736629 * d2000 + 0.000387933 * T * T);
+        }
+        let lst = norm360(gmst + lon);
+        let lstRad = lst * Math.PI / 180;
+        let omegaDeg = 125.0445479 - 1934.1362891 * T;
+        let epsDeg = 23.4392911 - 0.0130041667 * T - 1.638e-7 * T * T + 5.036e-7 * T * T * T
+                   + (9.20 / 3600) * Math.cos(omegaDeg * Math.PI / 180);
+        let eps = epsDeg * Math.PI / 180;
+        let latRad = lat * Math.PI / 180;
+
+        let yAsc = Math.cos(lstRad);
+        let xAsc = -(Math.sin(lstRad) * Math.cos(eps) + Math.tan(latRad) * Math.sin(eps));
+        let ascTrop = norm360(Math.atan2(yAsc, xAsc) * 180 / Math.PI);
+        let lagnaNirayana = norm360(ascTrop - ayanamsha);
+
+        function checkCombust(pLon, limit) {
+            let diff = Math.abs(pLon - sunNirayana);
+            if (diff > 180) diff = 360 - diff;
+            return diff < limit;
+        }
+
+        function buildBody(name, short, lonDeg, retro, combust, isLagna = false) {
+            let rasiIdx = Math.floor(lonDeg / 30);
+            let degInRasi = lonDeg % 30;
+            let nakTotal = lonDeg / (360 / 27);
+            let nakIdx = Math.floor(nakTotal);
+            let pada = Math.floor((nakTotal - nakIdx) * 4) + 1;
+            let navamshaIdx = Math.floor((lonDeg / (360 / 108))) % 12;
+
+            return {
+                name, short, lon: lonDeg,
+                rasiIdx, rasiShort: RASI_FULL[rasiIdx].replace('ం', '').replace('స్సు', ''),
+                rasiFull: RASI_FULL[rasiIdx],
+                degColon: formatDegMinColon(degInRasi),
+                degSym: formatDegMinSymbol(degInRasi),
+                nak: NAK_NAMES[nakIdx],
+                pada,
+                nakLord: NAK_LORDS[nakIdx],
+                navamsha: RASI_FULL[navamshaIdx].replace('ం', '').replace('స్సు', ''),
+                retro, combust, isLagna
+            };
+        }
+
+        let planets = [
+            buildBody("సూర్య", "సూ", sunNirayana, false, false),
+            buildBody("చంద్ర", "చం", moonNirayana, false, false),
+            buildBody("కుజ", "కు", marsObj.lon, marsObj.retro, checkCombust(marsObj.lon, 17)),
+            buildBody("బుధ", "బు", mercObj.lon, mercObj.retro, checkCombust(mercObj.lon, 14)),
+            buildBody("గురు", "గు", jupObj.lon, jupObj.retro, checkCombust(jupObj.lon, 11)),
+            buildBody("శుక్ర", "శు", venObj.lon, venObj.retro, checkCombust(venObj.lon, 10)),
+            buildBody("శని", "శ", satObj.lon, satObj.retro, checkCombust(satObj.lon, 15)),
+            buildBody("రాహు", "రా", rahuNirayana, true, false),
+            buildBody("కేతు", "కే", ketuNirayana, true, false),
+            buildBody("లగ్నం", "ల", lagnaNirayana, false, false, true)
+        ];
+
+        let diffMoonSun = norm360(moonNirayana - sunNirayana);
+        let tithiIdx = Math.floor(diffMoonSun / 12);
+        let karanaIdx = Math.floor(diffMoonSun / 6);
+        let karanaName = karanaIdx === 0 ? "కింస్తుఘ్న" : karanaIdx >= 57 ? KARANA_NAMES[karanaIdx - 50] : KARANA_NAMES[(karanaIdx - 1) % 7];
+
+        let sumMoonSun = norm360(moonNirayana + sunNirayana);
+        let yogaIdx = Math.floor(sumMoonSun / (360 / 27));
+
+        let dateObj = new Date(year, month - 1, day);
+        let varaName = VARA_NAMES[dateObj.getDay()];
+
+        return {
+            planets,
+            tithi: TITHI_NAMES[tithiIdx],
+            vara: varaName,
+            yoga: YOGA_NAMES[yogaIdx],
+            karana: karanaName,
+            moonLon: moonNirayana,
+            lagnaRasi: Math.floor(lagnaNirayana / 30)
+        };
     }
-    prev = cur;
-    curMs = nextMs;
-  }
-  return null;
-}
-function meshaSankranti(year, lat, lon, tz){
-  let cur = new Date(year, 3, 1, 0, 0);
-  const rasiAt = dt => Math.floor(ephemAt(dt, lat, lon, tz).planets[0].lon / 30);
-  for(let i = 0; i < 90; i++){
-    const next = new Date(cur.getTime() + 12 * 3600000);
-    if(rasiAt(next) === 0 && rasiAt(cur) !== 0){
-      let lo = cur.getTime(), hi = next.getTime();
-      for(let k = 0; k < 24; k++){
-        const mid = (lo + hi) / 2;
-        if(rasiAt(new Date(mid)) === 0) hi = mid; else lo = mid;
-      }
-      return new Date(hi);
+
+function getSunTimes(y, m, d, lat, lon, tz) {
+        if (typeof Astronomy !== 'undefined' && Astronomy.SearchRiseSet && Astronomy.Observer) {
+            try {
+                const observer = new Astronomy.Observer(lat, lon, 0);
+                const localMidnightUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) - tz * 3600000;
+                const start = new Date(localMidnightUtcMs);
+                const rise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, start, 1);
+                const set = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, start, 1);
+                const toLocalHours = (t) => {
+                    if (!t || !t.date) return null;
+                    const ld = new Date(t.date.getTime() + tz * 3600000);
+                    return ld.getUTCHours() + ld.getUTCMinutes() / 60 + ld.getUTCSeconds() / 3600;
+                };
+                const sr = toLocalHours(rise);
+                const ss = toLocalHours(set);
+                if (sr !== null && ss !== null) return { sunrise: sr, sunset: ss, polar: false };
+            } catch (e) {}
+        }
+        const jd0 = jdFromDate(y, m, d);
+        const n = jd0 + 0.5 - 2451545.0 + 0.0008;
+        const Jstar = n - lon / 360;
+        const M = norm360(357.5291 + 0.98560028 * Jstar);
+        const Mr = M * Math.PI / 180;
+        const C = 1.9148 * Math.sin(Mr) + 0.02 * Math.sin(2 * Mr) + 0.0003 * Math.sin(3 * Mr);
+        const lam = norm360(M + C + 180 + 102.9372);
+        const lamR = lam * Math.PI / 180;
+        const Jtransit = 2451545.0 + Jstar + 0.0053 * Math.sin(Mr) - 0.0069 * Math.sin(2 * lamR);
+        const sinDec = Math.sin(lamR) * Math.sin(23.44 * Math.PI / 180);
+        const decR = Math.asin(sinDec);
+        const latR = lat * Math.PI / 180;
+        const cosW = (Math.sin(-0.833 * Math.PI / 180) - Math.sin(latR) * sinDec) / (Math.cos(latR) * Math.cos(decR));
+        const toLocal = J => ((((J + 0.5) % 1) + 1) % 1) * 24 + tz;
+        if (cosW >= 1 || cosW <= -1) {
+            return { sunrise: 6, sunset: 18, polar: true };
+        }
+        const w0 = Math.acos(cosW) * 180 / Math.PI;
+        return { sunrise: toLocal(Jtransit - w0 / 360), sunset: toLocal(Jtransit + w0 / 360), polar: false };
     }
-    cur = next;
-  }
-  return null;
-}
-function ugadiDate(year, lat, lon, tz){
-  if(ugadiCache[year]) return ugadiCache[year];
-  let result = null;
-  const sank = meshaSankranti(year, lat, lon, tz);
-  if(sank){
-    const amavasya = findElongationMoment(0, sank, -1, 12 * 3600000, 80, lat, lon, tz);
-    if(amavasya){
-      const d = new Date(amavasya.getTime() + 24 * 3600000);
-      result = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+function generateVimshottari(year, month, day, hour, min, moonLon) {
+        const DAY_MS = 86400000;
+        const nakSpan = 360 / 27;
+        const nakIdx = Math.floor(moonLon / nakSpan);
+        const traversed = (moonLon % nakSpan) / nakSpan;
+        const remaining = 1 - traversed;
+        const startLordIdx = nakIdx % 9;
+        const firstLord = DASHA_LORDS[startLordIdx];
+        const birthMs = new Date(year, month - 1, day, hour || 0, min || 0, 0).getTime();
+        const balYears = firstLord.years * remaining;
+        const schedule = [];
+        let cursorMs = birthMs - (firstLord.years * remaining * DASHA_YEAR_DAYS * DAY_MS);
+        for (let i = 0; i < 9; i++) {
+            const mIdx = (startLordIdx + i) % 9;
+            const mLord = DASHA_LORDS[mIdx];
+            const mahaStart = cursorMs;
+            const mahaDays = mLord.years * DASHA_YEAR_DAYS;
+            const mahaEnd = mahaStart + mahaDays * DAY_MS;
+            const bhuktis = [];
+            let bCursor = mahaStart;
+            for (let j = 0; j < 9; j++) {
+                const bIdx = (mIdx + j) % 9;
+                const bLord = DASHA_LORDS[bIdx];
+                const antarDays = mahaDays * bLord.years / 120;
+                const antarStart = bCursor;
+                const antarEnd = antarStart + antarDays * DAY_MS;
+                const rows = [];
+                let pCursor = antarStart;
+                for (let k = 0; k < 9; k++) {
+                    const pIdx = (bIdx + k) % 9;
+                    const pLord = DASHA_LORDS[pIdx];
+                    const pratyDays = antarDays * pLord.years / 120;
+                    const pStart = pCursor;
+                    const pEnd = pStart + pratyDays * DAY_MS;
+                    rows.push({ lord: pLord.name, short: pLord.short,
+                                startMs: pStart, endMs: pEnd });
+                    pCursor = pEnd;
+                }
+                bhuktis.push({ lord: bLord.name, short: bLord.short,
+                               startMs: antarStart, endMs: antarEnd, rows: rows });
+                bCursor = antarEnd;
+            }
+            schedule.push({ lord: mLord.name, short: mLord.short, years: mLord.years,
+                            startMs: mahaStart, endMs: mahaEnd, bhuktis: bhuktis });
+            cursorMs = mahaEnd;
+        }
+        return {
+            nakIdx: nakIdx,
+            nakName: NAK_NAMES[nakIdx],
+            lord: firstLord.name,
+            balanceYears: balYears,
+            balanceYearsWhole: Math.floor(balYears),
+            balanceMonths: Math.floor((balYears - Math.floor(balYears)) * 12),
+            balanceDays: Math.round(((balYears - Math.floor(balYears)) * 12 - Math.floor((balYears - Math.floor(balYears)) * 12)) * 30),
+            schedule: schedule
+        };
     }
-  }
-  if(!result) result = new Date(year, 2, 20);
-  ugadiCache[year] = result;
-  return result;
-}
-function samvatsaraFor(refDate, lat, lon, tz){
-  let y = refDate.getFullYear();
-  if(refDate < ugadiDate(y, lat, lon, tz)) y -= 1;
-  const idx = (((y - 1987) % 60) + 60) % 60;
-  return SAMVATSARA_NAMES[idx];
-}
-function getTeluguCalendarElements(refMoment, refDate, sunRasiIdx, lat, lon, tz){
-  const prevAmavasya = findElongationMoment(0, refMoment, -1, 12 * 3600000, 80, lat, lon, tz);
-  let masaIdx = MASA_BY_SUN_RASI[sunRasiIdx];
-  if(prevAmavasya){
-    const sunRasiAtStart = Math.floor(ephemAt(prevAmavasya, lat, lon, tz).planets[0].lon / 30);
-    masaIdx = MASA_BY_SUN_RASI[sunRasiAtStart];
-  }
-  const ayana = (sunRasiIdx >= 9 || sunRasiIdx <= 2) ? 'ఉత్తరాయణం' : 'దక్షిణాయనం';
-  return {
-    samvatsara: samvatsaraFor(refDate, lat, lon, tz),
-    ayana,
-    masa: TELUGU_MASA[masaIdx],
-    ritu: RITU_NAMES[Math.floor(masaIdx / 2)] + ' ఋతువు'
-  };
-}
-function calculateEphemeris(year, month, day, hour24, min, lat, lon, tz){
-  let utHour = hour24 + (min / 60) - tz;
-  let y = year, m = month, d = day + (utHour / 24);
-  if(m <= 2){ y -= 1; m += 12; }
-  let A = Math.floor(y / 100);
-  let B = 2 - A + Math.floor(A / 4);
-  let jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
-  let T = (jd - 2451545.0) / 36525.0;
-  let d2000 = jd - 2451545.0;
-  let ayanamsha = 23.853056 + (1.396971 * T) + (0.000308 * T * T);
 
-  let L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
-  let M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
-  let Mrad = M * Math.PI / 180;
-  let C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
-        + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
-        + 0.000289 * Math.sin(3 * Mrad);
-  let sunNirayana = norm360(norm360(L0 + C) - ayanamsha);
+function generateSookshmaDasha(bYear, bMonth, bDay, moonLon) {
+        let nakSpan = 360 / 27;
+        let nakIdx = Math.floor(moonLon / nakSpan);
+        let remFraction = 1 - ((moonLon % nakSpan) / nakSpan);
+        let startIdx = nakIdx % 9;
 
-  let Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
-  let D = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
-  let Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
-  let F = norm360(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T);
-  let Dr = D * Math.PI / 180, Mr = M * Math.PI / 180, Mpr = Mp * Math.PI / 180, Fr = F * Math.PI / 180;
-  let moonCorr = 6.288774 * Math.sin(Mpr)
-               + 1.274027 * Math.sin(2 * Dr - Mpr)
-               + 0.658314 * Math.sin(2 * Dr)
-               + 0.213618 * Math.sin(2 * Mpr)
-               - 0.185116 * Math.sin(Mr)
-               - 0.114332 * Math.sin(2 * Fr);
-  let moonNirayana = norm360(norm360(Lp + moonCorr) - ayanamsha);
+        let birthMs = new Date(bYear, bMonth - 1, bDay).getTime();
+        let firstFullMs = DASHA_LORDS[startIdx].years * DASHA_YEAR_DAYS * 86400000;
+        let cursorMs = birthMs - (firstFullMs * (1 - remFraction));
 
-  let rahuNirayana = norm360(norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T) - ayanamsha);
-  let ketuNirayana = norm360(rahuNirayana + 180);
+        let nowMs = Date.now();
+        let oneYearLaterMs = nowMs + (DASHA_YEAR_DAYS * 86400000);
+        let rowsHtml = '';
 
-  let gmst = norm360(280.46061837 + 360.98564736629 * d2000 + 0.000387933 * T * T);
-  let lst = norm360(gmst + lon) * Math.PI / 180;
-  let eps = (23.4392911 - 0.0130041667 * T) * Math.PI / 180;
-  let latRad = lat * Math.PI / 180;
-  let yAsc = Math.cos(lst);
-  let xAsc = -(Math.sin(lst) * Math.cos(eps) + Math.tan(latRad) * Math.sin(eps));
-  let lagnaNirayana = norm360(norm360(Math.atan2(yAsc, xAsc) * 180 / Math.PI) - ayanamsha);
+        for (let m = 0; m < 9; m++) {
+            let mObj = DASHA_LORDS[(startIdx + m) % 9];
+            for (let b = 0; b < 9; b++) {
+                let bObj = DASHA_LORDS[(startIdx + m + b) % 9];
+                for (let p = 0; p < 9; p++) {
+                    let pObj = DASHA_LORDS[(startIdx + m + b + p) % 9];
+                    for (let s = 0; s < 9; s++) {
+                        let sObj = DASHA_LORDS[(startIdx + m + b + p + s) % 9];
+                        let sDurationMs = (mObj.years * bObj.years * pObj.years * sObj.years / 1728000) * DASHA_YEAR_DAYS * 86400000;
+                        let endMs = cursorMs + sDurationMs;
 
-  function buildBody(name, short, lonDeg, retro, combust, isLagna){
-    let rasiIdx = Math.floor(lonDeg / 30);
-    let degInRasi = lonDeg % 30;
-    let nakTotal = lonDeg / (360 / 27);
-    let nakIdx = Math.floor(nakTotal);
-    let pada = Math.floor((nakTotal - nakIdx) * 4) + 1;
-    let navamshaIdx = Math.floor((lonDeg / (360 / 108))) % 12;
-    return {
-      name, short, lon: lonDeg, rasiIdx,
-      rasiShort: RASI_FULL[rasiIdx],
-      rasiFull: RASI_FULL[rasiIdx],
-      degColon: formatDegMinColon(degInRasi),
-      degSym: formatDegMinSymbol(degInRasi),
-      nak: NAK_NAMES[nakIdx], pada,
-      nakLord: NAK_LORDS[nakIdx],
-      navamsha: RASI_FULL[navamshaIdx],
-      retro: !!retro, combust: !!combust, isLagna: !!isLagna
-    };
-  }
+                        if (endMs >= nowMs && cursorMs <= oneYearLaterMs) {
+                            rowsHtml += `
+                                <tr>
+                                    <td>${mObj.short}</td>
+                                    <td>${bObj.short}</td>
+                                    <td>${pObj.short}</td>
+                                    <td>${sObj.short}</td>
+                                    <td>${formatDateTime(cursorMs)}</td>
+                                </tr>
+                            `;
+                        }
+                        cursorMs = endMs;
+                    }
+                }
+            }
+        }
 
-  let planets = [
-    buildBody("సూర్య", "సూ", sunNirayana, false, false, false),
-    buildBody("చంద్ర", "చం", moonNirayana, false, false, false),
-    buildBody("రాహు", "రా", rahuNirayana, true, false, false),
-    buildBody("కేతు", "కే", ketuNirayana, true, false, false),
-    buildBody("లగ్నం", "ల", lagnaNirayana, false, false, true)
-  ];
+        var tb = document.getElementById('sookshmaTableBody');
+        if (tb) tb.innerHTML = rowsHtml;
+    }
 
-  let diffMoonSun = norm360(moonNirayana - sunNirayana);
-  let tithiIdx = Math.floor(diffMoonSun / 12);
-  let karanaIdx = Math.floor(diffMoonSun / 6);
-  let karanaName = karanaIdx === 0 ? "కింస్తుఘ్న" : karanaIdx >= 57 ? KARANA_NAMES[karanaIdx - 50] : KARANA_NAMES[(karanaIdx - 1) % 7];
-  let yogaIdx = Math.floor(norm360(moonNirayana + sunNirayana) / (360 / 27));
-  let varaName = VARA_NAMES[new Date(year, month - 1, day).getDay()];
+function navamshaIndexOf(lonDeg) {
+        return Math.floor(lonDeg / (360 / 108)) % 12;
+    }
+function toNavamshaLagna(planets) {
+        const lg = planets.find(p => p.isLagna);
+        return lg ? navamshaIndexOf(lg.lon) : 0;
+    }
+function toNavamshaPlanets(planets) {
+        return planets.map(p => ({
+            name: p.short || p.name,
+            rasiIdx: navamshaIndexOf(p.lon),
+            degSym: '',
+            retro: p.retro,
+            combust: p.combust,
+            isLagna: p.isLagna
+        }));
+    }
+function getTeluguCalendarElements(refMoment, refDate, sunRasiIdx, lat, lon, tz) {
+        const prevAmavasya = findElongationMoment(0, refMoment, -1, 12 * 3600000, 80, lat, lon, tz);
+        let masaIdx = MASA_BY_SUN_RASI[sunRasiIdx];
+        if (prevAmavasya) {
+            const sunRasiAtStart = Math.floor(ephemAt(prevAmavasya, lat, lon, tz).planets[0].lon / 30);
+            masaIdx = MASA_BY_SUN_RASI[sunRasiAtStart];
+        }
+        const ayana = (sunRasiIdx >= 9 || sunRasiIdx <= 2) ? 'ఉత్తరాయణం' : 'దక్షిణాయనం';
+        return {
+            samvatsara: samvatsaraFor(refDate, lat, lon, tz),
+            ayana,
+            masa: TELUGU_MASA[masaIdx],
+            ritu: RITU_NAMES[Math.floor(masaIdx / 2)] + ' ఋతువు'
+        };
+    }
+function jdFromDate(y, m, d) {
+        let yy = y, mm = m;
+        if (mm <= 2) { yy -= 1; mm += 12; }
+        const a = Math.floor(yy / 100), b = 2 - a + Math.floor(a / 4);
+        return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + b - 1524.5;
+    }
+function formatDegMinSymbol(deg) {
+        let d = Math.floor(deg);
+        let m = Math.floor((deg - d) * 60);
+        return `${String(d).padStart(2, '0')}°${String(m).padStart(2, '0')}'`;
+    }
+function formatDegMinColon(deg) {
+        let d = Math.floor(deg);
+        let m = Math.floor((deg - d) * 60);
+        return `${String(d).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+function formatDateTime(ms) {
+        let d = new Date(ms);
+        let day = String(d.getDate()).padStart(2, '0');
+        let mon = String(d.getMonth() + 1).padStart(2, '0');
+        let yr = d.getFullYear();
+        let hr = d.getHours();
+        let min = String(d.getMinutes()).padStart(2, '0');
+        let sec = String(d.getSeconds()).padStart(2, '0');
+        let period = hr >= 12 ? 'సాయంత్రం' : 'ఉదయం';
+        let h12 = hr % 12 || 12;
+        return `${day}-${mon}-${yr} ${String(h12).padStart(2, '0')}:${min}:${sec} ${period}`;
+    }
+function norm360(deg) {
+        let d = deg % 360;
+        return d < 0 ? d + 360 : d;
+    }
+function samvatsaraFor(refDate, lat, lon, tz) {
+        let y = refDate.getFullYear();
+        if (refDate < ugadiDate(y, lat, lon, tz)) y -= 1;
+        const idx = (((y - 1987) % 60) + 60) % 60;
+        return SAMVATSARA_NAMES[idx];
+    }
+function ephemAt(dt, lat, lon, tz) {
+        return calculateEphemeris(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(),
+            dt.getHours(), dt.getMinutes(), lat, lon, tz);
+    }
+function findElongationMoment(target, refMoment, dir, stepMs, maxSteps, lat, lon, tz) {
+        let curMs = refMoment.getTime();
+        let prev = signedAngle(target, elongationAt(new Date(curMs), lat, lon, tz));
+        for (let i = 0; i < maxSteps; i++) {
+            const nextMs = curMs + dir * stepMs;
+            const cur = signedAngle(target, elongationAt(new Date(nextMs), lat, lon, tz));
+            const crossed = dir > 0 ? (prev < 0 && cur >= 0) : (prev > 0 && cur <= 0);
+            if (crossed) {
+                let lo = curMs, hi = nextMs;
+                for (let k = 0; k < 24; k++) {
+                    const mid = (lo + hi) / 2;
+                    const sMid = signedAngle(target, elongationAt(new Date(mid), lat, lon, tz));
+                    if (dir > 0) { if (sMid < 0) lo = mid; else hi = mid; }
+                    else { if (sMid > 0) lo = mid; else hi = mid; }
+                }
+                return new Date(dir > 0 ? hi : lo);
+            }
+            prev = cur;
+            curMs = nextMs;
+        }
+        return null;
+    }
+function ugadiDate(year, lat, lon, tz) {
+        if (ugadiCache[year]) return ugadiCache[year];
+        let result = null;
+        const sank = meshaSankranti(year, lat, lon, tz);
+        if (sank) {
+            const amavasya = findElongationMoment(0, sank, -1, 12 * 3600000, 80, lat, lon, tz);
+            if (amavasya) {
+                const d = new Date(amavasya.getTime() + 24 * 3600000);
+                result = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            }
+        }
+        if (!result) result = new Date(year, 2, 20);
+        ugadiCache[year] = result;
+        return result;
+    }
+function signedAngle(target, value) {
+        return ((value - target + 540) % 360) - 180;
+    }
+function elongationAt(dt, lat, lon, tz) {
+        const r = ephemAt(dt, lat, lon, tz);
+        return norm360(r.planets[1].lon - r.planets[0].lon);
+    }
+function meshaSankranti(year, lat, lon, tz) {
+        let cur = new Date(year, 3, 1, 0, 0);
+        const rasiAt = dt => Math.floor(ephemAt(dt, lat, lon, tz).planets[0].lon / 30);
+        for (let i = 0; i < 90; i++) {
+            const next = new Date(cur.getTime() + 12 * 3600000);
+            if (rasiAt(next) === 0 && rasiAt(cur) !== 0) {
+                let lo = cur.getTime(), hi = next.getTime();
+                for (let k = 0; k < 24; k++) {
+                    const mid = (lo + hi) / 2;
+                    if (rasiAt(new Date(mid)) === 0) hi = mid; else lo = mid;
+                }
+                return new Date(hi);
+            }
+            cur = next;
+        }
+        return null;
+    }
 
-  return {
-    planets,
-    tithi: TITHI_NAMES[tithiIdx],
-    vara: varaName,
-    yoga: YOGA_NAMES[yogaIdx],
-    karana: karanaName,
-    moonLon: moonNirayana,
-    lagnaRasi: Math.floor(lagnaNirayana / 30)
-  };
-}
-function getSunTimes(y, m, d, lat, lon, tz){
-  const jd0 = jdFromDate(y, m, d);
-  const n = jd0 + 0.5 - 2451545.0 + 0.0008;
-  const Jstar = n - lon / 360;
-  const M = norm360(357.5291 + 0.98560028 * Jstar);
-  const Mr = M * Math.PI / 180;
-  const C = 1.9148 * Math.sin(Mr) + 0.02 * Math.sin(2 * Mr) + 0.0003 * Math.sin(3 * Mr);
-  const lam = norm360(M + C + 180 + 102.9372) * Math.PI / 180;
-  const Jtransit = 2451545.0 + Jstar + 0.0053 * Math.sin(Mr) - 0.0069 * Math.sin(2 * lam);
-  const sinDec = Math.sin(lam) * Math.sin(23.44 * Math.PI / 180);
-  const decR = Math.asin(sinDec);
-  const latR = lat * Math.PI / 180;
-  const cosW = (Math.sin(-0.833 * Math.PI / 180) - Math.sin(latR) * sinDec) / (Math.cos(latR) * Math.cos(decR));
-  const toLocal = J => ((((J + 0.5) % 1) + 1) % 1) * 24 + tz;
-  if(cosW >= 1 || cosW <= -1) return { sunrise: 6, sunset: 18, polar: true };
-  const w0 = Math.acos(cosW) * 180 / Math.PI;
-  return { sunrise: toLocal(Jtransit - w0 / 360), sunset: toLocal(Jtransit + w0 / 360), polar: false };
-}
-
-function lsGet(key, fb){ try{ var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; }catch(e){ return fb; } }
+/* ---- shared with the website and the customer app ---- */
+function lsGet(key, fb){ try{ var r=localStorage.getItem(key); return r?JSON.parse(r):fb; }catch(e){ return fb; } }
 function lsSet(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
 
 var APP_PLACE = { n:'హైదరాబాద్', lat:17.385, lon:78.4867, tz:5.5 };
 var RAHU_PART = {0:8, 1:2, 2:7, 3:5, 4:6, 5:4, 6:3};
-function hhmm(h){
-  if(h == null || isNaN(h)) return '—';
-  var v = h; if(v < 0) v += 24;
-  var H = Math.floor(v), M = Math.round((v - H) * 60);
-  if(M === 60){ H = (H + 1) % 24; M = 0; }
-  return ('0' + H).slice(-2) + ':' + ('0' + M).slice(-2);
-}
+function hhmm(h){ if(h==null||isNaN(h)) return '—'; var v=h; if(v<0)v+=24; var H=Math.floor(v), M=Math.round((v-H)*60); if(M===60){H=(H+1)%24;M=0;} return ('0'+H).slice(-2)+':'+('0'+M).slice(-2); }
 function panchangamFor(place, date){
   date = date || new Date();
-  var ep = calculateEphemeris(date.getFullYear(), date.getMonth() + 1, date.getDate(),
-    date.getHours(), date.getMinutes(), place.lat, place.lon, place.tz);
-  var sunRasi = Math.floor(ep.planets[0].lon / 30);
+  var ep = calculateEphemeris(date.getFullYear(), date.getMonth()+1, date.getDate(),
+                              date.getHours(), date.getMinutes(), place.lat, place.lon, place.tz);
+  var sunRasi = Math.floor(ep.planets[0].lon/30);
   var cal = null;
   try{ cal = getTeluguCalendarElements(date, date, sunRasi, place.lat, place.lon, place.tz); }catch(e){ cal = null; }
-  var st = getSunTimes(date.getFullYear(), date.getMonth() + 1, date.getDate(), place.lat, place.lon, place.tz);
+  var st = getSunTimes(date.getFullYear(), date.getMonth()+1, date.getDate(), place.lat, place.lon, place.tz);
   var rise = (st && !st.polar) ? st.sunrise : 6, set = (st && !st.polar) ? st.sunset : 18;
-  var part = RAHU_PART[date.getDay()] || 1, seg = (set - rise) / 8;
-  return {
-    tithi: ep.tithi, vara: ep.vara, yoga: ep.yoga, karana: ep.karana,
-    nak: NAK_NAMES[Math.floor(ep.moonLon / (360 / 27))],
-    masa: cal ? cal.masa : '', samvatsara: cal ? cal.samvatsara : '',
-    sunrise: hhmm(rise), sunset: hhmm(set),
-    rahu: hhmm(rise + seg * (part - 1)) + ' – ' + hhmm(rise + seg * part)
-  };
+  var part = RAHU_PART[date.getDay()] || 1, seg = (set-rise)/8;
+  return { tithi: ep.tithi, vara: ep.vara, yoga: ep.yoga, karana: ep.karana,
+           nak: NAK_NAMES[Math.floor(ep.moonLon/(360/27))],
+           masa: cal?cal.masa:'', samvatsara: cal?cal.samvatsara:'',
+           sunrise: hhmm(rise), sunset: hhmm(set),
+           rahu: hhmm(rise+seg*(part-1))+' – '+hhmm(rise+seg*part) };
 }
 
 var STORE = 'lr_astrologer_v1';
@@ -550,7 +836,7 @@ var S = {
   call:null, pinInput:'', unlocked:false, chatOnline:false
 };
 
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&','<':'<','>':'>','"':'"',"'":'''})[c];}); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
 function rupee(n){ return '₹' + Number(Math.round(n||0)).toLocaleString('en-IN'); }
 function fmtDate(d){ var p=function(x){return (x<10?'0':'')+x;}; return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear(); }
 function fmtDT(iso){ var d=new Date(iso); return fmtDate(d)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
@@ -653,7 +939,7 @@ function renderEntry(){
     html += '<h1>PIN సెట్ చేయండి</h1>'
       + '<p class="muted">ఈ పిన్ తోనే మీరు తర్వాత యాప్ తెరుస్తారు. గుర్తుంచుకోండి.</p>'
       + '<div class="card"><div class="muted">'+esc(e.name)+' · '+esc(e.id)+'</div></div>'
-      + '<label class="f" for="x-pin">పిన్ 4 అంకెలు</label>'
+      + '<label class="f" for="x-pin">పిన్ నాలుగు అంకెలు</label>'
       + '<input class="i" id="x-pin" type="tel" inputmode="numeric" maxlength="4" placeholder="0000">'
       + '<label class="f" for="x-pin2">పిన్ మళ్లీ</label>'
       + '<input class="i" id="x-pin2" type="tel" inputmode="numeric" maxlength="4" placeholder="0000">'
