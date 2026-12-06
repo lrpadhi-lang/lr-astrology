@@ -3225,6 +3225,14 @@
  color: #4a2f1c !important;
  }
  .drawer-link.active svg { stroke: #b3221f !important; }
+ .drawer-link.drawer-signout {
+ margin-top: 6px;
+ color: #b3221f !important;
+ border-top: 1px solid rgba(139, 94, 60, 0.22);
+ border-radius: 0 0 12px 12px;
+ }
+ .drawer-link.drawer-signout svg { stroke: #b3221f !important; }
+ .drawer-link.drawer-signout:hover { background: #fdf0ef !important; }
  .drawer-sep { background: rgba(139, 94, 60, 0.22) !important; }
  .drawer-foot {
  border-top: 1px solid rgba(139, 94, 60, 0.22) !important;
@@ -3637,6 +3645,7 @@
  <div class="drawer-sep"></div>
  <a class="drawer-link" onclick="ppOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> ప్రొఫైల్ &amp; సెట్టింగ్స్</a>
             <a class="drawer-link" onclick="ppBooksOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8 7h7"/><path d="M8 11h7"/></svg> పుస్తకాలు</a>
+            <a class="drawer-link drawer-signout" onclick="asSignOut()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/></svg> సైన్ అవుట్</a>
  </nav>
 
  <div class="drawer-foot">© 2026 LR Astrology<br>జ్యోతిష్య ఫలితాలు కేవలం సూచిక మాత్రమే.</div>
@@ -11416,7 +11425,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.06-1 visitor — worker auth');
+console.info('LR Jyothishkulu build v2026.12.06-2 visitor — worker auth + sign out');
 </script>
 
 <script>
