@@ -221,9 +221,97 @@ var S = {
 /* =====================================================================
    Storage
    ===================================================================== */
-function getPin(){ var p = lsGet(KEY.pin, ''); return typeof p === 'string' ? p : ''; }
-function setPin(v){ lsSet(KEY.pin, v); }
+/* ---------- session ----------
+   The PIN is checked by the call worker; this phone only keeps the signed
+   token it hands back. Nothing secret is stored here any more. */
+var TOKEN_KEY = 'lrAdminToken';
 
+function workerBase(){
+  return String(getSettings().callUrl || 'https://lr-call.lrpadhi.workers.dev').replace(/\/+$/, '');
+}
+function getToken(){
+  var t = lsGet(TOKEN_KEY, null);
+  return (t && typeof t.token === 'string') ? t : null;
+}
+function setToken(token, claims){ lsSet(TOKEN_KEY, { token: token, claims: claims || null, at: Date.now() }); }
+function clearToken(){ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+
+function authFetch(path, opts){
+  opts = opts || {};
+  var t = getToken();
+  var h = opts.headers || {};
+  if(!h['Content-Type']) h['Content-Type'] = 'application/json';
+  if(t) h['Authorization'] = 'Bearer ' + t.token;
+  opts.headers = h;
+  return fetch(workerBase() + path, opts).then(function(r){
+    if(r.status === 401){ clearToken(); }
+    return r;
+  });
+}
+
+function applySession(d){
+  setToken(d.token, { role: d.role, name: d.name, sections: d.sections, exp: d.exp });
+  S.role = d.role;
+  S.who = d.name || (d.role === 'owner' ? 'Owner' : '');
+  S.sections = d.sections || [];
+  S.unlocked = true;
+  S.screen = S.sections[0] || 'home';
+  if(d.role === 'owner') S.ownerSet = true;
+  render();
+  if(S.role === 'owner') refreshAccounts();
+}
+
+function refreshAccounts(){
+  authFetch('/accounts').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if(!d || !d.accounts) return;
+    setManagers(Object.keys(d.accounts).map(function(k){ return { section: k, name: d.accounts[k].name }; }));
+    render();
+  }).catch(function(){});
+}
+
+function purgeLegacySecrets(){
+  /* earlier builds kept the PINs in plain text here — wipe them */
+  try{
+    localStorage.removeItem(KEY.pin);
+    var list = lsGet(KEY.managers, null);
+    if(Array.isArray(list)){
+      lsSet(KEY.managers, list.map(function(m){ return { section: m.section, name: m.name }; }));
+    }
+  }catch(e){}
+}
+
+function boot(){
+  S.ready = false; S.serverOk = false; S.ownerSet = false;
+  purgeLegacySecrets();
+  render();
+  fetch(workerBase() + '/health', { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(h){
+      S.ready = true;
+      S.serverOk = !!(h && h.ok);
+      S.ownerSet = !!(h && h.ownerSet);
+      var t = getToken();
+      if(!t){ render(); return; }
+      return authFetch('/auth/me')
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(m){
+          if(m && m.claims && m.claims.exp * 1000 > Date.now()){
+            S.role = m.claims.role; S.who = m.claims.name;
+            S.sections = m.claims.sec || [];
+            S.unlocked = true; S.screen = S.sections[0] || 'home';
+          }
+          render();
+          if(S.unlocked && S.role === 'owner') refreshAccounts();
+        });
+    })
+    .catch(function(){
+      S.ready = true; S.serverOk = false;
+      render();
+    });
+}
+
+/* department names are cached on this phone so the gate can list them;
+   the PINs themselves never come back from the worker */
 function getManagers(){
   var m = lsGet(KEY.managers, null);
   if(!Array.isArray(m)) return [];
@@ -232,11 +320,6 @@ function getManagers(){
 function setManagers(list){ lsSet(KEY.managers, list); }
 function managerFor(section){
   return getManagers().filter(function(m){ return m.section === section; })[0] || null;
-}
-function setManagerFor(section, name, pin){
-  var list = getManagers().filter(function(m){ return m.section !== section; });
-  if(name) list.push({section: section, name: name, pin: pin, at: new Date().toISOString()});
-  setManagers(list);
 }
 
 function getRegistry(){
@@ -263,16 +346,13 @@ function ensureRegistry(){
 ensureRegistry();
 
 function registry(){ return getRegistry() || []; }
-setTimeout(function(){ try { pushRegistry(); } catch(e){} }, 1500);
-
 function pushRegistry(){
-  var base = String(getSettings().callUrl || 'https://lr-call.lrpadhi.workers.dev').replace(/\/+$/, '');
-  if(!base) return;
   try{
-    fetch(base + '/registry', {
+    authFetch('/registry', {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ list: registry() })
+    }).then(function(r){
+      if(r.status === 401 || r.status === 403){ toast('Session expired — lock and sign in again'); }
     }).catch(function(){});
   }catch(e){}
 }
@@ -348,9 +428,22 @@ function render(){
    ===================================================================== */
 function renderGate(){
   var el = document.getElementById('scr-gate');
-  var has = !!getPin();
-  el.innerHTML = '<div class="panel" style="margin-top:8px"><h2>LR Astrology</h2>'
-    + '<div class="muted">Admin app · four departments</div></div>'
+  var head = '<div class="panel" style="margin-top:8px"><h2>LR Astrology</h2>'
+    + '<div class="muted">Admin app · four departments</div></div>';
+
+  if(!S.ready){
+    el.innerHTML = head + '<p class="muted">Talking to the call server…</p>';
+    showOnly('gate'); return;
+  }
+  if(!S.serverOk){
+    el.innerHTML = head + '<h1>Call server not reachable</h1>'
+      + '<p class="muted">Sign-in happens on the call worker. Check that it is deployed, and that the worker URL in Call setup is right.</p>'
+      + '<div class="btn-row"><button class="btn block" id="g-retry">Try again</button></div>';
+    showOnly('gate'); return;
+  }
+
+  var has = !!S.ownerSet;
+  el.innerHTML = head
     + '<h1>' + (has ? 'Enter your PIN' : 'Set the owner PIN') + '</h1>'
     + (has
         ? '<p class="muted">Enter your department PIN. The owner PIN opens all four departments.</p>'
@@ -364,13 +457,13 @@ function renderGate(){
                 + '</span></div>';
             }).join('')
           + '</div>'
-        : '<p class="muted">First time — set a 4-digit owner PIN. It stays on this phone.</p>')
+        : '<p class="muted">First time — set a 4-digit owner PIN. It is kept on the call server, not on this phone.</p>')
     + '<label class="f" for="g-pin">PIN</label>'
-    + '<input class="i" id="g-pin" type="tel" inputmode="numeric" maxlength="4" placeholder="0000">'
+    + '<input class="i" id="g-pin" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">'
     + (has ? '' : '<label class="f" for="g-pin2">PIN again</label>'
-        + '<input class="i" id="g-pin2" type="tel" inputmode="numeric" maxlength="4" placeholder="0000">')
+        + '<input class="i" id="g-pin2" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">')
     + '<div class="btn-row"><button class="btn block" id="g-go">Open</button></div>'
-    + '<p class="stamp">If the owner PIN is lost, this phone\u2019s data has to be cleared.</p>';
+    + '<p class="stamp">The PIN is checked by the call server. If the owner PIN is lost, reset it with the worker secret.</p>';
   showOnly('gate');
 }
 
@@ -702,14 +795,16 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],#g-go,#e-save,#m-save,#lockBtn') : null;
+    '[data-mgr],[data-mgr-del],#g-go,#g-retry,#e-save,#m-save,#lockBtn') : null;
   if(!el) return;
 
   if(el.id === 'lockBtn'){
+    clearToken();
     S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'home';
     overlay.classList.remove('on'); overlay.innerHTML = '';
     render(); return;
   }
+  if(el.id === 'g-retry'){ boot(); return; }
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
 
   if(el.getAttribute('data-act') === 'savecall'){
@@ -726,43 +821,50 @@ document.addEventListener('click', function(ev){
   if(el.hasAttribute('data-txf')){ S.txFilter = el.getAttribute('data-txf'); renderTx(); return; }
 
   if(el.id === 'g-go'){
-    var has = !!getPin();
     var p1 = ((document.getElementById('g-pin')||{}).value || '').trim();
-    if(!/^\d{4}$/.test(p1)){ toast('PIN must be 4 digits'); return; }
+    if(!/^\d{4,8}$/.test(p1)){ toast('PIN must be 4 to 8 digits'); return; }
 
-    if(!has){
+    if(!S.ownerSet){
       var p2 = ((document.getElementById('g-pin2')||{}).value || '').trim();
       if(p1 !== p2){ toast('The two PINs must match'); return; }
-      setPin(p1);
-      S.role = 'owner'; S.who = 'Owner';
-      S.sections = SECTIONS.map(function(x){ return x.id; });
-      S.unlocked = true; S.screen = 'home'; render();
-      toast('Owner PIN set — now give each department a person');
+      el.disabled = true;
+      authFetch('/auth/setup', { method:'POST', body: JSON.stringify({ pin: p1 }) })
+        .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+        .then(function(x){
+          el.disabled = false;
+          if(x.s !== 200){ toast((x.d && x.d.error) || 'Could not set the PIN'); return; }
+          applySession(x.d);
+          toast('Owner PIN set — now give each department a person');
+        })
+        .catch(function(){ el.disabled = false; toast('Could not reach the call server'); });
       return;
     }
 
-    if(p1 === getPin()){
-      S.role = 'owner'; S.who = 'Owner';
-      S.sections = SECTIONS.map(function(x){ return x.id; });
-      S.unlocked = true; S.screen = 'home'; render(); return;
-    }
-
-    var mgr = getManagers().filter(function(m){ return m.pin === p1; })[0];
-    if(mgr){
-      S.role = 'staff'; S.who = mgr.name;
-      S.sections = [mgr.section];
-      S.unlocked = true; S.screen = mgr.section; render(); return;
-    }
-
-    toast('Wrong PIN'); return;
+    el.disabled = true;
+    authFetch('/auth/login', { method:'POST', body: JSON.stringify({ kind: 'pin', pin: p1 }) })
+      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(x){
+        el.disabled = false;
+        if(x.s !== 200){ toast((x.d && x.d.error) || 'Wrong PIN'); return; }
+        applySession(x.d);
+      })
+      .catch(function(){ el.disabled = false; toast('Could not reach the call server'); });
+    return;
   }
 
   if(el.hasAttribute('data-mgr')){ managerSheet(el.getAttribute('data-mgr')); return; }
   if(el.hasAttribute('data-mgr-del')){
-    var sec = el.getAttribute('data-mgr-del');
-    setManagerFor(sec, null, null);
-    overlay.classList.remove('on'); overlay.innerHTML='';
-    render(); toast('Person removed'); return;
+    var delSec = el.getAttribute('data-mgr-del');
+    authFetch('/accounts', { method:'POST', body: JSON.stringify({ section: delSec, remove: true }) })
+      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(x){
+        if(x.s !== 200){ toast((x.d && x.d.error) || 'Could not remove'); return; }
+        setManagers(getManagers().filter(function(m){ return m.section !== delSec; }));
+        overlay.classList.remove('on'); overlay.innerHTML='';
+        render(); toast('Person removed');
+      })
+      .catch(function(){ toast('Could not reach the call server'); });
+    return;
   }
 
   if(el.id === 'm-save'){
@@ -771,17 +873,21 @@ document.addEventListener('click', function(ev){
     var mPin  = ((document.getElementById('m-pin')||{}).value || '').trim();
     var existing = managerFor(secId);
     if(mName.length < 2){ toast('Enter a name'); return; }
-    if(!mPin){
-      if(!existing){ toast('Enter a 4-digit PIN'); return; }
-      mPin = existing.pin;
-    }
-    if(!/^\d{4}$/.test(mPin)){ toast('PIN must be 4 digits'); return; }
-    if(mPin === getPin()){ toast('That is the owner PIN — use a different one'); return; }
-    var clash = getManagers().filter(function(m){ return m.pin === mPin && m.section !== secId; })[0];
-    if(clash){ toast('That PIN is already used by ' + sectionName(clash.section)); return; }
-    setManagerFor(secId, mName, mPin);
-    overlay.classList.remove('on'); overlay.innerHTML='';
-    render(); toast(mName + ' — ' + sectionRole(secId)); return;
+    if(!mPin && !existing){ toast('Enter a 4-digit PIN'); return; }
+    if(mPin && !/^\d{4,8}$/.test(mPin)){ toast('PIN must be 4 to 8 digits'); return; }
+    el.disabled = true;
+    authFetch('/accounts', { method:'POST', body: JSON.stringify({ section: secId, name: mName, pin: mPin }) })
+      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(x){
+        el.disabled = false;
+        if(x.s !== 200){ toast((x.d && x.d.error) || 'Could not save'); return; }
+        setManagers(getManagers().filter(function(m){ return m.section !== secId; })
+          .concat([{ section: secId, name: mName }]));
+        overlay.classList.remove('on'); overlay.innerHTML='';
+        render(); toast(mName + ' — ' + sectionRole(secId));
+      })
+      .catch(function(){ el.disabled = false; toast('Could not reach the call server'); });
+    return;
   }
 
   if(el.hasAttribute('data-edit')){ editSheet(el.getAttribute('data-edit')); return; }
@@ -874,8 +980,9 @@ document.addEventListener('click', function(ev){
   }
 });
 
-render();
+boot();
 })();
+console.info('LR Astrology build v2026.12.06-1 admin — worker auth');
 </script>
 </body>
 </html>

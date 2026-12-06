@@ -9665,6 +9665,63 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  panelMsg('ప్యానెల్ మూసివేయబడింది');
  }
 
+ /* ---------- session ----------
+    Every worker call from this page carries a signed guest token. The visitor
+    page cannot reach the registry write or the account routes at all. */
+ const GUEST_KEY = 'lrGuestToken';
+ const __rawFetch = window.fetch.bind(window);
+ let guestPromise = null;
+
+ function guestStored() {
+ try { return JSON.parse(localStorage.getItem(GUEST_KEY) || 'null'); } catch (e) { return null; }
+ }
+ function workerBaseList() {
+ const out = ['https://lr-call.lrpadhi.workers.dev'];
+ try { const s = getSettings(); if (s && s.callUrl) out.push(String(s.callUrl).replace(/\/+$/, '')); } catch (e) {}
+ return out;
+ }
+ function isWorkerUrl(url) {
+ if (!url) return false;
+ return workerBaseList().some(function (b) { return b && url.indexOf(b) === 0; });
+ }
+ function guestTokenNow() {
+ const t = guestStored();
+ if (t && t.token && t.exp && t.exp * 1000 > Date.now() + 60000) return t.token;
+ return '';
+ }
+ function getGuestToken() {
+ const have = guestTokenNow();
+ if (have) return Promise.resolve(have);
+ if (guestPromise) return guestPromise;
+ const list = workerBaseList();
+ const base = list[list.length - 1];
+ guestPromise = __rawFetch(base + '/auth/guest', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: '{}'
+ }).then(function (r) { return r.json(); }).then(function (d) {
+ guestPromise = null;
+ if (!d || !d.token) return '';
+ try { localStorage.setItem(GUEST_KEY, JSON.stringify({ token: d.token, exp: d.exp })); } catch (e) {}
+ return d.token;
+ }).catch(function () { guestPromise = null; return ''; });
+ return guestPromise;
+ }
+ window.fetch = function (input, init) {
+ const url = (typeof input === 'string') ? input : ((input && input.url) || '');
+ if (!isWorkerUrl(url) || url.indexOf('/auth/') !== -1) return __rawFetch(input, init);
+ return getGuestToken().then(function (tok) {
+ init = init || {};
+ const h = new Headers(init.headers || {});
+ if (tok) h.set('Authorization', 'Bearer ' + tok);
+ init.headers = h;
+ return __rawFetch(input, init).then(function (r) {
+ if (r.status === 401) { try { localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+ return r;
+ });
+ });
+ };
+
  // ---------- call signalling (worker) ----------
  let callChannel = '';
  let callId = '';
@@ -11359,7 +11416,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.02-3 visitor — profile edit restored');
+console.info('LR Jyothishkulu build v2026.12.06-1 visitor — worker auth');
 </script>
 
 <script>
