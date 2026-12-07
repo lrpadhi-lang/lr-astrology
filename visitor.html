@@ -3495,8 +3495,8 @@
  .ad-actions { display:flex; gap:10px; margin-top:6px; }
  .ad-actions .primary-btn { flex:1; }
  .star-row { display:flex; gap:8px; justify-content:center; margin:12px 0; }
- .star-btn { font-size:1.8rem; background:none; border:none; cursor:pointer; filter:grayscale(1); opacity:.45; padding:0 2px; }
- .star-btn.on { filter:none; opacity:1; }
+ .star-btn { font-size:2rem; line-height:1; background:none; border:none; cursor:pointer; color:#c9b79a; padding:0 3px; }
+ .star-btn.on { color:#d97706; }
  .receipt { font-size:.86rem; color:#4b3a2a; margin-top:8px; }
  .receipt div { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #ead9c6; }
  .help-body h4 { margin:14px 0 6px; font-size:.95rem; color:#3b2a1a; }
@@ -3691,6 +3691,10 @@
 
  <div class="drawer-foot">© 2026 LR Astrology<br>జ్యోతిష్య ఫలితాలు కేవలం సూచిక మాత్రమే.</div>
 </aside>
+
+<div id="sessionEndModal" class="login-modal" onclick="if (event.target === this) closeSessionEnd()">
+  <div class="login-card" id="sessionEndBody"></div>
+</div>
 
 <div id="loginModal" class="login-modal" onclick="if (event.target === this) closeLogin()">
  <div class="login-card">
@@ -8961,6 +8965,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  set('editDob', p.dob || b.dob || '');
  set('editTob', p.tob || b.tob || '');
  set('editPlace', p.place || b.place || '');
+ set('editLat', p.lat || b.lat || '18.5900');
+ set('editLon', p.lon || b.lon || '83.9900');
+ set('editTz', p.tz || b.tz || '5.5');
+ (function () {
+   var sel = document.getElementById('editCountry');
+   if (!sel) return;
+   sel.innerHTML = countryOptions(p.countryCode || b.countryCode || 'IN');
+ })();
  const pic = document.getElementById('editPhotoPic');
  if (pic) pic.innerHTML = p.photo ? '<img src="' + p.photo + '" alt="">' : '👤';
  const m = document.getElementById('profileEditModal');
@@ -8999,6 +9011,26 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  p.name = name;
  if (mobile) p.mobile = mobile;
  p.dob = dob; p.tob = tob; p.place = place;
+ const csel = document.getElementById('editCountry');
+ if (csel && csel.value) {
+   p.countryCode = csel.value;
+   p.country = countryName(csel.value);
+ }
+ const latEl = document.getElementById('editLat'), lonEl = document.getElementById('editLon'), tzEl = document.getElementById('editTz');
+ if (latEl && latEl.value) p.lat = String(latEl.value).trim();
+ if (lonEl && lonEl.value) p.lon = String(lonEl.value).trim();
+ if (tzEl && tzEl.value) p.tz = String(tzEl.value).trim();
+ if (editPickedPlace) {
+   p.lat = Number(editPickedPlace.latitude).toFixed(4);
+   p.lon = Number(editPickedPlace.longitude).toFixed(4);
+   p.tz = offsetFor(editPickedPlace);
+   if (editPickedPlace.country_code) p.countryCode = String(editPickedPlace.country_code).toUpperCase();
+   p.country = countryName(p.countryCode);
+   if (latEl) latEl.value = p.lat;
+   if (lonEl) lonEl.value = p.lon;
+   if (tzEl) tzEl.value = p.tz;
+   if (csel && p.countryCode) csel.value = p.countryCode;
+ }
  const m = document.getElementById('profileEditModal');
  if (m && m.dataset.photo) p.photo = m.dataset.photo;
  profSave(p);
@@ -9098,28 +9130,53 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (!body) return;
  body.innerHTML =
  '<button type="button" class="login-close" onclick="closeSessionEnd()" aria-label="మూసివేయి">✕</button>' +
- '<h3>' + (s2.kind === 'chat' ? '💬 Chat' : '📞 Call') + ' Ended</h3>' +
+ '<h3>' + (s2.kind === 'chat' ? '💬 చాట్ ముగిసింది' : '📞 కాల్ ముగిసింది') + '</h3>' +
  '<div class="receipt">' +
- '<div><span>Astrologer</span><b>' + escHtml(s2.name) + '</b></div>' +
- '<div><span>Time</span><b>' + s2.minutes + ' Minutes</b></div>' +
- '<div><span>Expense</span><b>₹' + s2.amount + '</b></div>' +
- '<div><span>Remaining balance</span><b>₹' + bal + '</b></div>' +
+ '<div><span>జ్యోతిష్కుడు</span><b>' + escHtml(s2.name) + '</b></div>' +
+ '<div><span>సమయం</span><b>' + s2.minutes + ' నిమిషాలు</b></div>' +
+ '<div><span>ఖర్చు</span><b>₹' + s2.amount + '</b></div>' +
+ '<div><span>మిగిలిన బ్యాలెన్స్</span><b>₹' + bal + '</b></div>' +
  '</div>' +
- '<p style="text-align:center;margin:14px 0 0;font-size:.9rem;color:#4b3a2a;">Rate the astrologer’s service</p>' +
+ '<p style="text-align:center;margin:16px 0 0;font-size:.95rem;font-weight:700;color:#4b3a2a;">జ్యోతిష్కుడి సేవను రేటింగ్ ఇవ్వండి</p>' +
  '<div class="star-row" id="starRow">' +
  [1, 2, 3, 4, 5].map(function (n) {
- return '<button type="button" class="star-btn' + (myRating(s2.idx) >= n ? ' on' : '') + '" data-star="' + n + '" onclick="rateSession(' + n + ')">⭐</button>';
+ return '<button type="button" class="star-btn' + (myRating(s2.idx) >= n ? ' on' : '') + '" data-star="' + n + '" onclick="rateSession(' + n + ')">' + (myRating(s2.idx) >= n ? '★' : '☆') + '</button>';
  }).join('') +
  '</div>' +
- '<button type="button" class="primary-btn" onclick="closeSessionEnd()">Close</button>';
+ '<div class="refund-box">' +
+ '<div class="refund-head">సంతృప్తి లేదా?</div>' +
+ '<div class="refund-sub">జ్యోతిష్కుడు సరైన సమాధానం చెప్పలేదా? మీకు తృప్తి కలగలేదా? ఈ సెషన్ డబ్బు తిరిగి పొందవచ్చు.</div>' +
+ '<button type="button" class="ghost-btn" id="refundBtn" onclick="requestRefund()">₹' + s2.amount + ' రిఫండ్ కావాలి</button>' +
+ '<div class="refund-note" id="refundNote" style="display:none">మీ అభ్యర్థన అందింది. 24 గంటల్లో పరిశీలించి మీ వాలెట్‌కు జమ చేస్తాం.</div>' +
+ '</div>' +
+ '<button type="button" class="primary-btn" onclick="closeSessionEnd()">మూసివేయండి</button>';
  document.getElementById('sessionEndModal').classList.add('open');
  document.body.style.overflow = 'hidden';
+ }
+ function requestRefund() {
+ if (!lastSession) return;
+ const s2 = lastSession;
+ try {
+ const list = JSON.parse(localStorage.getItem('lrRefundRequests') || '[]');
+ list.unshift({
+ at: new Date().toISOString(), kind: s2.kind, astrologer: s2.name,
+ amount: s2.amount, minutes: s2.minutes, status: 'pending',
+ who: (profLoad() || {}).name || '', mobile: (profLoad() || {}).mobile || ''
+ });
+ localStorage.setItem('lrRefundRequests', JSON.stringify(list.slice(0, 100)));
+ } catch (e) { }
+ const btn = document.getElementById('refundBtn');
+ if (btn) { btn.disabled = true; btn.textContent = 'అభ్యర్థన పంపబడింది ✓'; }
+ const note = document.getElementById('refundNote');
+ if (note) note.style.display = 'block';
  }
  function rateSession(stars) {
  if (!lastSession) return;
  saveRating(lastSession.idx, stars);
  document.querySelectorAll('#starRow .star-btn').forEach(function (b) {
- b.classList.toggle('on', parseInt(b.dataset.star, 10) <= stars);
+ var n = parseInt(b.dataset.star, 10);
+ b.classList.toggle('on', n <= stars);
+ b.textContent = (n <= stars) ? '★' : '☆';
  });
  alert('ధన్యవాదాలు! మీ ' + stars + ' Nakshatra rating saved.');
  }
@@ -10868,7 +10925,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 '<div class="input-group"><label class="input-label">జన్మ సమయం</label>' +
                 '<input type="time" id="ppBirthTob" class="input-field" value="' + ppEsc(b.tob || '') + '"></div>' +
                 '<div class="input-group"><label class="input-label">జన్మ స్థలం</label>' +
-                '<input type="text" id="ppBirthPlace" class="input-field" placeholder="గ్రామం / నగరం" value="' + ppEsc(b.place || '') + '"></div>' +
+                '<input type="text" id="ppBirthPlace" class="input-field" autocomplete="off" placeholder="గ్రామం / నగరం టైప్ చేయండి" value="' + ppEsc(b.place || '') + '" oninput="ppCitySearch()"></div>' +
+                '<div id="ppBirthCityList" class="pp-citylist"></div>' +
                 '<div class="pp-actions"><button type="button" class="pp-btn pri" onclick="ppBirthSave()">సేవ్ చేసి జాతకం చూడండి</button></div>' +
                 '</div>';
             return;
@@ -10955,6 +11013,100 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         ppDrawCharts(res);
     }
 
+    var ppCityTimer = null, ppPickedPlace = null;
+    function ppCitySearch() {
+        clearTimeout(ppCityTimer);
+        ppCityTimer = setTimeout(function () {
+            var el = document.getElementById('ppBirthPlace');
+            var box = document.getElementById('ppBirthCityList');
+            if (!el || !box) return;
+            var q = el.value.trim();
+            if (q.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            box.innerHTML = '<div class="lrl-cityitem muted">ప్రపంచ స్థానాల జాబితాలో వెతుకుతోంది…</div>';
+            var base = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=15&format=json';
+            fetch(base + '&language=te').then(function (r) { return r.json(); }).then(function (d) {
+                var list = (d && d.results) ? d.results : [];
+                if (list.length) return list;
+                return fetch(base + '&language=en').then(function (r) { return r.json(); })
+                    .then(function (e) { return (e && e.results) ? e.results : []; });
+            }).then(function (list) {
+                if (!list.length) {
+                    box.innerHTML = '<div class="lrl-cityitem muted">సరిపోయే ప్రదేశాలు కనుగొనబడలేదు. వేరే పదంతో ప్రయత్నించండి.</div>';
+                    return;
+                }
+                box.innerHTML = list.map(function (p, i) {
+                    return '<div class="lrl-cityitem" data-pi="' + i + '">' + ppEsc(placeLabel(p)) + '</div>';
+                }).join('');
+                box.__list = list;
+                Array.prototype.forEach.call(box.querySelectorAll('.lrl-cityitem[data-pi]'), function (item) {
+                    item.onclick = function () {
+                        var p = list[parseInt(item.getAttribute('data-pi'), 10)];
+                        if (!p) return;
+                        ppPickedPlace = p;
+                        el.value = placeLabel(p);
+                        box.innerHTML = '';
+                        box.style.display = 'none';
+                    };
+                });
+            }).catch(function () {
+                box.innerHTML = '<div class="lrl-cityitem muted">అంతర్జాల సంబంధ లోపం. మళ్లీ ప్రయత్నించండి.</div>';
+            });
+        }, 350);
+    }
+
+    var editCityTimer = null, editPickedPlace = null;
+    function editCitySearch() {
+        clearTimeout(editCityTimer);
+        editCityTimer = setTimeout(function () {
+            var el = document.getElementById('editPlace');
+            var box = document.getElementById('editCityList');
+            if (!el || !box) return;
+            var q = el.value.trim();
+            if (q.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            box.innerHTML = '<div class="lrl-cityitem muted">ప్రపంచ స్థానాల జాబితాలో వెతుకుతోంది…</div>';
+            var base = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=15&format=json';
+            fetch(base + '&language=te').then(function (r) { return r.json(); }).then(function (d) {
+                var list = (d && d.results) ? d.results : [];
+                if (list.length) return list;
+                return fetch(base + '&language=en').then(function (r) { return r.json(); })
+                    .then(function (e) { return (e && e.results) ? e.results : []; });
+            }).then(function (list) {
+                if (!list.length) {
+                    box.innerHTML = '<div class="lrl-cityitem muted">సరిపోయే ప్రదేశాలు కనుగొనబడలేదు. వేరే పదంతో ప్రయత్నించండి.</div>';
+                    return;
+                }
+                box.innerHTML = list.map(function (p, i) {
+                    return '<div class="lrl-cityitem" data-ei="' + i + '">' + ppEsc(placeLabel(p)) + '</div>';
+                }).join('');
+                Array.prototype.forEach.call(box.querySelectorAll('.lrl-cityitem[data-ei]'), function (item) {
+                    item.onclick = function () {
+                        var p = list[parseInt(item.getAttribute('data-ei'), 10)];
+                        if (!p) return;
+                        editPickedPlace = p;
+                        el.value = placeLabel(p);
+                        var latEl = document.getElementById('editLat');
+                        var lonEl = document.getElementById('editLon');
+                        var tzEl = document.getElementById('editTz');
+                        var cSel = document.getElementById('editCountry');
+                        if (latEl) latEl.value = Number(p.latitude).toFixed(4);
+                        if (lonEl) lonEl.value = Number(p.longitude).toFixed(4);
+                        if (tzEl) tzEl.value = offsetFor(p);
+                        if (cSel && p.country_code) {
+                            var cc = String(p.country_code).toUpperCase();
+                            if (Array.prototype.some.call(cSel.options, function (o) { return o.value === cc; })) cSel.value = cc;
+                        }
+                        box.innerHTML = '';
+                        box.style.display = 'none';
+                    };
+                });
+            }).catch(function () {
+                box.innerHTML = '<div class="lrl-cityitem muted">అంతర్జాల సంబంధ లోపం. మళ్లీ ప్రయత్నించండి.</div>';
+            });
+        }, 350);
+    }
+
     function ppBirthSave() {
         const val = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
         const dob = val('ppBirthDob'), tob = val('ppBirthTob'), place = val('ppBirthPlace');
@@ -10963,6 +11115,17 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         let p = (typeof profLoad === 'function') ? (profLoad() || null) : null;
         if (!p) p = { wallet: 0, tx: [] };
         p.dob = dob; p.tob = tob; p.place = place;
+        if (ppPickedPlace) {
+            p.lat = Number(ppPickedPlace.latitude).toFixed(4);
+            p.lon = Number(ppPickedPlace.longitude).toFixed(4);
+            p.tz = offsetFor(ppPickedPlace);
+            p.country = (function () {
+                var list = (typeof WORLD_COUNTRIES !== 'undefined' && Array.isArray(WORLD_COUNTRIES)) ? WORLD_COUNTRIES : [];
+                var cc = String(ppPickedPlace.country_code || '').toUpperCase();
+                for (var i = 0; i < list.length; i++) { if (list[i] && list[i].code === cc) return list[i].te || list[i].en || ''; }
+                return ppPickedPlace.country || '';
+            })();
+        }
         try { profSave(p); } catch (e) { }
         try {
             astroState.birth = Object.assign({}, astroState.birth || {}, { dob: dob, tob: tob, place: place });
@@ -11446,8 +11609,27 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 </div>
             </div>
             <div class="input-group">
-                <label class="input-label">జన్మ స్థలం</label>
-                <input type="text" id="editPlace" class="input-field" placeholder="Village / town / city">
+                <label class="input-label">దేశం</label>
+                <select id="editCountry" class="select-field"></select>
+            </div>
+            <div class="input-group">
+                <label class="input-label">గ్రామం / నగరం / పట్టణం</label>
+                <input type="text" id="editPlace" class="input-field" autocomplete="off" placeholder="గ్రామం లేదా నగరం పేరు టైప్ చేయండి" oninput="editCitySearch()">
+                <div id="editCityList" class="pp-citylist"></div>
+            </div>
+            <div class="row-split">
+                <div class="input-group">
+                    <label class="input-label">అక్షాంశం</label>
+                    <input type="number" step="0.0001" id="editLat" class="input-field">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">రేఖాంశం</label>
+                    <input type="number" step="0.0001" id="editLon" class="input-field">
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">టైమ్ జోన్</label>
+                <input type="number" step="0.25" id="editTz" class="input-field">
             </div>
             <div class="as-nav-row" style="display:flex; gap:10px; margin-top:14px;">
                 <button type="button" class="primary-btn as-back-btn" onclick="closeProfileEdit()">రద్దు చేయండి</button>
@@ -11466,7 +11648,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.07-11 visitor — full name, wallet row actions');
+console.info('LR Jyothishkulu build v2026.12.07-15 visitor — rating, refund and joining offer');
 </script>
 
 <script>
@@ -11715,6 +11897,34 @@ console.info('LR Jyothishkulu build v2026.12.07-11 visitor — full name, wallet
  text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
 #lrl .lrl-row{display:flex;gap:10px}
 #lrl .lrl-row > div{flex:1}
+.refund-box{margin-top:16px;padding:12px 14px;border:1px dashed rgba(179,34,31,.45);border-radius:12px;background:#fffaf1}
+.refund-head{font-weight:800;color:#7a2a1e;font-size:.95rem;margin-bottom:4px}
+.refund-sub{font-size:.82rem;line-height:1.5;color:#6b5445;margin-bottom:10px}
+.refund-box .ghost-btn{width:100%;font-size:.85rem;padding:10px 12px}
+.refund-note{display:none;margin-top:8px;font-size:.8rem;color:#1f6f43;line-height:1.5}
+#editCityList{display:none;background:#fffaf1;border:1px solid #e9d1a8;border-radius:11px;margin-top:6px;
+ max-height:190px;overflow-y:auto}
+#editCityList .lrl-cityitem{padding:10px 12px;font-size:15px;color:#3a2415;border-bottom:1px solid #f2ecdf;cursor:pointer}
+#editCityList .lrl-cityitem:last-child{border-bottom:0}
+#editCityList .lrl-cityitem:hover{background:#f6ecd2}
+#editCityList .lrl-cityitem.muted{color:#8b5e3c}
+#ppBirthCityList{display:none;background:#fffaf1;border:1px solid #e9d1a8;border-radius:11px;margin-top:6px;
+ max-height:190px;overflow-y:auto}
+#ppBirthCityList .lrl-cityitem{padding:10px 12px;font-size:15px;color:#3a2415;border-bottom:1px solid #f2ecdf;cursor:pointer}
+#ppBirthCityList .lrl-cityitem:last-child{border-bottom:0}
+#ppBirthCityList .lrl-cityitem:hover{background:#f6ecd2}
+#ppBirthCityList .lrl-cityitem.muted{color:#8b5e3c}
+#lrl .lrl-citylist{display:none;background:#fffaf1;border:1px solid #e9d1a8;border-radius:11px;
+ margin-top:6px;max-height:190px;overflow-y:auto}
+#lrl .lrl-cityitem{padding:10px 12px;font-size:15px;color:#3a2415;border-bottom:1px solid #f2ecdf;cursor:pointer}
+#lrl .lrl-cityitem:last-child{border-bottom:0}
+#lrl .lrl-cityitem:hover{background:#f6ecd2}
+#lrl .lrl-cityitem.muted{color:#8b5e3c}
+#lrl .lrl-review{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}
+#lrl .lrl-review td{padding:7px 0;border-bottom:1px dashed #e9d1a8;vertical-align:top}
+#lrl .lrl-review td.k{color:#8b5e3c;width:44%}
+#lrl .lrl-review td.c{width:14px;color:#8b5e3c}
+#lrl .lrl-review td.v{color:#3a2415;font-weight:700}
 body.lrl-locked .site-shell{display:none !important}
 body.lrl-locked{overflow:hidden}
 #lrl .lrl-card.lrl-home .lrl-body{padding-top:34px;text-align:center}
@@ -11754,7 +11964,8 @@ body.lrl-locked{overflow:hidden}
 <script>
 (function () {
   'use strict';
-  var ST = { step: 'home', name: '', mobile: '', dob: '', tob: '', place: '', busy: false };
+  var ST = { step: 'home', name: '', mobile: '', dob: '', tob: '', place: '',
+             country: 'IN', lat: '18.5900', lon: '83.9900', tz: '5.5', busy: false };
   var TOKEN_KEY = 'lrVisitorToken';
 
   function $(id) { return document.getElementById(id); }
@@ -11783,6 +11994,10 @@ body.lrl-locked{overflow:hidden}
     }
     return out || '<option value="IN" selected>భారతదేశం</option>';
   }
+  /* the profile edit screen uses these too, so they must be reachable */
+  window.countryOptions = countryOptions;
+  window.countryName = countryName;
+
   function countryName(code) {
     var list = (typeof WORLD_COUNTRIES !== 'undefined' && Array.isArray(WORLD_COUNTRIES)) ? WORLD_COUNTRIES : [];
     for (var i = 0; i < list.length; i++) {
@@ -11864,10 +12079,39 @@ body.lrl-locked{overflow:hidden}
         + '<select id="lrlCountry" style="width:100%;padding:12px 14px;border-radius:11px;border:1px solid #e9d1a8;background:#fffaf1;font-size:17px;font-family:inherit;color:#3a2415">'
         +   countryOptions(ST.country) + '</select>'
         + '<label for="lrlPlace">గ్రామం / నగరం / పట్టణం</label>'
-        + '<input id="lrlPlace" type="text" placeholder="గ్రామం లేదా నగరం పేరు" value="' + esc(ST.place) + '">'
+        + '<input id="lrlPlace" type="text" autocomplete="off" placeholder="నగరం పేరు టైప్ చేయండి" value="' + esc(ST.place) + '" oninput="lrlCitySearch()">'
+        + '<div id="lrlCityList" class="lrl-citylist"></div>'
+        + '<div class="lrl-row"><div><label for="lrlLat">అక్షాంశం</label>'
+        + '<input id="lrlLat" type="number" step="0.0001" value="' + esc(ST.lat) + '"></div>'
+        + '<div><label for="lrlLon">రేఖాంశం</label>'
+        + '<input id="lrlLon" type="number" step="0.0001" value="' + esc(ST.lon) + '"></div></div>'
+        + '<label for="lrlTz">టైమ్ జోన్</label>'
+        + '<input id="lrlTz" type="number" step="0.25" value="' + esc(ST.tz) + '">'
+        + '<p class="lrl-note">నగరం ఎంచుకుంటే అక్షాంశం, రేఖాంశం, టైమ్ జోన్ తమంతట తామే నిండుతాయి. అవసరమైతే మార్చుకోవచ్చు.</p>'
+        + '<div class="lrl-err" id="lrlErr"></div>'
+        + '<button type="button" class="lrl-btn" id="lrlNext" onclick="lrlNextBirth()">తరువాత →</button>'
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'new\')">← వెనుకకు</button>';
+    }
+
+    if (ST.step === 'confirm') {
+      var row = function (k, v) {
+        return '<tr><td class="k">' + esc(k) + '</td><td class="c">:</td><td class="v">' + esc(v) + '</td></tr>';
+      };
+      h += '<h2>సరిచూడండి</h2>'
+        + '<p class="lrl-sub">వివరాలు సరిగా ఉన్నాయా చూసి సేవ్ చేయండి.</p>'
+        + '<table class="lrl-review">'
+        +   row('పేరు', ST.name)
+        +   row('మొబైల్', ST.mobile)
+        +   row('జన్మ తేదీ', ST.dob)
+        +   row('జన్మ సమయం', ST.tob)
+        +   row('దేశం', countryName(ST.country))
+        +   row('జన్మ స్థలం', ST.place)
+        +   row('అక్షాంశం / రేఖాంశం', ST.lat + ', ' + ST.lon)
+        +   row('టైమ్ జోన్', ST.tz)
+        + '</table>'
         + '<div class="lrl-err" id="lrlErr"></div>'
         + '<button type="button" class="lrl-btn" id="lrlGo" data-label="సేవ్ చేయండి" onclick="lrlSave()">సేవ్ చేయండి</button>'
-        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'pass\')">← వెనుకకు</button>';
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'birth\')">← వెనుకకు</button>';
     }
 
     if (ST.step === 'old') {
@@ -11937,24 +12181,176 @@ body.lrl-locked{overflow:hidden}
     err('');
     ST.step = 'birth';
     ST.country = 'IN';
+    if (!ST.lat) ST.lat = '18.5900';
+    if (!ST.lon) ST.lon = '83.9900';
+    if (!ST.tz) ST.tz = '5.5';
     render();
   };
-  window.lrlSave = function () {
+  /* ---------- place search, the same way the main site does it ---------- */
+  function placeLabel(p) {
+    var parts = [];
+    if (p.name) parts.push(p.name);
+    if (p.admin4 && p.admin4 !== p.name) parts.push(p.admin4);
+    if (p.admin3 && p.admin3 !== p.admin4) parts.push(p.admin3);
+    if (p.admin2 && p.admin2 !== p.name) parts.push(p.admin2);
+    if (p.admin1 && p.admin1 !== p.admin2) parts.push(p.admin1);
+    var list = (typeof WORLD_COUNTRIES !== 'undefined' && Array.isArray(WORLD_COUNTRIES)) ? WORLD_COUNTRIES : [];
+    var code = String(p.country_code || '').toUpperCase();
+    var c = null;
+    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].code === code) { c = list[i]; break; } }
+    var cn = c ? (c.te || c.en) : p.country;
+    if (cn) parts.push(cn);
+    return parts.join(', ');
+  }
+
+  window.placeLabel = placeLabel;
+  window.offsetFor = offsetFor;
+
+  function offsetFor(place) {
+    if (place && place.timezone) {
+      try {
+        var now = new Date();
+        var utcStr = now.toLocaleString('en-US', { timeZone: 'UTC' });
+        var locStr = now.toLocaleString('en-US', { timeZone: place.timezone });
+        var diff = (new Date(locStr) - new Date(utcStr)) / 3600000;
+        return Math.round(diff * 4) / 4;
+      } catch (e) { }
+    }
+    return Math.round((Number(place && place.longitude ? place.longitude : 0) / 15) * 2) / 2;
+  }
+
+  function searchPlaces(query, countryCode) {
+    var base = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(query) + '&count=15&format=json';
+    return fetch(base + '&language=te')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d && d.results) ? d.results : [];
+        if (list.length) return list;
+        return fetch(base + '&language=en').then(function (r) { return r.json(); })
+          .then(function (e) { return (e && e.results) ? e.results : []; });
+      })
+      .then(function (results) {
+        var mine = results.filter(function (r) {
+          return r.country_code && r.country_code.toUpperCase() === String(countryCode || '').toUpperCase();
+        });
+        return mine.length ? mine : results;
+      });
+  }
+
+  var cityTimer = null;
+  window.lrlCitySearch = function () {
+    clearTimeout(cityTimer);
+    cityTimer = setTimeout(function () {
+      var q = val('lrlPlace');
+      var box = $('lrlCityList');
+      var csel = $('lrlCountry');
+      if (!box) return;
+      if (q.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      box.innerHTML = '<div class="lrl-cityitem muted">ప్రపంచ స్థానాల జాబితాలో వెతుకుతోంది…</div>';
+      searchPlaces(q, csel ? csel.value : 'IN').then(function (list) {
+        if (!list.length) {
+          box.innerHTML = '<div class="lrl-cityitem muted">సరిపోయే ప్రదేశాలు కనుగొనబడలేదు. వేరే పదంతో ప్రయత్నించండి.</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (p, i) {
+          return '<div class="lrl-cityitem" data-ci="' + i + '">' + esc(placeLabel(p)) + '</div>';
+        }).join('');
+        box.__list = list;
+        Array.prototype.forEach.call(box.querySelectorAll('.lrl-cityitem[data-ci]'), function (el) {
+          el.onclick = function () { lrlCityPick(parseInt(el.getAttribute('data-ci'), 10)); };
+        });
+      }).catch(function () {
+        box.innerHTML = '<div class="lrl-cityitem muted">అంతర్జాల సంబంధ లోపం. మళ్లీ ప్రయత్నించండి.</div>';
+      });
+    }, 350);
+  };
+
+  window.lrlCityPick = function (i) {
+    var box = $('lrlCityList');
+    var p = box && box.__list ? box.__list[i] : null;
+    if (!p) return;
+    if ($('lrlPlace')) $('lrlPlace').value = placeLabel(p);
+    if ($('lrlLat')) $('lrlLat').value = Number(p.latitude).toFixed(4);
+    if ($('lrlLon')) $('lrlLon').value = Number(p.longitude).toFixed(4);
+    if ($('lrlTz')) $('lrlTz').value = offsetFor(p);
+    var csel = $('lrlCountry');
+    if (csel && p.country_code) {
+      var cc = String(p.country_code).toUpperCase();
+      if (Array.prototype.some.call(csel.options, function (o) { return o.value === cc; })) csel.value = cc;
+    }
+    box.innerHTML = '';
+    box.style.display = 'none';
+  };
+
+  /* +5.5 for Asia/Kolkata, +0 for Europe/London, -5 for America/New_York */
+  function tzOffsetOf(zone) {
+    try {
+      var d = new Date();
+      var s = d.toLocaleString('en-US', { timeZone: zone, hour12: false });
+      var local = new Date(s);
+      return Math.round(((local.getTime() - d.getTime()) / 3600000) * 4) / 4;
+    } catch (e) { return null; }
+  }
+
+  window.lrlNextBirth = function () {
     var dob = val('lrlDob'), tob = val('lrlTob'), place = val('lrlPlace');
     var csel = $('lrlCountry');
     var ccode = csel ? csel.value : 'IN';
-    var cname = countryName(ccode);
     if (!dob) { err('జన్మ తేదీ ఇవ్వండి.'); return; }
     if (!tob) { err('జన్మ సమయం ఇవ్వండి.'); return; }
     if (place.length < 2) { err('గ్రామం / నగరం పేరు ఇవ్వండి.'); return; }
+    var lat = val('lrlLat'), lon = val('lrlLon'), tz = val('lrlTz');
+    if (!lat || isNaN(Number(lat))) { err('అక్షాంశం ఇవ్వండి.'); return; }
+    if (!lon || isNaN(Number(lon))) { err('రేఖాంశం ఇవ్వండి.'); return; }
+    if (!tz || isNaN(Number(tz))) { err('టైమ్ జోన్ ఇవ్వండి.'); return; }
+    ST.dob = dob; ST.tob = tob; ST.place = place;
+    ST.country = ccode; ST.lat = lat; ST.lon = lon; ST.tz = tz;
+    err('');
+    ST.step = 'confirm';
+    render();
+  };
+
+  /* opening offer: ₹5000 to every visitor who joins before 12 Dec 2026 */
+  function welcomeBonus() {
+    try {
+      var p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+      if (p.welcomeBonus) return 0;
+      var cutoff = new Date('2026-12-12T23:59:59+05:30').getTime();
+      if (Date.now() > cutoff) return 0;
+      if (typeof creditWallet !== 'function') return 0;
+      creditWallet(5000, { gateway: 'offer', note: 'ప్రారంభ బహుమతి ₹5000 (12-12-2026 వరకు)' });
+      p = (typeof profLoad === 'function') ? (profLoad() || {}) : p;
+      p.welcomeBonus = true;
+      p.welcomeBonusAt = new Date().toISOString();
+      if (typeof profSave === 'function') profSave(p);
+      if (typeof fillAstroTopbar === 'function') { try { fillAstroTopbar(); } catch (e) { } }
+      return 5000;
+    } catch (e) { return 0; }
+  }
+
+  window.lrlSave = function () {
+    var dob = ST.dob, tob = ST.tob, place = ST.place;
+    var ccode = ST.country || 'IN';
+    var cname = countryName(ccode);
+    if (!dob || !tob || !place) { err('వివరాలు మిస్ అయ్యాయి — వెనుకకు వెళ్లి సరిచేయండి.'); return; }
     err(''); busy(true);
     post('/visitor/register', {
       name: ST.name, mobile: ST.mobile,
-      birth: { dob: dob, tob: tob, place: place, country: cname, countryCode: ccode }
+      birth: { dob: dob, tob: tob, place: place, country: cname, countryCode: ccode,
+               lat: ST.lat, lon: ST.lon, tz: ST.tz }
     }).then(function (x) {
       busy(false);
       if (x.s !== 200) { err((x.d && x.d.error) || 'సేవ్ కాలేదు.'); return; }
       finish(x.d);
+      var bonus = welcomeBonus();
+      if (bonus > 0) {
+        setTimeout(function () {
+          if (typeof panelMsg === 'function') {
+            try { panelMsg('స్వాగతం! మీ వాలెట్‌కు ₹' + bonus + ' జోడించాం — ఈ ఆఫర్ 12-12-2026 వరకు మాత్రమే.'); } catch (e) { }
+          }
+        }, 700);
+      }
     }).catch(function () { busy(false); err('సర్వర్‌కు కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.'); });
   };
   window.lrlLogin = function () {
@@ -12006,6 +12402,9 @@ body.lrl-locked{overflow:hidden}
       p.place = d.birth.place || p.place || '';
       p.country = d.birth.country || p.country || '';
       p.countryCode = d.birth.countryCode || p.countryCode || '';
+      p.lat = d.birth.lat || p.lat || '';
+      p.lon = d.birth.lon || p.lon || '';
+      p.tz = d.birth.tz || p.tz || '';
     }
     if (typeof profSave === 'function') profSave(p);
     try { localStorage.setItem('lrAuthUser', JSON.stringify({ name: p.name, mobile: p.mobile })); } catch (e) { }
@@ -12044,6 +12443,9 @@ body.lrl-locked{overflow:hidden}
           p.place = d.birth.place || p.place;
           p.country = d.birth.country || p.country;
           p.countryCode = d.birth.countryCode || p.countryCode;
+          p.lat = d.birth.lat || p.lat;
+          p.lon = d.birth.lon || p.lon;
+          p.tz = d.birth.tz || p.tz;
         }
         if (typeof profSave === 'function') profSave(p);
         if (typeof renderAuth === 'function') renderAuth();
