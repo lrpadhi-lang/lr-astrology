@@ -11439,7 +11439,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
+console.info('LR Jyothishkulu build v2026.12.07-2 visitor — splash home');
 </script>
 
 <script>
@@ -11688,6 +11688,20 @@ console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
  text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
 #lrl .lrl-row{display:flex;gap:10px}
 #lrl .lrl-row > div{flex:1}
+#lrl .lrl-card.lrl-home .lrl-body{padding-top:34px}
+#lrl .lrl-card.lrl-home{justify-content:flex-start}
+#lrl .lrl-splash{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 0 20px}
+#lrl .lrl-sun{position:relative;width:136px;height:136px;display:flex;align-items:center;justify-content:center}
+#lrl .lrl-rays{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;animation:lrlSpin 26s linear infinite}
+@keyframes lrlSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#lrl .lrl-disc{position:relative;width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 32% 26%,#fffdf7 0%,#ffe9c7 40%,#fcd34d 74%,#f59e0b 100%);
+ border:2px solid #d97706;color:#8f1616;font-family:'Italianno','Brush Script MT',cursive;font-size:2.5rem;font-weight:700;
+ padding-bottom:4px;box-shadow:inset 0 -2px 5px rgba(180,83,9,.3),inset 0 2px 3px rgba(255,255,255,.9),
+ 0 0 0 3px rgba(254,240,138,.5),0 6px 16px rgba(217,119,6,.26)}
+#lrl .lrl-title{font-family:'Italianno','Brush Script MT',cursive;font-size:46px;line-height:1.05;color:#0c4a6e;margin-top:4px}
+#lrl .lrl-tag{font-size:13px;letter-spacing:.5px;color:#8b5e3c;margin-bottom:2px}
+@media (prefers-reduced-motion: reduce){#lrl .lrl-rays{animation:none}}
 </style>
 
 <div id="lrl" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Login">
@@ -11752,7 +11766,14 @@ console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
 
     if (ST.step === 'home') {
       var pv = (typeof profLoad === 'function') ? profLoad() : null;
-      h += '<h2>స్వాగతం</h2>'
+      h += '<div class="lrl-splash">'
+        +   '<div class="lrl-sun"><svg class="lrl-rays" viewBox="0 0 100 100" aria-hidden="true">'
+        +     '<g fill="none" stroke="#b45309" stroke-linecap="round" opacity="0.92"><line x1="50" y1="12" x2="50" y2="1" stroke-width="3.4"/><line x1="61.7" y1="13.9" x2="63.9" y2="7.2" stroke-width="3"/><line x1="72.3" y1="19.3" x2="78.8" y2="10.4" stroke-width="3.4"/><line x1="80.7" y1="27.7" x2="86.4" y2="23.5" stroke-width="3"/><line x1="86.1" y1="38.3" x2="96.6" y2="34.9" stroke-width="3.4"/><line x1="88" y1="50" x2="95" y2="50" stroke-width="3"/><line x1="86.1" y1="61.7" x2="96.6" y2="65.1" stroke-width="3.4"/><line x1="80.7" y1="72.3" x2="86.4" y2="76.5" stroke-width="3"/><line x1="72.3" y1="80.7" x2="78.8" y2="89.6" stroke-width="3.4"/><line x1="61.7" y1="86.1" x2="63.9" y2="92.8" stroke-width="3"/><line x1="50" y1="88" x2="50" y2="99" stroke-width="3.4"/><line x1="38.3" y1="86.1" x2="36.1" y2="92.8" stroke-width="3"/><line x1="27.7" y1="80.7" x2="21.2" y2="89.6" stroke-width="3.4"/><line x1="19.3" y1="72.3" x2="13.6" y2="76.5" stroke-width="3"/><line x1="13.9" y1="61.7" x2="3.4" y2="65.1" stroke-width="3.4"/><line x1="12" y1="50" x2="5" y2="50" stroke-width="3"/><line x1="13.9" y1="38.3" x2="3.4" y2="34.9" stroke-width="3.4"/><line x1="19.3" y1="27.7" x2="13.6" y2="23.5" stroke-width="3"/><line x1="27.7" y1="19.3" x2="21.2" y2="10.4" stroke-width="3.4"/><line x1="38.3" y1="13.9" x2="36.1" y2="7.2" stroke-width="3"/></g>'
+        +   '</svg><div class="lrl-disc">LR</div></div>'
+        +   '<div class="lrl-title">LR Astrology</div>'
+        +   '<div class="lrl-tag">వేద జ్యోతిష్య వేదిక</div>'
+        + '</div>'
+        + '<h2>స్వాగతం</h2>'
         + (pv && pv.vid
             ? '<div class="lrl-pw" style="margin:0 0 14px;border-style:solid"><div class="lrl-sub" style="margin:0">మీ విజిటర్ ID</div>'
               + '<div class="big" style="font-size:24px">' + esc(pv.vid) + '</div>'
@@ -11765,7 +11786,7 @@ console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
         + '<button type="button" class="lrl-opt" onclick="lrlGo(\'old\')">'
         +   '<span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></span><span><b>పాత విజిటర్</b>'
         +   '<span>ముందే నమోదు చేసుకున్నారా? పేరు, మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి.</span></span></button>'
-        + '<button type="button" class="lrl-link" onclick="lrlGo(\'help\')">నా పాస్‌వర్డ్ మర్చిపోయాను</button>';
+        ;
     }
 
     if (ST.step === 'new') {
@@ -11818,6 +11839,11 @@ console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
     }
 
     b.innerHTML = h;
+    var card = document.querySelector('#lrl .lrl-card');
+    var head = document.querySelector('#lrl .lrl-head');
+    var isHome = (ST.step === 'home');
+    if (card) card.classList.toggle('lrl-home', isHome);
+    if (head) head.style.display = isHome ? 'none' : 'flex';
   }
 
   function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
@@ -11921,6 +11947,7 @@ console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
     if (typeof renderAuth === 'function') renderAuth();
     prefillBirth(d.birth || p);
     lrlClose();
+    try { if (typeof showPage === 'function') showPage('astrologersPage'); } catch (e) { }
     var first = String(p.name || '').split(' ')[0];
     var idTxt = p.vid ? (' · ID ' + p.vid) : '';
     if (typeof panelMsg === 'function') { try { panelMsg('Namaskaram, ' + first + idTxt); } catch (e) { } }
@@ -11954,10 +11981,19 @@ console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
       }).catch(function () { });
   };
 
-  document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () { try { lrlRefresh(); } catch (e) { } }, 400);
-  });
-  if (document.readyState !== 'loading') { setTimeout(function () { try { lrlRefresh(); } catch (e) { } }, 400); }
+  function bootLogin() {
+    var t = getTok();
+    var signedIn = !!(t && t.token && t.exp && t.exp * 1000 > Date.now());
+    if (signedIn) {
+      try { lrlRefresh(); } catch (e) { }
+      try { if (typeof showPage === 'function') showPage('astrologersPage'); } catch (e) { }
+      return;
+    }
+    try { lrlOpen(); } catch (e) { }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(bootLogin, 350); });
+  if (document.readyState !== 'loading') { setTimeout(bootLogin, 350); }
 })();
 </script>
 
