@@ -142,6 +142,7 @@ input.i::placeholder{color:#a08a72}
     <section class="screen" id="scr-astro"></section>
     <section class="screen" id="scr-tx"></section>
     <section class="screen" id="scr-orders"></section>
+    <section class="screen" id="scr-visitors"></section>
   </main>
 
   <nav id="tabs"></nav>
@@ -257,6 +258,7 @@ function applySession(d){
   S.unlocked = true;
   S.screen = S.sections[0] || 'home';
   if(d.role === 'owner') S.ownerSet = true;
+  S.visitors = null;
   render();
   if(S.role === 'owner') refreshAccounts();
 }
@@ -278,6 +280,50 @@ function purgeLegacySecrets(){
       lsSet(KEY.managers, list.map(function(m){ return { section: m.section, name: m.name }; }));
     }
   }catch(e){}
+}
+
+function renderVisitors(){
+  var el = document.getElementById('scr-visitors');
+  if(!el) return;
+  var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Visitors</h1>'
+    + '<button class="btn sm ghost" id="v-refresh">Refresh</button></div>';
+
+  if(!S.visitors){
+    html += '<div class="card"><p class="muted" style="margin:0">Loading…</p></div>';
+    if(!S.visitorsLoading) loadVisitors();
+  } else if(!S.visitors.length){
+    html += '<div class="card"><p class="muted" style="margin:0">No visitor has signed up yet.</p></div>';
+  } else {
+    html += '<div class="card"><div class="muted" style="font-size:14px;margin-bottom:8px">'
+      + S.visitors.length + ' visitor' + (S.visitors.length === 1 ? '' : 's')
+      + ' · they sign in with their mobile number</div>';
+    html += S.visitors.map(function(v){
+      var b = v.birth || {};
+      return '<div style="padding:10px 0;border-bottom:1px dashed rgba(233,209,168,.9)">'
+        + '<div class="idbox" style="font-size:16px">' + esc(v.vid || '—') + '</div>'
+        + '<div style="font-weight:700;color:var(--sand);font-size:17px">' + esc(v.name || '—') + '</div>'
+        + '<div class="muted" style="font-size:14px">' + esc(v.mobile || '') + '</div>'
+        + '<div class="muted" style="font-size:13px;line-height:1.5">'
+        +   (b.dob ? 'జన్మ తేదీ: ' + esc(b.dob) + (b.tob ? ' · ' + esc(b.tob) : '') + '<br>' : '')
+        +   (b.place ? 'జన్మ స్థలం: ' + esc(b.place) + '<br>' : '')
+        +   (v.createdAt ? 'Joined ' + fmtDT(v.createdAt) : '')
+        + '</div></div>';
+    }).join('');
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function loadVisitors(){
+  S.visitorsLoading = true;
+  authFetch('/visitor/list')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      S.visitorsLoading = false;
+      S.visitors = (d && d.visitors) ? d.visitors : [];
+      render();
+    })
+    .catch(function(){ S.visitorsLoading = false; S.visitors = []; render(); });
 }
 
 function boot(){
@@ -380,10 +426,11 @@ var toastEl = document.getElementById('toast');
 var whoEl = document.getElementById('who');
 
 var TABS = [
-  {id:'home',   n:'Home'},
-  {id:'astro',  n:'Astrologers'},
-  {id:'tx',     n:'Transactions'},
-  {id:'orders', n:'Orders'}
+  {id:'home',     n:'Home'},
+  {id:'astro',    n:'Astrologers'},
+  {id:'tx',       n:'Transactions'},
+  {id:'orders',   n:'Orders'},
+  {id:'visitors', n:'Visitors', ownerOnly: true}
 ];
 
 var toastTimer = null;
@@ -401,7 +448,10 @@ function showOnly(id){
 function renderTabs(){
   if(!S.unlocked){ tabsEl.classList.remove('on'); tabsEl.innerHTML = ''; return; }
   tabsEl.classList.add('on');
-  var allowed = TABS.filter(function(tb){ return S.sections.indexOf(tb.id) >= 0; });
+  var allowed = TABS.filter(function(tb){
+    if(tb.ownerOnly) return S.role === 'owner';
+    return S.sections.indexOf(tb.id) >= 0;
+  });
   tabsEl.innerHTML = allowed.map(function(tb){
     return '<button data-tab="'+tb.id+'" class="'+(S.screen===tb.id?'act':'')+'">'+tb.n+'</button>';
   }).join('');
@@ -416,8 +466,10 @@ function render(){
 
   if(!S.unlocked){ renderGate(); }
   else {
-    if(S.sections.indexOf(S.screen) < 0) S.screen = S.sections[0] || 'home';
-    renderHome(); renderAstro(); renderTx(); renderOrders();
+    if(S.sections.indexOf(S.screen) < 0 && !(S.role === 'owner' && S.screen === 'visitors')){
+      S.screen = S.sections[0] || 'home';
+    }
+    renderHome(); renderAstro(); renderTx(); renderOrders(); renderVisitors();
     showOnly(S.screen);
   }
   renderTabs();
@@ -795,7 +847,7 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],#g-go,#g-retry,#e-save,#m-save,#lockBtn') : null;
+    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn') : null;
   if(!el) return;
 
   if(el.id === 'lockBtn'){
@@ -852,6 +904,7 @@ document.addEventListener('click', function(ev){
     return;
   }
 
+  if(el.id === 'v-refresh'){ S.visitors = null; render(); return; }
   if(el.hasAttribute('data-mgr')){ managerSheet(el.getAttribute('data-mgr')); return; }
   if(el.hasAttribute('data-mgr-del')){
     var delSec = el.getAttribute('data-mgr-del');
@@ -982,7 +1035,7 @@ document.addEventListener('click', function(ev){
 
 boot();
 })();
-console.info('LR Astrology build v2026.12.06-1 admin — worker auth');
+console.info('LR Astrology build v2026.12.07-1 admin — visitors room');
 </script>
 </body>
 </html>

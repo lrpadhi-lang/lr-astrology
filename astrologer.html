@@ -145,6 +145,37 @@ input.i::placeholder{color:#a08a72}
 .notif{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed rgba(233,209,168,.9)}
 .notif:last-child{border-bottom:0}
 .notif .unread{width:8px;height:8px;border-radius:50%;background:var(--kumkum);flex:0 0 8px;margin-top:8px}
+
+/* ---------- orders: card layout ---------- */
+.ord-card{background:#fffaf1;border:1px solid var(--wheat);border-radius:14px;padding:14px;margin-bottom:12px}
+.ord-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ord-chip{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700}
+.ord-chip.new{background:rgba(37,99,235,.10);color:#2563eb}
+.ord-chip.done{background:rgba(31,111,67,.12);color:var(--green)}
+.ord-chip.cancel{background:rgba(111,74,46,.12);color:var(--sand2)}
+.ord-chip.missed{background:rgba(179,34,31,.12);color:var(--kumkum)}
+.ord-spacer{flex:1}
+.ord-ico{border:0;background:transparent;color:#c9a9a0;font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
+.ord-head{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid rgba(233,209,168,.9)}
+.ord-av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--sand);color:var(--cream);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.ord-name{font-weight:700;color:var(--sand);font-size:16px}
+.ord-id{font-size:13px;color:var(--sand2)}
+.ord-amt{margin-left:auto;font-size:18px;font-weight:700;color:var(--sand);white-space:nowrap}
+.ord-date{font-size:14px;color:var(--sand2);margin:8px 0 12px}
+.ord-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.ord-tbl td{padding:3px 0;vertical-align:top}
+.ord-tbl td.k{color:var(--sand2);width:44%}
+.ord-tbl td.c{width:14px;color:var(--sand2)}
+.ord-tbl td.v{color:var(--sand);font-weight:600}
+.ord-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ord-acts .btn{flex:1 1 auto;font-size:15px;padding:10px 12px}
+.ord-note{margin-top:10px;font-size:14px;line-height:1.5}
+.ord-note b{display:block;color:var(--kumkum);font-weight:700}
+.ord-note i{color:#b45309;font-style:italic}
+.ord-timer{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold);border-radius:10px;
+  padding:6px 12px;color:#b45309;font-weight:700;font-size:15px;margin-top:8px}
+.ord-foot{text-align:center;font-size:13px;color:var(--sand2);margin-top:10px}
 </style>
 </head>
 <body>
@@ -1264,42 +1295,107 @@ function orderRow(o){
 /* =========================================================
    orders / wallet / notifs / profile
    ========================================================= */
+function orderEnd(o){
+  var st = new Date(o.start);
+  return new Date(st.getTime() + (Number(o.seconds)||0)*1000);
+}
+function ordClock(d){ return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function ordChip(status){
+  if(status === 'done') return '<span class="ord-chip done">పూర్తయింది ✓</span>';
+  if(status === 'cancelled') return '<span class="ord-chip cancel">రద్దు</span>';
+  if(status === 'missed') return '<span class="ord-chip missed">తప్పిపోయింది</span>';
+  return '<span class="ord-chip new">కొత్తది</span>';
+}
+function orderCard(o){
+  var name = o.customerName || 'కస్టమర్';
+  var mins = Math.max(0, Math.round((Number(o.seconds)||0)/60*10)/10);
+  var rate = mins > 0 ? Math.round((Number(o.amount)||0)/mins) : (Number(S.astro && S.astro.fee)||0);
+  var st = new Date(o.start), en = orderEnd(o);
+  var shortId = String(o.id||'').replace(/\D/g,'').slice(-12) || '—';
+  var rows = [
+    ['పేరు', name],
+    ['పుట్టిన తేదీ', o.customerDob || '—'],
+    ['నిడివి', mins + ' నిమిషాలు (' + ordClock(st) + '–' + ordClock(en) + ')'],
+    ['రేటు', rupee(rate) + '/నిమిషం'],
+    ['ఆఫర్', o.offer || '—'],
+    ['జన్మ స్థలం', o.customerPob || '—']
+  ];
+  return '<div class="ord-card">'
+    + '<div class="ord-top">' + ordChip(o.status)
+    +   '<span class="ord-spacer"></span>'
+    +   '<button class="ord-ico" data-copy="' + esc(name) + '" title="పేరు కాపీ">&#128203;</button>'
+    + '</div>'
+    + '<div class="ord-head">'
+    +   '<div class="ord-av">' + esc(String((S.astro && S.astro.name) || 'L').charAt(0)) + '</div>'
+    +   '<div><div class="ord-name">' + esc((S.astro && S.astro.name) || 'LR') + '</div>'
+    +   '<div class="ord-id">#' + esc(shortId) + '</div></div>'
+    +   '<div class="ord-amt">' + rupee(o.amount) + '</div>'
+    + '</div>'
+    + '<div class="ord-date">' + esc(fmtDT(o.start)) + '</div>'
+    + '<table class="ord-tbl">'
+    +   rows.map(function(r){
+          return '<tr><td class="k">' + esc(r[0]) + '</td><td class="c">:</td><td class="v">' + esc(r[1]) + '</td></tr>';
+        }).join('')
+    + '</table>'
+    + '<div class="ord-acts">'
+    +   '<button class="btn sm ghost" data-ordchat="' + esc(o.customerId||'') + '" data-ordname="' + esc(name) + '">సూచన చెప్పండి</button>'
+    +   (o.customerMobile
+          ? '<button class="btn sm" data-ordcall="' + esc(o.customerMobile) + '">కాల్ చేయండి</button>'
+          : '')
+    + '</div>'
+    + (o.status === 'cancelled'
+        ? '<div class="ord-note"><b>రీఫండ్</b><i>ఈ సెషన్ రద్దు అయింది — కస్టమర్‌కు తిరిగి జమ అవుతుంది.</i></div>'
+        : '')
+    + (o.status === 'done' && o.type === 'chat'
+        ? '<div class="ord-note"><b>ఎమర్జెన్సీ సెషన్</b>'
+          + '<i>**చాట్ ఇంకా తెరిచి ఉంది — మిగిలిన ప్రశ్నలకు జవాబు చెప్పండి.**</i>'
+          + '<div><span class="ord-timer">⏱ 24:00</span></div></div>'
+        : '')
+    + '</div>';
+}
+
 function renderOrders(){
   var el = document.getElementById('scr-orders');
   var tab = S.orderTab || 'chat';
-  var tabs = [['wait','వెయిట్‌లిస్ట్'],['chat','చాట్'],['call','కాల్'],['mall','ఆస్ట్రోమాల్']];
+  var tabs = [['wait','వెయిట్‌లిస్ట్'],['chat','చాట్'],['call','కాల్']];
 
-  var html = '<div class="row" style="gap:8px;margin-bottom:10px">'
+  var html = '<div class="row" style="gap:8px;margin-bottom:12px">'
     + tabs.map(function(t){
         return '<button class="btn sm ' + (tab===t[0]?'':'ghost') + '" data-ordertab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
 
   var cutoff = Date.now() - 3*86400000;
   var all = myOrders().filter(function(o){ return new Date(o.start).getTime() >= cutoff; });
-  var list = all.filter(function(o){
-    if(tab === 'call') return o.type === 'call';
-    if(tab === 'chat') return o.type === 'chat';
-    return false;
-  }).slice().reverse();
 
-  if(tab === 'wait' || tab === 'mall'){
-    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">'
-      + (tab === 'wait' ? 'వెయిట్‌లిస్ట్‌లో ఎవరూ లేరు.' : 'ఆస్ట్రోమాల్‌లో ఇంకా ఆర్డర్లు లేవు.')
-      + '</p></div>';
-  } else if(!list.length){
-    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">గత 3 రోజుల్లో ఆర్డర్లు లేవు.</p></div>';
+  if(tab === 'wait'){
+    var reqs = (lsGet('lrConsultRequests', []) || []).filter(function(r){
+      return r && (!r.astrologerId || r.astrologerId === (S.astro && S.astro.id));
+    });
+    if(!reqs.length){
+      html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">వెయిట్‌లిస్ట్‌లో ఎవరూ లేరు.</p></div>';
+    } else {
+      html += reqs.slice().reverse().slice(0,30).map(function(r){
+        return '<div class="ord-card"><div class="ord-top"><span class="ord-chip new">వెయిటింగ్</span></div>'
+          + '<div class="ord-head"><div class="ord-av">' + esc(String(r.name||'C').charAt(0)) + '</div>'
+          + '<div><div class="ord-name">' + esc(r.name || 'కస్టమర్') + '</div>'
+          + '<div class="ord-id">' + esc(fmtDT(r.at)) + '</div></div></div>'
+          + '<div class="ord-acts">'
+          +   '<button class="btn sm ghost" data-ordchat="" data-ordname="' + esc(r.name||'') + '">చాట్</button>'
+          +   (r.mobile ? '<button class="btn sm" data-ordcall="' + esc(r.mobile) + '">కాల్ చేయండి</button>' : '')
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
   } else {
-    html += '<div class="card">' + list.map(function(o){
-      var cust = (o.customerName || (CUSTOMERS.filter(function(x){return x.id===o.customerId;})[0]||{}).name || 'కస్టమర్');
-      return '<div class="stat"><span class="k">'
-        + '<b style="color:var(--sand)">'+esc(cust)+'</b>'
-        + '<span style="font-size:13px">'+esc(fmtDT(o.start))+' · నిడివి '+mmss(o.seconds)+'</span><br>'
-        + '<span style="font-size:13px">మొత్తం '+rupee(o.amount)+' · కమిషన్ '+rupee(o.commission)+'</span></span>'
-        + '<span class="v">'+rupee(o.astrologerShare)+'<br>'+statusChip(o.status)+'</span></div>';
-    }).join('') + '</div>';
+    var list = all.filter(function(o){ return o.type === tab; }).slice().reverse();
+    if(!list.length){
+      html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">గత 3 రోజుల్లో ఆర్డర్లు లేవు.</p></div>';
+    } else {
+      html += list.slice(0, 30).map(orderCard).join('');
+    }
   }
 
-  html += '<div class="muted" style="text-align:center;font-size:13px;margin-top:8px">గత 3 రోజుల డేటా మాత్రమే చూపబడుతుంది.</div>';
+  html += '<div class="ord-foot">గత 3 రోజుల డేటా మాత్రమే చూపబడుతుంది</div>';
   el.innerHTML = html;
 }
 
@@ -1936,12 +2032,28 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-chatsend,#btn-chatclose') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-copy],[data-ordchat],[data-ordcall],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-chatsend,#btn-chatclose') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
 
   if(el.hasAttribute('data-ordertab')){ S.orderTab = el.getAttribute('data-ordertab'); render(); return; }
+  if(el.hasAttribute('data-copy')){
+    try{ navigator.clipboard.writeText(el.getAttribute('data-copy')); toast('కాపీ అయింది'); }catch(e){ toast('కాపీ కాలేదు'); }
+    return;
+  }
+  if(el.hasAttribute('data-ordchat')){
+    var cid = el.getAttribute('data-ordchat') || ('c_' + Date.now());
+    var cname = el.getAttribute('data-ordname') || 'కస్టమర్';
+    try{ openChatPanel(cid, cname, '', {}); }catch(e){ toast('చాట్ తెరవలేకపోయింది'); }
+    return;
+  }
+  if(el.hasAttribute('data-ordcall')){
+    var num = String(el.getAttribute('data-ordcall') || '').replace(/\D/g, '');
+    if(num.length < 10){ toast('ఈ కస్టమర్ నంబర్ అందుబాటులో లేదు'); return; }
+    try{ window.location.href = 'tel:+91' + num.slice(-10); }catch(e){ toast('కాల్ మొదలుపెట్టలేకపోయింది'); }
+    return;
+  }
   if(el.id === 'btn-chatsend'){ chatSend(); return; }
   if(el.id === 'btn-chatclose'){ closeChatPanel(); return; }
   if(el.id === 'btn-accept'){ acceptCall(); return; }
@@ -2088,7 +2200,7 @@ document.addEventListener('change', function(ev){
 initConsultCursor();
 render();
 })();
-console.info('LR Astrology build v2026.12.06-1 astrologer — worker auth');
+console.info('LR Astrology build v2026.12.06-2 astrologer — orders screen');
 </script>
 </body>
 </html>

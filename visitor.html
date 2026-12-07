@@ -4131,6 +4131,71 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 </script>
 
 <script>
+ /* ---------- session ----------
+    Every worker call from this page carries a signed guest token. The visitor
+    page cannot reach the registry write or the account routes at all. */
+ const GUEST_KEY = 'lrGuestToken';
+ const __rawFetch = window.fetch.bind(window);
+ let guestPromise = null;
+
+ function guestStored() {
+ try { return JSON.parse(localStorage.getItem(GUEST_KEY) || 'null'); } catch (e) { return null; }
+ }
+ function workerBaseList() {
+ const out = ['https://lr-call.lrpadhi.workers.dev'];
+ try { const s = getSettings(); if (s && s.callUrl) out.push(String(s.callUrl).replace(/\/+$/, '')); } catch (e) {}
+ return out;
+ }
+ function isWorkerUrl(url) {
+ if (!url) return false;
+ return workerBaseList().some(function (b) { return b && url.indexOf(b) === 0; });
+ }
+ function guestTokenNow() {
+ const t = guestStored();
+ if (t && t.token && t.exp && t.exp * 1000 > Date.now() + 60000) return t.token;
+ return '';
+ }
+ function getGuestToken() {
+ const have = guestTokenNow();
+ if (have) return Promise.resolve(have);
+ if (guestPromise) return guestPromise;
+ const list = workerBaseList();
+ const base = list[list.length - 1];
+ guestPromise = __rawFetch(base + '/auth/guest', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: '{}'
+ }).then(function (r) { return r.json(); }).then(function (d) {
+ guestPromise = null;
+ if (!d || !d.token) return '';
+ try { localStorage.setItem(GUEST_KEY, JSON.stringify({ token: d.token, exp: d.exp })); } catch (e) {}
+ return d.token;
+ }).catch(function () { guestPromise = null; return ''; });
+ return guestPromise;
+ }
+ /* a signed-in visitor's own token wins over the anonymous guest one */
+ function workerAuthToken() {
+ var v = null;
+ try { v = JSON.parse(localStorage.getItem('lrVisitorToken') || 'null'); } catch (e) { v = null; }
+ if (v && v.token && v.exp && v.exp * 1000 > Date.now() + 60000) return Promise.resolve(v.token);
+ return getGuestToken();
+ }
+
+ window.fetch = function (input, init) {
+ const url = (typeof input === 'string') ? input : ((input && input.url) || '');
+ if (!isWorkerUrl(url) || url.indexOf('/auth/') !== -1) return __rawFetch(input, init);
+ return workerAuthToken().then(function (tok) {
+ init = init || {};
+ const h = new Headers(init.headers || {});
+ if (tok && !h.has('Authorization')) h.set('Authorization', 'Bearer ' + tok);
+ init.headers = h;
+ return __rawFetch(input, init).then(function (r) {
+ if (r.status === 401) { try { localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+ return r;
+ });
+ });
+ };
+
  const RASI_FULL = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
  const NAK_NAMES = [
  "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Arudra", "Punarvasu", "Pushyami", "Ashlesha",
@@ -7917,6 +7982,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  function doLogout() { }
 
  function handleHeaderAuth() {
+ var p = profLoad();
+ if (p && p.name) { openProfile(); return; }
+ if (typeof lrlOpen === 'function') { lrlOpen(); return; }
  openProfile();
  }
 
@@ -8383,6 +8451,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  authUser = null;
  try { localStorage.removeItem('lrAuthUser'); } catch (e) { }
+ try { localStorage.removeItem('lrVisitorToken'); } catch (e) { }
 
  profSetSession(false);
 
@@ -9674,63 +9743,6 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  panelMsg('ప్యానెల్ మూసివేయబడింది');
  }
 
- /* ---------- session ----------
-    Every worker call from this page carries a signed guest token. The visitor
-    page cannot reach the registry write or the account routes at all. */
- const GUEST_KEY = 'lrGuestToken';
- const __rawFetch = window.fetch.bind(window);
- let guestPromise = null;
-
- function guestStored() {
- try { return JSON.parse(localStorage.getItem(GUEST_KEY) || 'null'); } catch (e) { return null; }
- }
- function workerBaseList() {
- const out = ['https://lr-call.lrpadhi.workers.dev'];
- try { const s = getSettings(); if (s && s.callUrl) out.push(String(s.callUrl).replace(/\/+$/, '')); } catch (e) {}
- return out;
- }
- function isWorkerUrl(url) {
- if (!url) return false;
- return workerBaseList().some(function (b) { return b && url.indexOf(b) === 0; });
- }
- function guestTokenNow() {
- const t = guestStored();
- if (t && t.token && t.exp && t.exp * 1000 > Date.now() + 60000) return t.token;
- return '';
- }
- function getGuestToken() {
- const have = guestTokenNow();
- if (have) return Promise.resolve(have);
- if (guestPromise) return guestPromise;
- const list = workerBaseList();
- const base = list[list.length - 1];
- guestPromise = __rawFetch(base + '/auth/guest', {
- method: 'POST',
- headers: { 'Content-Type': 'application/json' },
- body: '{}'
- }).then(function (r) { return r.json(); }).then(function (d) {
- guestPromise = null;
- if (!d || !d.token) return '';
- try { localStorage.setItem(GUEST_KEY, JSON.stringify({ token: d.token, exp: d.exp })); } catch (e) {}
- return d.token;
- }).catch(function () { guestPromise = null; return ''; });
- return guestPromise;
- }
- window.fetch = function (input, init) {
- const url = (typeof input === 'string') ? input : ((input && input.url) || '');
- if (!isWorkerUrl(url) || url.indexOf('/auth/') !== -1) return __rawFetch(input, init);
- return getGuestToken().then(function (tok) {
- init = init || {};
- const h = new Headers(init.headers || {});
- if (tok) h.set('Authorization', 'Bearer ' + tok);
- init.headers = h;
- return __rawFetch(input, init).then(function (r) {
- if (r.status === 401) { try { localStorage.removeItem(GUEST_KEY); } catch (e) {} }
- return r;
- });
- });
- };
-
  // ---------- call signalling (worker) ----------
  let callChannel = '';
  let callId = '';
@@ -10497,6 +10509,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     function ppOpen() {
         if (typeof closeDrawer === 'function') closeDrawer();
+        var _p = (typeof profLoad === 'function') ? profLoad() : null;
+        if (!(_p && _p.name) && typeof lrlOpen === 'function') { lrlOpen(); return; }
         const a = document.getElementById('astrologersPage');
         ppPrevDisplay = a ? (a.style.display || 'none') : 'none';
         if (a) a.style.display = 'none';
@@ -11425,7 +11439,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.06-2 visitor — worker auth + sign out');
+console.info('LR Jyothishkulu build v2026.12.07-1 visitor — mobile login');
 </script>
 
 <script>
@@ -11631,6 +11645,320 @@ console.info('LR Jyothishkulu build v2026.12.06-2 visitor — worker auth + sign
   };
 })();
 
+</script>
+
+
+<style id="lrlStyle">
+#lrl{position:fixed;inset:0;z-index:400;display:none;align-items:flex-start;justify-content:center;
+ background:rgba(58,36,21,.55);padding:0;overflow-y:auto}
+#lrl.open{display:flex}
+#lrl .lrl-card{width:100%;max-width:480px;min-height:100%;background:#fdf7ec;
+ display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.25)}
+#lrl .lrl-head{display:flex;align-items:center;gap:10px;padding:14px 16px;
+ border-bottom:1px solid #e9d1a8;background:#fdf7ec;position:sticky;top:0;z-index:2}
+#lrl .lrl-brand{font-family:'Italianno','Segoe Script',cursive;font-size:26px;color:#6f4a2e;flex:1}
+#lrl .lrl-x{border:0;background:rgba(111,74,46,.12);color:#6f4a2e;width:34px;height:34px;
+ border-radius:50%;font-size:16px;line-height:1;cursor:pointer}
+#lrl .lrl-body{padding:18px 16px 28px;flex:1}
+#lrl h2{margin:0 0 6px;font-size:21px;color:#6f4a2e}
+#lrl p.lrl-sub{margin:0 0 16px;font-size:14.5px;line-height:1.55;color:#8b5e3c}
+#lrl .lrl-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+ background:#fffaf1;border:1px solid #e9d1a8;border-radius:14px;padding:14px;margin-bottom:12px;cursor:pointer}
+#lrl .lrl-opt:active{background:#f6ecd2}
+#lrl .lrl-opt .ico{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:flex;
+ align-items:center;justify-content:center;font-size:19px;background:rgba(179,34,31,.10);color:#b3221f}
+#lrl .lrl-opt b{display:block;font-size:16.5px;color:#6f4a2e;margin-bottom:2px}
+#lrl .lrl-opt span{font-size:13.5px;color:#8b5e3c;line-height:1.45}
+#lrl label{display:block;font-size:14.5px;font-weight:700;color:#6f4a2e;margin:14px 0 6px}
+#lrl input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid #e9d1a8;
+ background:#fffaf1;font-size:17px;font-family:inherit;color:#3a2415}
+#lrl input:focus{outline:2px solid #d97706;outline-offset:1px}
+#lrl .lrl-btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;
+ border-radius:12px;padding:14px;font-size:17px;font-weight:700;cursor:pointer;margin-top:18px;
+ background:linear-gradient(90deg,#8b5e3c,#6f4a2e);color:#fdf7ec;font-family:inherit}
+#lrl .lrl-btn:disabled{opacity:.6}
+#lrl .lrl-btn.ghost{background:rgba(111,74,46,.12);color:#6f4a2e;margin-top:10px}
+#lrl .lrl-pw{background:#fff;border:1px dashed #b3221f;border-radius:14px;padding:16px;text-align:center;margin:16px 0 4px}
+#lrl .lrl-pw .big{font-size:30px;letter-spacing:3px;font-weight:700;color:#b3221f;margin:6px 0}
+#lrl .lrl-note{font-size:13px;line-height:1.55;color:#8b5e3c;margin:12px 0 0}
+#lrl .lrl-err{display:none;margin-top:14px;padding:11px 13px;border-radius:10px;
+ background:rgba(179,34,31,.10);color:#b3221f;font-size:14px;line-height:1.45}
+#lrl .lrl-err.on{display:block}
+#lrl .lrl-link{display:block;text-align:center;margin-top:18px;font-size:14.5px;color:#b3221f;
+ text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
+#lrl .lrl-row{display:flex;gap:10px}
+#lrl .lrl-row > div{flex:1}
+</style>
+
+<div id="lrl" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Login">
+  <div class="lrl-card">
+    <div class="lrl-head">
+      <span class="lrl-brand">LR Astrology</span>
+      <button type="button" class="lrl-x" onclick="lrlClose()" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="lrl-body" id="lrlBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ST = { step: 'home', name: '', mobile: '', dob: '', tob: '', place: '', busy: false };
+  var TOKEN_KEY = 'lrVisitorToken';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function base() {
+    try {
+      var s = (typeof getSettings === 'function') ? getSettings() : {};
+      return String(s.callUrl || 'https://lr-call.lrpadhi.workers.dev').replace(/\/+$/, '');
+    } catch (e) { return 'https://lr-call.lrpadhi.workers.dev'; }
+  }
+  function passwordFor(m) { return 'vi' + String(m || '').replace(/\D/g, '').slice(-4); }
+  function getTok() { try { return JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); } catch (e) { return null; } }
+  function setTok(t, exp) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: t, exp: exp })); } catch (e) { } }
+  function clearTok() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) { } }
+  function deviceKey() { try { return localStorage.getItem('lrDeviceKey') || ''; } catch (e) { return ''; } }
+  function setDeviceKey(k) { try { if (k) localStorage.setItem('lrDeviceKey', k); } catch (e) { } }
+
+  function post(path, body) {
+    var h = { 'Content-Type': 'application/json' };
+    var t = getTok();
+    if (t && t.token) h.Authorization = 'Bearer ' + t.token;
+    return fetch(base() + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); });
+  }
+
+  function err(msg) {
+    var e = $('lrlErr');
+    if (!e) return;
+    e.textContent = msg || '';
+    e.className = 'lrl-err' + (msg ? ' on' : '');
+  }
+  function busy(on) {
+    ST.busy = !!on;
+    var b = $('lrlGo');
+    if (b) { b.disabled = !!on; b.textContent = on ? 'ఒక్క క్షణం…' : b.getAttribute('data-label'); }
+  }
+
+  function render() {
+    var b = $('lrlBody');
+    if (!b) return;
+    var h = '';
+
+    if (ST.step === 'home') {
+      var pv = (typeof profLoad === 'function') ? profLoad() : null;
+      h += '<h2>స్వాగతం</h2>'
+        + (pv && pv.vid
+            ? '<div class="lrl-pw" style="margin:0 0 14px;border-style:solid"><div class="lrl-sub" style="margin:0">మీ విజిటర్ ID</div>'
+              + '<div class="big" style="font-size:24px">' + esc(pv.vid) + '</div>'
+              + '<div class="lrl-sub" style="margin:0">' + esc(pv.name || '') + '</div></div>'
+            : '')
+        + '<p class="lrl-sub">మీరు ఈ వెబ్‌సైట్‌కు కొత్తగా వచ్చారా, లేక ముందే ఖాతా ఉందా? కింద ఒకటి ఎంచుకోండి.</p>'
+        + '<button type="button" class="lrl-opt" onclick="lrlGo(\'new\')">'
+        +   '<span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12"/><path d="M6 12h12"/></svg></span><span><b>కొత్త విజిటర్</b>'
+        +   '<span>మొదటిసారి వస్తున్నారా? పేరు, మొబైల్ నంబర్, జన్మ వివరాలు ఇవ్వండి.</span></span></button>'
+        + '<button type="button" class="lrl-opt" onclick="lrlGo(\'old\')">'
+        +   '<span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></span><span><b>పాత విజిటర్</b>'
+        +   '<span>ముందే నమోదు చేసుకున్నారా? పేరు, మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి.</span></span></button>'
+        + '<button type="button" class="lrl-link" onclick="lrlGo(\'help\')">నా పాస్‌వర్డ్ మర్చిపోయాను</button>';
+    }
+
+    if (ST.step === 'new') {
+      h += '<h2>కొత్త విజిటర్</h2>'
+        + '<p class="lrl-sub">మీ పూర్తి పేరు మరియు 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.</p>'
+        + '<label for="lrlName">పూర్తి పేరు</label>'
+        + '<input id="lrlName" type="text" autocomplete="name" placeholder="మీ పూర్తి పేరు" value="' + esc(ST.name) + '">'
+        + '<label for="lrlMob">మొబైల్ నంబర్</label>'
+        + '<input id="lrlMob" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 అంకెల నంబర్" value="' + esc(ST.mobile) + '">'
+        + '<div class="lrl-err" id="lrlErr"></div>'
+        + '<button type="button" class="lrl-btn" id="lrlGo" data-label="తరువాత →" onclick="lrlNewNext()">తరువాత →</button>'
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'home\')">← వెనుకకు</button>';
+    }
+
+    if (ST.step === 'birth') {
+      h += '<h2>జన్మ వివరాలు</h2>'
+        + '<p class="lrl-sub">ఇవి ఒకసారి ఇస్తే మీ ఖాతాలో నిల్వ ఉంటాయి. తరువాత జాతకం చూసేటప్పుడు మళ్లీ టైప్ చేయాల్సిన అవసరం లేదు.</p>'
+        + '<div class="lrl-row"><div><label for="lrlDob">జన్మ తేదీ</label>'
+        + '<input id="lrlDob" type="date" value="' + esc(ST.dob) + '"></div>'
+        + '<div><label for="lrlTob">జన్మ సమయం</label>'
+        + '<input id="lrlTob" type="time" value="' + esc(ST.tob) + '"></div></div>'
+        + '<label for="lrlPlace">జన్మ స్థలం</label>'
+        + '<input id="lrlPlace" type="text" placeholder="గ్రామం / నగరం" value="' + esc(ST.place) + '">'
+        + '<div class="lrl-err" id="lrlErr"></div>'
+        + '<button type="button" class="lrl-btn" id="lrlGo" data-label="సేవ్ చేయండి" onclick="lrlSave()">సేవ్ చేయండి</button>'
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'pass\')">← వెనుకకు</button>';
+    }
+
+    if (ST.step === 'old') {
+      h += '<h2>పాత విజిటర్ లాగిన్</h2>'
+        + '<p class="lrl-sub">మీరు నమోదు చేసుకున్న మొబైల్ నంబర్ ఇవ్వండి. ఏ ఫోన్ నుంచైనా తెరుచుకుంటుంది.</p>'
+        + '<label for="lrlMob">మొబైల్ నంబర్</label>'
+        + '<input id="lrlMob" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 అంకెల నంబర్" value="' + esc(ST.mobile) + '">'
+        + '<div class="lrl-err" id="lrlErr"></div>'
+        + '<button type="button" class="lrl-btn" id="lrlGo" data-label="లాగిన్" onclick="lrlLogin()">లాగిన్</button>'
+        + '<button type="button" class="lrl-link" onclick="lrlGo(\'help\')">సహాయం కావాలి</button>'
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'home\')">← వెనుకకు</button>';
+    }
+
+    if (ST.step === 'help') {
+      h += '<h2>సహాయ కేంద్రం</h2>'
+        + '<p class="lrl-sub">లాగిన్ అవ్వడానికి పాస్‌వర్డ్ అవసరం లేదు — మీరు నమోదు చేసుకున్న <b>మొబైల్ నంబర్</b> చాలు. కింద నంబర్ ఇస్తే మీ ఖాతా ఉందో లేదో చూపిస్తుంది.</p>'
+        + '<label for="lrlHelpMob">మొబైల్ నంబర్</label>'
+        + '<input id="lrlHelpMob" type="tel" inputmode="numeric" maxlength="10" placeholder="10 అంకెల నంబర్" value="' + esc(ST.mobile) + '">'
+        + '<div class="lrl-pw" id="lrlHelpOut" style="display:none"><div class="lrl-sub" style="margin:0">మీ విజిటర్ ID</div>'
+        +   '<div class="big" id="lrlHelpPw">—</div><div class="lrl-sub" style="margin:0" id="lrlHelpMsg"></div></div>'
+        + '<button type="button" class="lrl-btn" onclick="lrlHelpFind()">ఖాతా చూపించు</button>'
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlHelpChat()">సహాయ కేంద్రంతో చాట్ చేయండి</button>'
+        + '<button type="button" class="lrl-btn ghost" onclick="lrlGo(\'home\')">← వెనుకకు</button>';
+    }
+
+    b.innerHTML = h;
+  }
+
+  function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
+
+  window.lrlOpen = function () {
+    ST.step = 'home';
+    var p = (typeof profLoad === 'function') ? profLoad() : null;
+    if (p && p.name) { ST.name = p.name; ST.mobile = p.mobile || ''; }
+    render();
+    var m = $('lrl');
+    if (m) { m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); }
+    document.body.style.overflow = 'hidden';
+  };
+  window.lrlClose = function () {
+    var m = $('lrl');
+    if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
+    document.body.style.overflow = '';
+  };
+  window.lrlGo = function (step) {
+    if (step === 'new' || step === 'old') {
+      var nm = val('lrlName'); if (nm) ST.name = nm;
+      var mb = val('lrlMob'); if (mb) ST.mobile = mb;
+    }
+    if (step === 'pass') {
+      ST.name = val('lrlName'); ST.mobile = val('lrlMob').replace(/\D/g, '');
+    }
+    ST.step = step;
+    render();
+  };
+  window.lrlNewNext = function () {
+    var name = val('lrlName'), mob = val('lrlMob').replace(/\D/g, '');
+    if (name.length < 2) { err('మీ పూర్తి పేరు ఇవ్వండి.'); return; }
+    if (!/^[6-9]\d{9}$/.test(mob)) { err('10 అంకెల మొబైల్ నంబర్ ఇవ్వండి (6-9 తో మొదలవ్వాలి).'); return; }
+    ST.name = name; ST.mobile = mob;
+    err('');
+    ST.step = 'birth';
+    render();
+  };
+  window.lrlSave = function () {
+    var dob = val('lrlDob'), tob = val('lrlTob'), place = val('lrlPlace');
+    if (!dob) { err('జన్మ తేదీ ఇవ్వండి.'); return; }
+    if (!tob) { err('జన్మ సమయం ఇవ్వండి.'); return; }
+    if (place.length < 2) { err('జన్మ స్థలం ఇవ్వండి.'); return; }
+    err(''); busy(true);
+    post('/visitor/register', {
+      name: ST.name, mobile: ST.mobile,
+      birth: { dob: dob, tob: tob, place: place }
+    }).then(function (x) {
+      busy(false);
+      if (x.s !== 200) { err((x.d && x.d.error) || 'సేవ్ కాలేదు.'); return; }
+      finish(x.d);
+    }).catch(function () { busy(false); err('సర్వర్‌కు కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.'); });
+  };
+  window.lrlLogin = function () {
+    var mob = val('lrlMob').replace(/\D/g, '');
+    if (!/^\d{10}$/.test(mob)) { err('10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.'); return; }
+    err(''); busy(true);
+    post('/visitor/login', { mobile: mob }).then(function (x) {
+      busy(false);
+      if (x.s === 404) { err('ఈ నంబర్ నమోదు కాలేదు — కొత్త విజిటర్‌గా చేరండి.'); return; }
+      if (x.s !== 200) { err((x.d && x.d.error) || 'లాగిన్ కాలేదు.'); return; }
+      finish(x.d);
+    }).catch(function () { busy(false); err('సర్వర్‌కు కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.'); });
+  };
+  window.lrlHelpFind = function () {
+    var mob = val('lrlHelpMob').replace(/\D/g, '');
+    if (!/^\d{10}$/.test(mob)) { alert('10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.'); return; }
+    var out = $('lrlHelpOut'), pw = $('lrlHelpPw'), msg = $('lrlHelpMsg');
+    post('/visitor/login', { mobile: mob }).then(function (x) {
+      if (out) out.style.display = 'block';
+      if (x.s === 200 && x.d && x.d.vid) {
+        if (pw) pw.textContent = x.d.vid;
+        if (msg) msg.textContent = 'ఈ నంబర్‌తో లాగిన్ అవ్వవచ్చు.';
+      } else {
+        if (pw) pw.textContent = '—';
+        if (msg) msg.textContent = 'ఈ నంబర్ నమోదు కాలేదు. కొత్త విజిటర్‌గా చేరండి.';
+      }
+    }).catch(function () {
+      if (out) out.style.display = 'block';
+      if (pw) pw.textContent = '—';
+      if (msg) msg.textContent = 'సర్వర్‌కు కనెక్ట్ కాలేదు.';
+    });
+  };
+  window.lrlHelpChat = function () {
+    lrlClose();
+    if (typeof ppSupport === 'function') { try { ppSupport(); return; } catch (e) { } }
+    if (typeof ppOpen === 'function') { try { ppOpen(); } catch (e) { } }
+  };
+
+  function finish(d) {
+    setTok(d.token, d.exp);
+    if (d.device) setDeviceKey(d.device);
+    var p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+    p.name = d.name || p.name || '';
+    p.mobile = d.mobile || p.mobile || '';
+    if (d.vid) p.vid = d.vid;
+    if (d.birth) { p.dob = d.birth.dob || p.dob || ''; p.tob = d.birth.tob || p.tob || ''; p.place = d.birth.place || p.place || ''; }
+    if (typeof profSave === 'function') profSave(p);
+    try { localStorage.setItem('lrAuthUser', JSON.stringify({ name: p.name, mobile: p.mobile })); } catch (e) { }
+    if (typeof profSetSession === 'function') profSetSession(true);
+    if (typeof renderAuth === 'function') renderAuth();
+    prefillBirth(d.birth || p);
+    lrlClose();
+    var first = String(p.name || '').split(' ')[0];
+    var idTxt = p.vid ? (' · ID ' + p.vid) : '';
+    if (typeof panelMsg === 'function') { try { panelMsg('Namaskaram, ' + first + idTxt); } catch (e) { } }
+  }
+
+  function prefillBirth(b) {
+    if (!b) return;
+    try {
+      var n = document.getElementById('asName'); if (n && !n.value && b.name) n.value = b.name;
+      var d = document.getElementById('asDob'); if (d && !d.value && b.dob) d.value = b.dob;
+      var t = document.getElementById('asTob'); if (t && !t.value && b.tob) t.value = b.tob;
+      var c = document.getElementById('asCityInput'); if (c && !c.value && b.place) c.value = b.place;
+    } catch (e) { }
+  }
+
+  window.lrlRefresh = function () {
+    var t = getTok();
+    if (!t || !t.token) return;
+    var h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t.token };
+    fetch(base() + '/visitor/me', { headers: h, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+        p.name = d.name || p.name; p.mobile = d.mobile || p.mobile;
+        if (d.vid) p.vid = d.vid;
+        if (d.birth) { p.dob = d.birth.dob || p.dob; p.tob = d.birth.tob || p.tob; p.place = d.birth.place || p.place; }
+        if (typeof profSave === 'function') profSave(p);
+        if (typeof renderAuth === 'function') renderAuth();
+        prefillBirth(d.birth);
+      }).catch(function () { });
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { try { lrlRefresh(); } catch (e) { } }, 400);
+  });
+  if (document.readyState !== 'loading') { setTimeout(function () { try { lrlRefresh(); } catch (e) { } }, 400); }
+})();
 </script>
 
 </body>
