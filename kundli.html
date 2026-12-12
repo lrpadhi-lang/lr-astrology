@@ -70,6 +70,7 @@
   .pp-dasha-line{display:flex; align-items:center; gap:10px; padding:9px 12px; background:#fffdf6;
     border-left:3px solid #c9a227; margin-bottom:6px; border-radius:8px}
   .pp-dasha-line:last-child{margin-bottom:0}
+  .now-line{background:#fff3d6; border-left-color:#a97b12}
   .pp-dasha-tag{flex:0 0 42px; font-size:.70rem; font-weight:800; letter-spacing:.04em;
     color:#7a2a1e; text-transform:uppercase}
   .pp-dasha-lord{font-weight:800; color:#1f2a44; font-size:.92rem; flex:0 0 auto}
@@ -154,8 +155,15 @@
   .dsh th,.dsh td{padding:5px 6px; text-align:left; border-bottom:1px solid #f0e8d6}
   .dsh th{color:#8a7a5e; font-weight:700; font-size:.68rem}
   .dsh td.num{white-space:nowrap; color:#4a5568}
-  .now>summary{background:#fff8e8!important}
-  .now>summary .nm::after{content:" ●"; color:#0f766e; font-size:.7rem}
+  .now>summary{background:#fff3d6!important; border-left:3px solid #a97b12; padding-left:11px}
+  .now>summary .nm{color:#7a2a1e}
+  .now>summary .nm::after{content:" ● నడుస్తోంది"; color:#0f766e; font-size:.66rem; font-weight:700}
+  .pp-id-row.hl{background:linear-gradient(90deg,#fff3d6,#fffdf6)}
+  .pp-id-row.hl .pp-id-val{background:rgba(201,162,39,.30); color:#5d1f12}
+  .nak-hl{margin-top:10px; background:linear-gradient(90deg,#fff3d6,#fffdf6); border:1px solid #e8d6a8;
+    border-radius:12px; padding:10px 12px; font-size:.8rem; color:#7a2a1e; line-height:1.6}
+  .nak-hl b{color:#5d1f12; font-weight:800}
+  .live{color:#0f766e; font-weight:700; font-size:.72rem; margin-left:4px}
 
   footer{text-align:center; font-size:.7rem; color:#8a7a5e; padding:4px 14px 26px; line-height:1.6}
   @media print{
@@ -253,7 +261,7 @@ POB : Godavari Khani, Telangana, India"></textarea>
 </div>
 
 <footer>
-  LR Astrology · జన్మ కుండలి · <span id="stamp">v2.4 · 2026-12-11</span><br>
+  LR Astrology · జన్మ కుండలి · <span id="stamp">v2.6 · 2026-12-12</span><br>
   గణనలు నిరయన (లహిరి అయనాంశ) ఆధారంగా.
 </footer>
 
@@ -1036,32 +1044,70 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
   function parseTime(str) {
     if (!str) return null;
-    var m = str.match(/(\d{1,2})\s*[:.]\s*(\d{2})\s*(am|pm|AM|PM|a\.m\.|p\.m\.)?/);
-    if (!m) return null;
-    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
-    var ap = m[3] ? m[3].toLowerCase().replace(/\./g, '') : '';
-    if (ap === 'pm' && h < 12) h += 12;
-    if (ap === 'am' && h === 12) h = 0;
-    if (h > 23 || mi > 59) return null;
-    return { h: h, mi: mi };
-  }
-  function parseDate(str) {
-    if (!str) return null;
-    var m = str.match(/(\d{1,2})\s*[-–\/.\s]\s*([A-Za-z]{3,9})\s*[-–\/.,\s]\s*(\d{4})/);
-    if (m && MONTHS[m[2].toLowerCase()]) return { y: +m[3], mo: MONTHS[m[2].toLowerCase()], d: +m[1] };
-    m = str.match(/(\d{4})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{1,2})/);
-    if (m) return { y: +m[1], mo: +m[2], d: +m[3] };
-    m = str.match(/(\d{1,2})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{4})/);
-    if (m) return { y: +m[3], mo: +m[2], d: +m[1] };
+    var s = String(str), m;
+    m = s.match(/(\d{1,2})\s*[:.]\s*(\d{2})\s*(a\.?m\.?|p\.?m\.?)?/i);
+    if (m) {
+      var h = +m[1], mi = +m[2], ap = (m[3] || '').toLowerCase().replace(/\./g, '');
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      if (h <= 23 && mi <= 59) return { h: h, mi: mi };
+    }
+    m = s.match(/(?:^|\s)(\d{1,2})\s*(a\.?m\.?|p\.?m\.?)/i);
+    if (m) {
+      var h2 = +m[1], ap2 = m[2].toLowerCase().replace(/\./g, '');
+      if (h2 >= 1 && h2 <= 12) {
+        if (ap2 === 'pm' && h2 < 12) h2 += 12;
+        if (ap2 === 'am' && h2 === 12) h2 = 0;
+        return { h: h2, mi: 0 };
+      }
+    }
+    m = s.match(/(?:^|\s)(\d{2}):?(\d{2})(?=\s|$)/);
+    if (m) {
+      var h3 = +m[1], m3 = +m[2];
+      if (h3 <= 23 && m3 <= 59) return { h: h3, mi: m3 };
+    }
     return null;
   }
+
+  function mkDate(y, mo, d) {
+    if (y < 100) y += (y > 40 ? 1900 : 2000);
+    if (mo > 12 && d <= 12) { var t = mo; mo = d; d = t; }
+    if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return null;
+    return { y: y, mo: mo, d: d };
+  }
+
+  function parseDate(str) {
+    if (!str) return null;
+    var s = String(str), m;
+    m = s.match(/(\d{1,2})\s*[-\u2013\/.,\s]\s*([A-Za-z]{3,9})\.?\s*[-\u2013\/.,\s]\s*(\d{2,4})/);
+    if (m && MONTHS[m[2].toLowerCase()]) return mkDate(+m[3], MONTHS[m[2].toLowerCase()], +m[1]);
+    m = s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2})\s*[-,.\s]\s*(\d{2,4})/);
+    if (m && MONTHS[m[1].toLowerCase()]) return mkDate(+m[3], MONTHS[m[1].toLowerCase()], +m[2]);
+    m = s.match(/(\d{4})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{1,2})/);
+    if (m) return mkDate(+m[1], +m[2], +m[3]);
+    m = s.match(/(\d{1,2})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{2,4})/);
+    if (m) return mkDate(+m[3], +m[2], +m[1]);
+    return null;
+  }
+
+  // WhatsApp / HTML text comes with <br> instead of real line breaks
+  function normalizePaste(t) {
+    return String(t == null ? '' : t)
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/?[a-zA-Z][^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\r/g, '');
+  }
+
   function parsePaste(text) {
     var out = { name: '', date: null, time: null, place: '' };
-    if (!text) return out;
-    var lines = text.split(/\r?\n/);
+    var clean = normalizePaste(text);
+    if (!clean.trim()) return out;
+    var lines = clean.split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+
     for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].trim();
-      if (!line) continue;
+      var line = lines[i];
       var kv = line.match(/^([A-Za-z\u0C00-\u0C7F][A-Za-z\u0C00-\u0C7F ]{1,24}?)\s*[:=]\s*(.+)$/);
       if (!kv) continue;
       var key = kv[1].trim().toLowerCase(), val = kv[2].trim();
@@ -1076,17 +1122,35 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         out.time = parseTime(val);
       }
     }
-    if (!out.date) { var d2 = parseDate(text); if (d2) out.date = d2; }
-    if (!out.time) { var tm = text.match(/(\d{1,2}:\d{2}\s*(?:am|pm|AM|PM))/); if (tm) out.time = parseTime(tm[1]); }
-    if (!out.name) {
-      var nm = text.match(/(?:^|\n)\s*(?:Name|Client|Customer|పేరు)\s*[:\-=]?\s*([^\n]{1,40})/i);
-      if (nm) out.name = nm[1].replace(/\([^)]*\)/g, '').trim();
+
+    if (!out.date) { var d2 = parseDate(clean); if (d2) out.date = d2; }
+
+    if (!out.time) {
+      var tm = clean.match(/(\d{1,2}\s*[:.]\s*\d{2}\s*(?:a\.?m\.?|p\.?m\.?))/i);
+      if (tm) out.time = parseTime(tm[0]);
     }
+    if (!out.time) {
+      var tm2 = clean.match(/(?:^|\s)(\d{1,2}\s*[:.]\s*\d{2})(?=\s|$)/);
+      if (tm2) out.time = parseTime(tm2[1]);
+    }
+
     if (!out.place) {
       for (var j = lines.length - 1; j >= 0; j--) {
-        var l = lines[j].trim();
-        if (!l || /[:=]/.test(l)) continue;
-        if (/[A-Za-z]{3,}/.test(l) && (/,/.test(l) || l.length < 60)) { out.place = l; break; }
+        var l = lines[j];
+        if (/[:=]/.test(l) || /\d/.test(l)) continue;
+        if (/[A-Za-z\u0C00-\u0C7F]{3,}/.test(l) && l.length < 60) { out.place = l; break; }
+      }
+    }
+    // everything crammed on one line: take whatever follows the time as place
+    if (!out.place) {
+      var tail = clean.match(/\d{1,2}\s*[:.]\s*\d{2}\s*(?:a\.?m\.?|p\.?m\.?)?[\s,|\/]+([A-Za-z\u0C00-\u0C7F][A-Za-z\u0C00-\u0C7F .,'\-]{2,})/i);
+      if (tail) out.place = tail[1].replace(/\s+/g, ' ').trim();
+    }
+    if (!out.name) {
+      for (var k = 0; k < lines.length; k++) {
+        var c = lines[k];
+        if (c === out.place || /[:=]/.test(c) || /\d/.test(c)) continue;
+        if (/^[A-Za-z\u0C00-\u0C7F][A-Za-z\u0C00-\u0C7F .\'-]{1,39}$/.test(c)) { out.name = c; break; }
       }
     }
     return out;
@@ -1240,14 +1304,17 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
     // 2. star / rasi / lagna
     h += '<div class="pp-list">';
-    h += row('✦', 'Birth star', NAK_EN[moon.nakshatra] + '/' + moon.pada);
-    h += row('◐', 'Rasi', RASI_EN[moon.rashi]);
-    h += row('↑', 'Lagna', RASI_EN[asc.rashi]);
+    h += row('✦', 'జన్మ నక్షత్రం', A.NAKSHATRA[moon.nakshatra] + ' / ' + moon.pada + ' పాదం', true);
+    h += row('◐', 'రాశి', A.RASHI[moon.rashi]);
+    h += row('↑', 'లగ్నం', A.RASHI[asc.rashi]);
     h += '</div>';
+    h += '<div class="nak-hl">జన్మ నక్షత్రం <b>' + A.NAKSHATRA[moon.nakshatra] + '</b>' +
+      ' · <b>' + moon.pada + '</b> పాదం · అధిపతి <b>' + moon.nakLord + '</b>' +
+      ' · రాశి <b>' + A.RASHI[moon.rashi] + '</b> · లగ్నం <b>' + A.RASHI[asc.rashi] + '</b></div>';
 
     // 3. current dasha chain
     var ch = dashaChain(chart, nowMs);
-    h += '<div class="pp-sub" style="margin:16px 2px 8px;">Current dasha (Vimshottari)</div>';
+    h += '<div class="pp-sub" style="margin:16px 2px 8px;">ప్రస్తుత దశ <span class="live">● ఇప్పుడు నడుస్తోంది</span></div>';
     h += '<div class="pp-list" style="padding:10px 10px;">';
     h += dline('MD', ch.maha.lord, ch.maha.start, ch.maha.end);
     h += dline('AD', ch.bhukti.lord, ch.bhukti.start, ch.bhukti.end);
@@ -1256,15 +1323,15 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     h += '</div>';
 
     // 4. Lagna kundli
-    h += '<div class="pp-chart"><div class="pp-chart-title">Lagna Kundli</div>' + tabs('rasi') +
+    h += '<div class="pp-chart"><div class="pp-chart-title">లగ్న కుండలి</div>' + tabs('rasi') +
       '<div id="rasiChart"></div>' +
-      '<div class="pp-legend">Lagna: <b>' + RASI_EN[asc.rashi] + '</b> | Rasi: <b>' +
-      RASI_EN[moon.rashi] + '</b> | (va) = వక్రి</div></div>';
+      '<div class="pp-legend">లగ్నం: <b>' + A.RASHI[asc.rashi] + '</b> | రాశి: <b>' +
+      A.RASHI[moon.rashi] + '</b> | (va) = వక్రి</div></div>';
 
     // 5. navamsa
-    h += '<div class="pp-chart"><div class="pp-chart-title">Navamsa Kundli (D9)</div>' +
+    h += '<div class="pp-chart"><div class="pp-chart-title">నవాంశ కుండలి (D9)</div>' +
       '<div id="navChart"></div>' +
-      '<div class="pp-legend">Navamsa lagna: <b>' + RASI_EN[asc.navamsa] + '</b> | (va) = వక్రి</div></div>';
+      '<div class="pp-legend">నవాంశ లగ్నం: <b>' + A.RASHI[asc.navamsa] + '</b> | (va) = వక్రి</div></div>';
 
     // 6. planet positions
     h += '<div class="pp-sub" style="margin:16px 2px 8px;">గ్రహ స్థితి</div>';
@@ -1322,19 +1389,19 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-  function row(icon, k, v) {
-    return '<div class="pp-row pp-id-row" style="cursor:default;">' +
+  function row(icon, k, v, hl) {
+    return '<div class="pp-row pp-id-row' + (hl ? ' hl' : '') + '" style="cursor:default;">' +
       '<span class="pp-ic">' + icon + '</span><span>' + k + '</span>' +
       '<span class="pp-id-val">' + esc(v) + '</span></div>';
   }
   function dline(tag, lord, s, e) {
-    return '<div class="pp-dasha-line"><span class="pp-dasha-tag">' + tag + '</span>' +
+    return '<div class="pp-dasha-line now-line"><span class="pp-dasha-tag">' + tag + '</span>' +
       '<span class="pp-dasha-lord">' + lord + '</span>' +
       '<span class="pp-dasha-date">' + fmtShort(s) + ' → ' + fmtShort(e) + '</span></div>';
   }
   function tabs(kind) {
     var out = '<div class="pp-style-tabs">';
-    [['east', 'East style'], ['south', 'South style'], ['north', 'North style']].forEach(function (t) {
+    [['east', 'తూర్పు శైలి'], ['south', 'దక్షిణ శైలి'], ['north', 'ఉత్తర శైలి']].forEach(function (t) {
       out += '<button type="button" class="pp-style-tab' + (state.style === t[0] ? ' active' : '') +
         '" data-s="' + t[0] + '">' + t[1] + '</button>';
     });
