@@ -167,7 +167,7 @@
     padding:5px 6px; border-bottom:1px solid #e8eefb}
   .dsh .in .in table tr.sd-row td.num{color:#3b5bdb; font-weight:600}
   .dsh .in .in table tr.sd-now td{color:#1d4ed8; font-weight:900}
-  .dsh .sd-row .dot{color:#0f766e}
+  .dsh .sd-row .dot{color:#0f766e; font-size:.66rem; font-weight:700; white-space:nowrap}
   .dsh details.now>.in>details.now>summary{background:transparent}
   .dsh details.now>.in>details.now>summary .nm{color:#c2553a; font-weight:900}
   .pp-id-row.hl{background:linear-gradient(90deg,#fff3d6,#fffdf6)}
@@ -273,7 +273,7 @@ POB : Godavari Khani, Telangana, India"></textarea>
 </div>
 
 <footer>
-  LR Astrology · జన్మ కుండలి · <span id="stamp">v3.6 · 2026-12-17</span><br>
+  LR Astrology · జన్మ కుండలి · <span id="stamp">v3.9 · 2026-12-17</span><br>
   గణనలు నిరయన (లహిరి అయనాంశ) ఆధారంగా.
 </footer>
 
@@ -1546,7 +1546,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             pd.subs.forEach(function (sd) {
               var sdNow = nowMs >= sd.start.getTime() && nowMs < sd.end.getTime();
               h += '<tr class="sd-row' + (sdNow ? ' sd-now' : '') + '">' +
-                '<td>' + pd.name + ' – ' + sd.name + (sdNow ? ' <span class="dot">●</span>' : '') +
+                '<td>' + pd.name + ' – ' + sd.name +
+                (sdNow ? ' <span class="dot">● ప్రస్తుతం</span>' : '') +
                 '</td><td class="num">' + fmtShort(sd.start.getTime()) + '</td>' +
                 '<td class="num">' + fmtShort(sd.end.getTime()) + '</td></tr>';
             });
