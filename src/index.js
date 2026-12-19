@@ -260,7 +260,77 @@ export default {
         );
       }
     }
+    // ---- AI సహాయం (కొత్త ప్రశ్నలకు) ----
+    if (url.pathname === "/api/ai-ask" && request.method === "POST") {
+      if (!env.SARVAM_API_KEY) {
+        return new Response(JSON.stringify({ error: "SARVAM_API_KEY not set" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+        });
+      }
+      try {
+        const body = await request.json();
+        const question = String(body.question || "").slice(0, 600).trim();
+        if (!question) {
+          return new Response(JSON.stringify({ error: "no question" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+          });
+        }
+        const c = body.chart || {};
+        const chartLine = [
+          "లగ్నం: " + (c.lagna || ""),
+          "చంద్ర రాశి: " + (c.rashi || ""),
+          "జన్మ నక్షత్రం: " + (c.nakshatra || ""),
+          "గ్రహ స్థితులు: " + Object.keys(c.grahaBhavalu || {})
+            .map((k) => k + " " + c.grahaBhavalu[k] + "వ భావంలో").join(", ")
+        ].join("\n");
 
+        const sys = "నీవు అనుభవజ్ఞుడైన తెలుగు వేద జ్యోతిష్య నిపుణుడు. " +
+          "క్లయింట్ అడిగిన విషయానికి మాత్రమే సమాధానం చెప్పు. ఇచ్చిన జాతక వివరాల ఆధారంగానే చెప్పు, " +
+          "లేని విషయాలు ఊహించకు. శాతాలు, డిగ్రీలు, అంకెలు రాయకు. " +
+          "ఆధ్యాత్మిక ప్రసంగం, మోక్షం గురించి మాట్లాడకు. 'గ్రంథం' అని ఎక్కడా చెప్పకు. " +
+          "సమాధానం తెలుగులో, పది పదిహేను వాక్యాలలో, చివరలో అవసరమైతే పరిహార మార్గంతో.";
+
+        const aiRes = await fetch("https://api.sarvam.ai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "api-subscription-key": env.SARVAM_API_KEY
+          },
+          body: JSON.stringify({
+            model: "sarvam-105b",
+            temperature: 0.6,
+            max_tokens: 900,
+            messages: [
+              { role: "system", content: sys },
+              { role: "user", content: chartLine + "\n\nప్రశ్న: " + question }
+            ]
+          })
+        });
+
+        if (!aiRes.ok) {
+          const t = await aiRes.text();
+          return new Response(JSON.stringify({ error: "upstream", detail: t.slice(0, 300) }), {
+            status: 502,
+            headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+          });
+        }
+        const aiJson = await aiRes.json();
+        const answer = aiJson?.choices?.[0]?.message?.content || "";
+        return new Response(JSON.stringify({ answer }), {
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: String(e) }), {
+          status: 500,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+        });
+      }
+    }
+
+
+    
     // ASSETS బైండింగ్ ఉంటే దాన్ని వాడండి, లేకపోతే ఫైళ్లను సురక్షితంగా సర్వ్ చేయండి
     if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
       return env.ASSETS.fetch(request);
