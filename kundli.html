@@ -185,7 +185,11 @@
   .q-bh{font-weight:600; color:#8a7a5e; font-size:.74rem}
   .q-line{font-size:.78rem; color:#4a5568; line-height:1.65}
   .q-wrap{background:#fffdf6; border:1px solid #ece2cc; border-radius:20px; padding:16px 12px 12px; margin-top:14px}
-  .q-hint{color:#9a8f7a; font-size:.82rem; text-align:center; padding:24px 8px; line-height:1.7}
+  .q-hint{color:#9a8f7a; font-size:.82rem; text-align:center; padding:60px 10px; line-height:1.7}
+  .q-spark{font-size:2rem; background:linear-gradient(45deg,#4285f4,#9b72cb,#d96570,#f2a600);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:18px}
+  .q-big{font-size:1.35rem; line-height:1.5; color:#3a3527; font-weight:600}
   .qbar{position:sticky; bottom:6px; display:flex; gap:6px; align-items:center; background:#fff;
     border:1px solid #e6dcc6; border-radius:26px; padding:6px 8px; margin-top:12px;
     box-shadow:0 2px 10px rgba(47,58,107,.10)}
@@ -198,6 +202,7 @@
   .qplus-menu button{background:#fff; border:1px solid #e6dcc6; border-radius:14px; padding:8px 12px;
     font-size:.8rem; color:#3a3527; font-family:inherit; cursor:pointer}
   .q-attach{margin-top:8px; font-size:.78rem; color:#6b6355}
+  .q-micmsg{margin-top:8px; font-size:.78rem; color:#a8452e}
   .q-attach img{max-height:80px; border-radius:10px; display:block; margin-top:6px}
   .qbar button{background:transparent; border:0; color:#7a7060; font-size:1.1rem; padding:6px 8px; cursor:pointer}
   .qbar button.send{background:#2f3a6b; color:#fff; border-radius:50%; width:38px; height:38px;
@@ -363,10 +368,11 @@ POB : Godavari Khani, Telangana, India"></textarea>
 </div>
 
 <footer>
-  LR Astrology · జన్మ కుండలి · <span id="stamp">v8.0 · 2026-12-19</span><br>
+  LR Astrology · జన్మ కుండలి · <span id="stamp">v8.5 · 2026-12-19</span><br>
   గణనలు నిరయన (లహిరి అయనాంశ) ఆధారంగా.
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 /*
  MIT
@@ -1873,10 +1879,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     h += '</div>';
 
     h += '<div class="q-wrap no-print" id="qForm">' +
-      '<div id="qThread"><div class="q-hint">మీ జాతకం గురించి ఏదైనా అడగండి — వివాహం, ఉద్యోగం, ' +
-      'ధనం, ఆరోగ్యం, కుజ దోషం, ఏలినాటి శని.</div></div>' +
+      '<div id="qThread"><div class="q-hint">' +
+      '<div class="q-spark">✦</div>' +
+      '<div class="q-big">అన్వేషించడానికి ఏవైనా కొత్త ఆలోచనలు ఉన్నాయా?</div>' +
+      '</div></div>' +
       '<div class="qbar">' +
       '<button id="btnPlus" type="button" title="ఫైల్ లేదా ఫోటో">＋</button>' +
+
       '<textarea id="qInput" rows="1" placeholder="మీ ప్రశ్న అడగండి…"></textarea>' +
       '<button id="btnMic" type="button" title="మాట్లాడి అడగండి">🎤</button>' +
       '<button id="btnAsk" class="send" type="button" title="పంపండి">➤</button>' +
@@ -1888,6 +1897,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
       '<input type="file" id="fileAttach" accept="image/*,.pdf,.doc,.docx" hidden />' +
       '<input type="file" id="filePhoto" accept="image/*" capture="environment" hidden />' +
       '<div class="q-attach" id="qAttach" hidden></div>' +
+      '<div class="q-micmsg" id="qMicMsg" hidden></div>' +
       '</div>';
 
     res.innerHTML = h;
@@ -2676,6 +2686,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   // Set this to your Cloudflare Worker URL to let the app ask an AI for
   // subjects it does not already know. Leave '' to stay fully offline.
   var AI_ENDPOINT = '/api/ai-ask';
+  var OCR_ENDPOINT = '/api/ocr';
+  var attachedFile = null;
   var lastWasGeneric = false;
 
   var telVoice = null;
@@ -2738,11 +2750,17 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     var ap = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12; if (h12 === 0) h12 = 12;
     var stamp = h12 + ':' + mm + ' ' + ap;
 
+    var hasFile = false;
+    var att = document.getElementById('qAttach');
+    if (att && !att.hidden && att.innerHTML) hasFile = true;
+
     var turn = document.createElement('div');
     turn.className = 'chat-turn';
     turn.innerHTML =
       '<div class="chat-q">' + esc(q) + '<span class="qt">' + stamp + '</span></div>' +
-      '<div class="chat-a">' + buildAnswer(chart, q) + '</div>' +
+      '<div class="chat-a">' + (hasFile
+        ? '<p class="ans-p">ఫోటో చదువుతోంది… కొద్దిసేపు ఆగండి.</p>'
+        : buildAnswer(chart, q)) + '</div>' +
       '<div class="spk-row">' +
       '<button class="spk-btn" data-a="speak" type="button">🔊 వినండి</button>' +
       '<button class="spk-btn" data-a="stop" type="button">⏹ ఆపండి</button>' +
@@ -2770,12 +2788,74 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     });
 
     $('#qInput').value = '';
+    if (att) { att.innerHTML = ''; att.hidden = true; }
     turn.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    if (lastWasGeneric && AI_ENDPOINT) askAI(chart, q, ansEl, msgEl);
+    if (hasFile) {
+      runOcr(attachedFile).then(function (txt) {
+        var box = document.getElementById('qInput');
+        if (txt) {
+          box.value = txt;
+          autoGrow(box);
+          ansEl.innerHTML = '<p class="ans-p"><b>చిత్రంలో ఇది చదవగలిగాను:</b></p>' +
+            '<p class="ans-p">' + esc(txt) + '</p>';
+          if (AI_ENDPOINT) askAI(chart, q, ansEl, msgEl, txt);
+        } else {
+          ansEl.innerHTML = '<p class="ans-p">ఫోటోలోని అక్షరాలు స్పష్టంగా చదవలేకపోయాను. ' +
+            'దయచేసి మంచి వెలుతురులో, నేరుగా ఫోటో తీసి మళ్లీ ప్రయత్నించండి — ' +
+            'లేదా విషయాన్ని టైప్ చేయండి.</p>';
+        }
+      });
+      attachedFile = null;
+    } else if (lastWasGeneric && AI_ENDPOINT) askAI(chart, q, ansEl, msgEl);
   }
 
-  function askAI(chart, q, ansEl, msgEl) {
+  // ఆటోమేటిక్ — నలుగురు భాషలనూ ఒకేసారి చదువుతుంది
+  var OCR_LANGS = 'tel+hin+eng+ori';
+  function ocrLang() { return OCR_LANGS; }
+
+  function runOcr(file) {
+    return new Promise(function (resolve) {
+      if (!file) { resolve(''); return; }
+      var lang = ocrLang();
+      if (window.Tesseract && window.Tesseract.recognize) {
+        window.Tesseract.recognize(file, lang, {
+          logger: function () {}
+        }).then(function (r) {
+          var t = (r && r.data && r.data.text) ? r.data.text : '';
+          t = String(t).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200);
+          if (t.length >= 8) { resolve(t); return; }
+          workerOcr(file).then(resolve);
+        }).catch(function () { workerOcr(file).then(resolve); });
+        return;
+      }
+      workerOcr(file).then(resolve);
+    });
+  }
+
+  function workerOcr(file) {
+    return new Promise(function (resolve) {
+      if (!OCR_ENDPOINT) { resolve(''); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        fetch(OCR_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: fr.result,
+            language: 'indic',
+            contentType: 'mixed'
+          })
+        }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { resolve((j && j.text) ? j.text : ''); })
+          .catch(function () { resolve(''); });
+      };
+      fr.onerror = function () { resolve(''); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function askAI(chart, q, ansEl, msgEl, imageText) {
     var P = chart.planets;
     var brief = {
       lagna: A.RASHI[chart.asc.rashi],
@@ -2788,7 +2868,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     fetch(AI_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q, chart: brief })
+      body: JSON.stringify({ question: q, chart: brief, image_text: imageText || '' })
     }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.answer) { if (msgEl) msgEl.textContent = ''; return; }
@@ -2830,6 +2910,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
     function show(f) {
       if (!f || !att) return;
+      attachedFile = f;
       var nm = f.name || 'ఫోటో';
       var html = '📎 ' + esc(nm) + ' జోడించబడింది.';
       if (/^image\//.test(f.type)) {
@@ -2849,16 +2930,40 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { mic.style.display = 'none'; return; }
     mic.addEventListener('click', function () {
+      var msg = document.getElementById('qMicMsg');
+      function say(t) { if (msg) { msg.textContent = t; msg.hidden = !t; } }
       var r = new SR();
-      r.lang = 'te-IN'; r.interimResults = false; r.maxAlternatives = 1;
+      r.lang = 'te-IN';
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      r.continuous = false;
       mic.textContent = '⏺';
+      say('వింటోంది… మాట్లాడండి');
       r.onresult = function (e) {
-        document.getElementById('qInput').value = e.results[0][0].transcript;
+        var txt = e.results[0][0].transcript;
+        var inp = document.getElementById('qInput');
+        inp.value = txt;
+        autoGrow(inp);
         mic.textContent = '🎤';
+        say('');
       };
-      r.onerror = function () { mic.textContent = '🎤'; };
+      r.onerror = function (e) {
+        mic.textContent = '🎤';
+        var m = {
+          'not-allowed': 'మైక్ అనుమతి ఇవ్వండి — బ్రౌజర్ సెట్టింగ్స్‌లో మైక్రోఫోన్ ఆన్ చేయండి.',
+          'service-not-allowed': 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అనుమతించబడలేదు.',
+          'no-speech': 'మాట వినిపించలేదు — మళ్లీ ప్రయత్నించండి.',
+          'audio-capture': 'మైక్రోఫోన్ దొరకలేదు.',
+          'network': 'ఇంటర్నెట్ సమస్య — మళ్లీ ప్రయత్నించండి.',
+          'aborted': ''
+        };
+        say(m[e.error] !== undefined ? m[e.error] : 'మైక్ పనిచేయలేదు — ప్రశ్నను టైప్ చేయండి.');
+      };
       r.onend = function () { mic.textContent = '🎤'; };
-      try { r.start(); } catch (e) { mic.textContent = '🎤'; }
+      try { r.start(); } catch (e) {
+        mic.textContent = '🎤';
+        say('మైక్ ప్రారంభం కాలేదు — ప్రశ్నను టైప్ చేయండి.');
+      }
     });
   }
 
