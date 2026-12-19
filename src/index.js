@@ -277,6 +277,7 @@ export default {
             headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
           });
         }
+        const imageText = String(body.image_text || "").slice(0, 1500).trim();
         const c = body.chart || {};
         const chartLine = [
           "లగ్నం: " + (c.lagna || ""),
@@ -304,7 +305,9 @@ export default {
             max_tokens: 900,
             messages: [
               { role: "system", content: sys },
-              { role: "user", content: chartLine + "\n\nప్రశ్న: " + question }
+              { role: "user", content: chartLine +
+                (imageText ? "\n\nక్లయింట్ పంపిన చిత్రం నుంచి చదివిన వివరాలు:\n" + imageText : "") +
+                "\n\nప్రశ్న: " + question }
             ]
           })
         });
@@ -331,6 +334,84 @@ export default {
 
 
     
+
+    // ---- ఫోటో నుంచి టెక్స్ట్ చదవడం (Sarvam Document AI) ----
+    if (url.pathname === "/api/ocr" && request.method === "POST") {
+      const H = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" };
+      if (!env.SARVAM_API_KEY) {
+        return new Response(JSON.stringify({ error: "SARVAM_API_KEY not set" }), { status: 500, headers: H });
+      }
+      try {
+        const body = await request.json();
+        const dataUrl = String(body.image || "");
+        const lang = String(body.language || "te-IN");
+        const kind = String(body.contentType || "mixed");
+        const m = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
+        if (!m) {
+          return new Response(JSON.stringify({ error: "bad image" }), { status: 400, headers: H });
+        }
+        const mime = m[1];
+        const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+        if (bytes.length > 8 * 1024 * 1024) {
+          return new Response(JSON.stringify({ error: "too large" }), { status: 413, headers: H });
+        }
+
+        const form = new FormData();
+        form.append("file", new Blob([bytes], { type: mime }), "page.jpg");
+        form.append("language", lang);
+        form.append("output_format", "md");
+        form.append("content_type", kind);
+
+        const sub = await fetch("https://api.sarvam.ai/doc-ai/v1/job/parse", {
+          method: "POST",
+          headers: { "api-subscription-key": env.SARVAM_API_KEY },
+          body: form
+        });
+        if (!sub.ok) {
+          const t = await sub.text();
+          return new Response(JSON.stringify({ error: "submit failed", detail: t.slice(0, 300) }),
+            { status: 502, headers: H });
+        }
+        const job = await sub.json();
+        const id = job.job_id;
+
+        let status = job.status || "pending";
+        for (let i = 0; i < 12; i++) {
+          if (["completed", "partially_completed", "failed", "rejected"].includes(status)) break;
+          await new Promise((r) => setTimeout(r, 1500));
+          const st = await fetch(`https://api.sarvam.ai/doc-ai/v1/job/${id}/status`, {
+            headers: { "api-subscription-key": env.SARVAM_API_KEY }
+          });
+          if (!st.ok) break;
+          const sj = await st.json();
+          status = sj.status || status;
+        }
+        if (status === "failed" || status === "rejected") {
+          return new Response(JSON.stringify({ error: "job " + status }), { status: 502, headers: H });
+        }
+
+        const rs = await fetch(`https://api.sarvam.ai/doc-ai/v1/job/${id}/results`, {
+          headers: { "api-subscription-key": env.SARVAM_API_KEY }
+        });
+        if (!rs.ok) {
+          return new Response(JSON.stringify({ error: "results unavailable" }), { status: 502, headers: H });
+        }
+        const rj = await rs.json();
+        let text = "";
+        (rj.documents || []).forEach((d) => {
+          (d.pages || []).forEach((p) => {
+            (p.blocks || []).forEach((b) => {
+              if (b.text) text += b.text + "\n";
+            });
+          });
+        });
+        text = text.replace(/\n{3,}/g, "\n\n").trim().slice(0, 1200);
+        return new Response(JSON.stringify({ text, pages: 1 }), { headers: H });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: H });
+      }
+    }
+
     // ASSETS బైండింగ్ ఉంటే దాన్ని వాడండి, లేకపోతే ఫైళ్లను సురక్షితంగా సర్వ్ చేయండి
     if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
       return env.ASSETS.fetch(request);
