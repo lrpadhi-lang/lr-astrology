@@ -4095,6 +4095,9 @@ html.kundli-big { font-size: 18px; }   /* సాధారణ సైజ్ — �
   border-radius:999px; padding:2px 8px; white-space:nowrap; flex:0 0 auto;}
 #astroGrid .ac2-st.red{color:#c0392b; background:#fdecea;}
 #astroGrid .ac2-call{border-color:#1a7a4a; color:#0f7a4a;}
+#astroGrid .ac2-act{display:flex; flex-direction:column; align-items:center; gap:4px; align-self:center;}
+#astroGrid .ac2-chat.busy{border-color:#e0342b !important; color:#e0342b !important;}
+#astroGrid .ac2-wait{font-size:.66rem; font-weight:800; color:#e0342b; white-space:nowrap;}
 #asPanel6{padding-left:6px !important; padding-right:6px !important;}
 #astroGrid{display:flex; flex-direction:column; gap:12px; padding:2px 0 10px;}
 #astroGrid .astro-card2{gap:10px !important;}
@@ -9506,15 +9509,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
    '<div class="ac2-exp">Exp- ' + a.exp + ' Years</div>' +
    '<div class="ac2-price">' + (a.ai ? 'ఉచితం <span>₹0/min</span>'
        : '₹ ' + a.fee + '<span> /min</span>') + '</div>' +
-   '<div class="ac2-links">' +
-     '<button type="button" class="ac2-link" onclick="openAstroDetail(' + idx + ')">Details</button>' +
-     '<button type="button" class="ac2-fav' + (isFav(idx) ? ' on' : '') + '" onclick="toggleFav(' + idx + ', event)" aria-label="Favourite">' +
-       (isFav(idx) ? '♥' : '♡') + '</button>' +
-   '</div>' +
  '</div>' +
- (window.__lrtMode === 'call'
-   ? '<button type="button" class="ac2-chat ac2-call" onclick="startCall(' + idx + ')">Call</button>'
-   : '<button type="button" class="ac2-chat" onclick="openChat(' + idx + ')">Chat</button>') +
+ '<div class="ac2-act">' +
+   (window.__lrtMode === 'call'
+     ? '<button type="button" class="ac2-chat ac2-call' + (a.busy ? ' busy' : '') + '" onclick="lrtStartCall(' + idx + ')">Call</button>'
+     : '<button type="button" class="ac2-chat' + (a.busy ? ' busy' : '') + '" onclick="lrtStartChat(' + idx + ')">Chat</button>') +
+   (a.busy ? '<div class="ac2-wait">wait ~ 5m</div>' : '') +
+ '</div>' +
  '</div>';
  }).join('');
  }
@@ -16268,6 +16269,18 @@ window.lrtOnlyQuestionBox = function () {
     ch.style.display = (ch === q) ? '' : 'none';
   });
   return true;
+};
+
+window.lrtStartCall = function (idx) {
+  try { if (ASTROLOGERS[idx]) ASTROLOGERS[idx].busy = true; } catch (e) { }
+  try { renderAstroGrid(); } catch (e) { }
+  try { startCall(idx); } catch (e) { }
+};
+
+window.lrtStartChat = function (idx) {
+  try { if (ASTROLOGERS[idx]) ASTROLOGERS[idx].busy = true; } catch (e) { }
+  try { renderAstroGrid(); } catch (e) { }
+  try { openChat(idx); } catch (e) { }
 };
 
 window.lrtChip = function (lang) {
