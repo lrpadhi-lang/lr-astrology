@@ -3965,7 +3965,7 @@
 #kundliApp #results .pp-legend { margin: 8px 14px 4px; }
 
 /* ===== టెక్స్ట్ సైజు 50% పెరుగుదల — కుండలి పేజీ తెరిచినప్పుడు మాత్రమే ===== */
-html.kundli-big { font-size: 22.4px; }   /* 27px కంటే 17% తక్కువ (18px × 1.24) */
+html.kundli-big { font-size: 18px; }   /* సాధారణ సైజ్ — పెద్ద టెక్స్ట్ వద్దు */
 
 /* వింశోత్తరి పట్టిక: దశ గొలుసు (మహా – అంతర – ప్రత్యంతర) ఒకే చోట, తేది ఒకే వరుసలో */
 #kundliApp .dsh .in .in { padding-left: 10px; }
@@ -4085,6 +4085,71 @@ html.kundli-big { font-size: 22.4px; }   /* 27px కంటే 17% తక్క�
   max-width:86% !important;}
 #aiChatModal .chat-bubble.me{background:#d9fdd3 !important; color:#111b21 !important; align-self:flex-end !important;}
 #aiChatModal .chat-bubble.sys{align-self:flex-start !important;}
+</style>
+<style id="astroLookCss">
+/* సైట్ ఫుటర్ అవసరం లేదు */
+.site-footer{display:none !important;}
+
+/* ===== జ్యోతిష్కుల పేజీ — ఉదాహరణ లేఅవుట్ ===== */
+#astroGrid .ac2-st{font-size:.68rem; font-weight:800; color:#1aa06d; background:#eafaf2;
+  border-radius:999px; padding:2px 8px; white-space:nowrap; flex:0 0 auto;}
+#astroGrid .ac2-st.red{color:#c0392b; background:#fdecea;}
+#astroGrid .ac2-call{border-color:#1a7a4a; color:#0f7a4a;}
+#asPanel6{padding-left:6px !important; padding-right:6px !important;}
+#astroGrid{display:flex; flex-direction:column; gap:12px; padding:2px 0 10px;}
+#astroGrid .astro-card2{gap:10px !important;}
+#astroGrid .ac2-left{width:76px !important;}
+#astroGrid .ac2-avatar{width:74px !important; height:74px !important; font-size:1.5rem !important;}
+#astroGrid .ac2-chat{padding:8px 14px !important; font-size:.84rem !important;}
+#astroGrid .astro-card2{
+  display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:start;
+  background:#fff; border:1px solid #ececec; border-radius:16px; padding:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.05);
+}
+#astroGrid .ac2-left{display:flex; flex-direction:column; align-items:center; width:86px;}
+#astroGrid .ac2-avatar{
+  width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:1.7rem; font-weight:800; color:#b3221f; background:#fff7e8;
+  border:2px solid #e6c86a; box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+#astroGrid .ac2-rate{
+  font-size:.72rem; font-weight:800; color:#3a3a3a; background:#fff; border:1px solid #e6e6e6;
+  border-radius:999px; padding:2px 8px; margin-top:-14px; box-shadow:0 1px 2px rgba(0,0,0,.08);
+}
+#astroGrid .ac2-new{font-size:.66rem; font-weight:800; color:#d33; letter-spacing:.03em; margin-top:4px;}
+#astroGrid .ac2-mid{min-width:0;}
+#astroGrid .ac2-name-row{display:flex; align-items:center; gap:6px;}
+#astroGrid .ac2-name{font-size:1.14rem; font-weight:800; color:#111; line-height:1.25;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#astroGrid .ac2-ver{color:#22a45d; font-size:.9rem; flex:0 0 auto;}
+#astroGrid .ac2-spec{font-size:.8rem; color:#6b7280; margin-top:3px; line-height:1.35;}
+#astroGrid .ac2-langs{font-size:.8rem; color:#6b7280; margin-top:1px;}
+#astroGrid .ac2-exp{font-size:.8rem; color:#6b7280; margin-top:1px;}
+#astroGrid .ac2-price{font-size:1rem; font-weight:800; color:#222; margin-top:6px;}
+#astroGrid .ac2-price span{font-size:.76rem; font-weight:600; color:#6b7280;}
+#astroGrid .ac2-links{display:flex; align-items:center; gap:12px; margin-top:8px;}
+#astroGrid .ac2-link{border:0; background:transparent; padding:0; font-family:inherit;
+  font-size:.76rem; font-weight:700; color:#0f7a4a; cursor:pointer; text-decoration:underline;}
+#astroGrid .ac2-fav{border:0; background:transparent; font-size:1rem; color:#c9a227; cursor:pointer; padding:0;}
+#astroGrid .ac2-chat{
+  align-self:center; border:1.5px solid #1aa06d; background:#fff; color:#0f7a4a;
+  font-family:inherit; font-weight:800; font-size:.88rem; padding:9px 18px; border-radius:10px;
+  cursor:pointer; white-space:nowrap;
+}
+#astroGrid .ac2-chat:active{background:#eafaf2;}
+
+/* ఫిల్టర్ చిప్‌లు */
+.lrt-chips{display:flex; gap:8px; overflow-x:auto; padding:8px 0 10px; -webkit-overflow-scrolling:touch;}
+.lrt-chips::-webkit-scrollbar{display:none;}
+.lrt-chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; border:1px solid #e2d6bb;
+  background:#fffdf7; color:#4a2f1c; font-family:inherit; font-weight:700; font-size:.78rem;
+  padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap;}
+.lrt-chip.on{background:#fff3cc; border-color:#e0bb4a; color:#7a4a00;}
+
+/* ప్రశ్న పేజీలో వెనుకకు బటన్ (టైటిల్ లేదు) */
+#profilePage.lrt-q-only .pp-top{display:flex !important; align-items:center;
+  padding:10px 12px !important; background:transparent !important;}
+#profilePage.lrt-q-only .pp-top #ppTitle{display:none !important;}
 </style>
 </head>
 <body>
@@ -4456,6 +4521,16 @@ POB : Godavari Khani, Telangana, India"></textarea>
        <option value="తమిళం">తమిళం</option>
        <option value="కన్నడ">కన్నడ</option>
      </select></label>
+ </div>
+
+ <div class="lrt-chips" id="lrtChips">
+   <button type="button" class="lrt-chip" onclick="openFilterSheet()">⚙ ఫిల్టర్</button>
+   <button type="button" class="lrt-chip on" data-lang="all" onclick="lrtChip('all')">▦ అన్నీ</button>
+   <button type="button" class="lrt-chip" data-lang="తెలుగు" onclick="lrtChip('తెలుగు')">తెలుగు</button>
+   <button type="button" class="lrt-chip" data-lang="English" onclick="lrtChip('English')">English</button>
+   <button type="button" class="lrt-chip" data-lang="హిందీ" onclick="lrtChip('హిందీ')">హిందీ</button>
+   <button type="button" class="lrt-chip" data-lang="తమిళం" onclick="lrtChip('తమిళం')">తమిళం</button>
+   <button type="button" class="lrt-chip" data-lang="కన్నడ" onclick="lrtChip('కన్నడ')">కన్నడ</button>
  </div>
 
  <div class="astro-grid" id="astroGrid"></div>
@@ -8909,27 +8984,26 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const initials = escHtml(a.name.trim().charAt(0));
  return '<div class="astro-card2">' +
  '<div class="ac2-left">' +
- '<div class="ac2-avatar">' + initials + '</div>' +
- '<div class="ac2-rate">⭐ ' + a.rating + '</div>' +
+   '<div class="ac2-avatar">' + initials + '</div>' +
+   '<div class="ac2-rate">\u2b50 ' + a.rating + '</div>' +
+   (a.reviews === 0 ? '<div class="ac2-new">NEW!</div>' : '') +
  '</div>' +
  '<div class="ac2-mid">' +
- '<div class="ac2-name">' + escHtml(a.name) + isNewAstro(a) + '</div>' +
- '<div class="ac2-spec">Vedic Astrology · ' + escHtml(a.spec) + '</div>' +
- '<div class="ac2-langs">' + a.langs.join(', ') + '</div>' +
- '<div class="ac2-exp">' + a.exp + ' Yrs exp. · ' + (a.rating * 100 | 0) + '+ Orders</div>' +
+   '<div class="ac2-name-row"><span class="ac2-name">' + escHtml(a.name) + '</span>' +
+     (a.online ? '<span class="ac2-ver">\u2714</span>' : '') + '</div>' +
+   '<div class="ac2-spec">Vedic, KP \u00b7 ' + escHtml(a.spec) + '</div>' +
+   '<div class="ac2-langs">' + a.langs.join(', ') + '</div>' +
+   '<div class="ac2-exp">Exp- ' + a.exp + ' Years</div>' +
+   '<div class="ac2-price">' + (a.ai ? '\u0c09\u0c1a\u0c3f\u0c24\u0c02 <span>\u20b90/min</span>'
+       : '\u20b9 ' + a.fee + '<span> /min</span>') + '</div>' +
+   '<div class="ac2-links">' +
+     '<button type="button" class="ac2-link" onclick="startCall(' + idx + ')">Call</button>' +
+     '<button type="button" class="ac2-link" onclick="openAstroDetail(' + idx + ')">Details</button>' +
+     '<button type="button" class="ac2-fav' + (isFav(idx) ? ' on' : '') + '" onclick="toggleFav(' + idx + ', event)" aria-label="Favourite">' +
+       (isFav(idx) ? '\u2665' : '\u2661') + '</button>' +
+   '</div>' +
  '</div>' +
- '<div class="ac2-right">' +
- (a.ai
- ? '<div class="ac2-fee2" style="color:#0a7d4f">ఉచితం<span> ₹0 / నిమిషం</span></div>'
- : '<div class="ac2-fee2">₹' + a.fee + '<span> / Minute</span></div>') +
- '<div class="ac2-tick">✔</div>' +
- '</div>' +
- '<div class="ac2-actions">' +
- (a.ai
- ? '<button type="button" class="ac2-btn" onclick="openAiChat(' + idx + ')">Chat</button>'
- : '<button type="button" class="ac2-btn" onclick="lrChatAstro(' + idx + ')">Chat</button>' +
-   '<button type="button" class="ac2-btn call" onclick="lrCallAstro(' + idx + ')">Call</button>') +
- '</div>' +
+ '<button type="button" class="ac2-chat" onclick="openChat(' + idx + ')">Chat</button>' +
  '</div>';
  }).join('');
  }
@@ -9390,7 +9464,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (astroPick !== 'all' && ASTROLOGERS.indexOf(a) !== Number(astroPick)) return false;
  if (astroOnlyFav && !isFav(ASTROLOGERS.indexOf(a))) return false;
  if (astroFilter !== 'all' && a.langs.indexOf(astroFilter) === -1) return false;
- if (astroOnlyOnline && !a.online) return false;
+ if (!a.online) return false;   /* ఆన్‌లైన్‌లో ఉన్నవారు మాత్రమే కనిపిస్తారు */
  if (!inPriceBand(a.fee, astroPrice)) return false;
  if (term) {
  const hay = (a.name + ' ' + a.langs.join(' ') + ' ' + a.spec).toLowerCase();
@@ -9419,29 +9493,28 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  : '<span class="offline-dot"></span><span class="online-text off">OFFLine</span>';
  return '<div class="astro-card2">' +
  '<div class="ac2-left">' +
- '<div class="ac2-avatar">' + initials + '</div>' +
- '<div class="ac2-rate">⭐ ' + a.rating + '</div>' +
- '<button type="button" class="fav-btn' + (isFav(idx) ? ' on' : '') + '" onclick="toggleFav(' + idx + ', event)" title="Add to favourites" aria-label="Add to favourites">' + (isFav(idx) ? '♥' : '♡') + '</button>' +
+   '<div class="ac2-avatar">' + initials + '</div>' +
+   '<div class="ac2-rate">⭐ ' + a.rating + '</div>' +
+   (a.reviews === 0 ? '<div class="ac2-new">NEW!</div>' : '') +
  '</div>' +
  '<div class="ac2-mid">' +
- '<div class="ac2-name">' + escHtml(a.name) + dot + '</div>' +
- '<div class="ac2-spec">Vedic Astrology · ' + escHtml(a.spec) + '</div>' +
- '<div class="ac2-langs">' + a.langs.join(', ') + '</div>' +
- '<div class="ac2-exp">' + a.exp + ' Yrs exp. · ' + a.reviews + ' Reviews</div>' +
+   '<div class="ac2-name-row"><span class="ac2-name">' + escHtml(a.name) + '</span>' +
+     (a.busy ? '<span class="ac2-st red">● కాల్‌లో</span>'
+             : '<span class="ac2-st">● Online</span>') + '</div>' +
+   '<div class="ac2-spec">Vedic, KP · ' + escHtml(a.spec) + '</div>' +
+   '<div class="ac2-langs">' + a.langs.join(', ') + '</div>' +
+   '<div class="ac2-exp">Exp- ' + a.exp + ' Years</div>' +
+   '<div class="ac2-price">' + (a.ai ? 'ఉచితం <span>₹0/min</span>'
+       : '₹ ' + a.fee + '<span> /min</span>') + '</div>' +
+   '<div class="ac2-links">' +
+     '<button type="button" class="ac2-link" onclick="openAstroDetail(' + idx + ')">Details</button>' +
+     '<button type="button" class="ac2-fav' + (isFav(idx) ? ' on' : '') + '" onclick="toggleFav(' + idx + ', event)" aria-label="Favourite">' +
+       (isFav(idx) ? '♥' : '♡') + '</button>' +
+   '</div>' +
  '</div>' +
- '<div class="ac2-right">' +
- (a.ai
- ? '<div class="ac2-fee2" style="color:#0a7d4f">ఉచితం<span> ₹0 / నిమిషం</span></div>' +
-   '<div class="fee-tier">AI · ఎప్పుడూ అందుబాటులో</div>'
- : '<div class="ac2-fee2">₹' + a.fee + '<span> / Minute</span></div>' +
-   '<div class="fee-tier">Rating tier ₹' + a.fee + '</div>') +
- '<div class="ac2-tick">✔</div>' +
- '</div>' +
- '<div class="ac2-actions">' +
- '<button type="button" class="ac2-btn" onclick="openChat(' + idx + ')">Chat</button>' +
- (a.ai ? '' : '<button type="button" class="ac2-btn call" onclick="startCall(' + idx + ')">Call</button>') +
- '<button type="button" class="ac2-btn more" onclick="openAstroDetail(' + idx + ')">Details</button>' +
- '</div>' +
+ (window.__lrtMode === 'call'
+   ? '<button type="button" class="ac2-chat ac2-call" onclick="startCall(' + idx + ')">Call</button>'
+   : '<button type="button" class="ac2-chat" onclick="openChat(' + idx + ')">Chat</button>') +
  '</div>';
  }).join('');
  }
@@ -16175,7 +16248,10 @@ window.lrtTab = function (name) {
   if (panel) panel.classList.toggle('lrt-home', home);
   var grid = document.getElementById('astroGrid');
   if (grid) grid.style.display = '';
+  var chipsRow = document.getElementById('lrtChips');
+  if (chipsRow) chipsRow.style.display = home ? 'none' : '';
   window.__lrtMode = name;
+  if (!home) { try { renderAstroGrid(); } catch (e) { } }
   if (window.lrtRenderHomeExtras) { try { window.lrtRenderHomeExtras(); } catch (e) { } }
   var g = document.getElementById('astroGrid');
   if (!home && g && g.scrollIntoView) g.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -16192,6 +16268,14 @@ window.lrtOnlyQuestionBox = function () {
     ch.style.display = (ch === q) ? '' : 'none';
   });
   return true;
+};
+
+window.lrtChip = function (lang) {
+  try { setAstroLangBoth(lang); } catch (e) { }
+  var chips = document.querySelectorAll('#lrtChips .lrt-chip[data-lang]');
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].classList.toggle('on', chips[i].getAttribute('data-lang') === lang);
+  }
 };
 
 window.lrtOpenJatakamAi = function () {
