@@ -4,3 +4,13 @@ compatibility_date = "2026-11-19"
 
 [assets]
 directory = "."
+name = "lr-astrology"
+main = "src/index.js"
+compatibility_date = "2026-11-19"
+
+[assets]
+directory = "."
+
+[[kv_namespaces]]
+binding = "ASTROLOGERS"
+id = "cc79bff807b74ff3ad3e842504fb84b4"
