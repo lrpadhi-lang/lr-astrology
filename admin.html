@@ -342,7 +342,18 @@ function loadVisitors(){
     .then(function(d){
       S.visitorsLoading = false;
       S.visitors = (d && d.visitors) ? d.visitors : [];
-      render();
+      var CALL_BASE = 'https://lr-call.lrpadhi.workers.dev';
+Promise.all(S.visitors.map(function(v){
+  var id = v.mobile || v.vid || v.id || '';
+  if(!id) return Promise.resolve(v);
+  return fetch(CALL_BASE + '/visitor/wallet?id=' + encodeURIComponent(id))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(w){
+      if(w && typeof w.balance === 'number'){ v.credit = w.balance; }
+      return v;
+    })
+    .catch(function(){ return v; });
+})).then(function(){ render(); });
     })
     .catch(function(){ S.visitorsLoading = false; S.visitors = []; render(); });
 }
