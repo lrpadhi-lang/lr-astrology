@@ -962,6 +962,24 @@ function doLogin(typed, mob){
       toast('ఈ మొబైల్ నంబర్ ఈ ఐడీకి నమోదు కాలేదు'); return;
     }
     if(x.s === 404){ toast('ఈ ఐడీ కనిపించలేదు — అడ్మిన్‌ను సంప్రదించండి'); return; }
+    /* వర్కర్ "pin required" అని చెబితే — PIN నమోదు స్క్రీన్‌కు వెళ్లాలి */
+    if(/pin\s*required|pin/i.test((x.d && x.d.error) || '')){
+      var prof = x.d.profile || {};
+      S.astro = {
+        id: prof.id || x.d.astrologerId || typed,
+        name: prof.name || x.d.name || typed,
+        languages: (prof.languages && prof.languages.length ? prof.languages : ['తెలుగు']).slice(),
+        fee: prof.fee || 0, exp: prof.exp || '', spec: prof.spec || '', photo: prof.photo || '',
+        mobile: mob,
+        commission: (typeof prof.commission === 'number' ? prof.commission : COMMISSION_DEFAULT),
+        hours: '09:00 – 21:00'
+      };
+      S.entry.mobile = mob;
+      S.unlocked = false;
+      renderPin();
+      toast('PIN ఇవ్వండి');
+      return;
+    }
     toast((x.d && x.d.error) || 'లాగిన్ కాలేదు');
   }).catch(function(){
     /* worker unreachable — fall back to the copy published to this phone */
