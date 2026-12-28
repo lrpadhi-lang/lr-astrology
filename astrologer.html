@@ -186,7 +186,13 @@ input.i::placeholder{color:#a08a72}
 .wa-kc .pl{font-weight:800; color:#0b3d2e; font-size:12.5px; letter-spacing:.3px}
 .wa-kc.lag{background:#eaf7ee; border-color:#7bc39a}
 .wa-kc.center{display:flex; align-items:center; justify-content:center; color:#0f5132; font-size:12px}
-.wa-det{flex:0 0 auto; background:#fff; border-bottom:1px solid #d9d2c8; padding:10px 14px;}
+.wa-det{flex:0 0 auto; background:#fff; border-bottom:1px solid #d9d2c8; padding:6px 10px;}
+.wa-det-toggle{display:flex; align-items:center; justify-content:center; gap:6px; width:100%; border:1px solid #cfe0d5; background:#f4fbf6; color:#0f5132; font-weight:800; font-size:14px; padding:9px 12px; border-radius:10px; cursor:pointer}
+.wa-det-body{max-height:52vh; overflow-y:auto; margin-top:8px; padding-right:2px}
+.wa-jsec{margin:10px 0 4px; font-weight:800; color:#0f5132; font-size:13.5px; border-bottom:1px solid #cfe0d5; padding-bottom:3px}
+.wa-jtab{width:100%; border-collapse:collapse; font-size:12.5px}
+.wa-jtab th{text-align:left; color:#667781; font-weight:600; padding:3px 4px; border-bottom:1px solid #e3e8e4}
+.wa-jtab td{padding:3px 4px; border-bottom:1px dashed #e3e8e4; color:#111b21}
 .wa-det-t{white-space:pre-line; font-size:13.5px; line-height:1.55; color:#111b21;}
 .wa-det-m{margin-top:4px; font-size:12.5px; color:#667781;}
 </style>
@@ -1987,22 +1993,102 @@ function waKundliHtml(cust){
   return '<div class="wa-kundli">' + cells + '</div>';
 }
 
+/* ---------- జాతకం వివరాలు: గ్రహ స్థానాలు, దశ, దోషం (స్క్రోల్ చేసి చూడవచ్చు) ---------- */
+function waJatakaFullHtml(cust){
+  cust = cust || {};
+  if(!cust.dob || !cust.tob) return '';
+  var dm = String(cust.dob).match(/^(\d{4})[\-\/.](\d{1,2})[\-\/.](\d{1,2})/);
+  if(!dm) return '';
+  var tm = String(cust.tob).match(/^(\d{1,2})[:.](\d{1,2})/);
+  var hh = tm ? +tm[1] : 12, mm = tm ? +tm[2] : 0;
+  var lat = Number(cust.lat) || 18.59, lon = Number(cust.lon) || 83.99, tz = Number(cust.tz) || 5.5;
+  var e;
+  try { e = calculateEphemeris(+dm[1], +dm[2], +dm[3], hh, mm, lat, lon, tz); } catch (err) { return ''; }
+  if(!e || !e.planets) return '';
+  var moon = e.planets[1], mars = e.planets[2];
+  var rows = [
+    ['పేరు', cust.name || ''],
+    ['జన్మ తేదీ', waDob(cust.dob || '') + ' · ' + waTob(cust.tob || '')],
+    ['జన్మ స్థలం', cust.place || ''],
+    ['లగ్నం', RASI_FULL[e.lagnaRasi]],
+    ['చంద్ర రాశి', RASI_FULL[Math.floor(moon.lon / 30)]],
+    ['జన్మ నక్షత్రం', moon.nak + ' (' + moon.pada + ' పాదం)'],
+    ['సూర్య రాశి', RASI_FULL[Math.floor(e.planets[0].lon / 30)]],
+    ['తిథి', e.tithi],
+    ['వారం', e.vara],
+    ['యోగం', e.yoga],
+    ['కరణం', e.karana]
+  ].filter(function(r){ return r[1]; });
+  var html = rows.map(function(r){
+    return '<div class="wa-jat-row"><span>' + r[0] + '</span><b>' + esc(String(r[1])) + '</b></div>';
+  }).join('');
+
+  /* గ్రహ స్థానాలు */
+  html += '<div class="wa-jsec">గ్రహ స్థానాలు</div>'
+    + '<table class="wa-jtab"><tr><th>గ్రహం</th><th>రాశి</th><th>డిగ్రీ</th><th>నక్షత్రం</th></tr>'
+    + e.planets.map(function(pl){
+        return '<tr><td>' + esc(pl.name) + (pl.retro ? ' ℞' : '') + '</td><td>' + esc(pl.rasiFull) + '</td><td>'
+          + esc(pl.degColon || '') + '</td><td>' + esc(pl.nak || '') + ' (' + (pl.pada || '') + ')</td></tr>';
+      }).join('')
+    + '</table>';
+
+  /* విమ్శోత్తరి దశ */
+  var LORD = ['కేతు','శుక్ర','సూర్య','చంద్ర','కుజ','రాహు','గురు','శని','బుధ'];
+  var YEARS = [7,20,6,10,7,18,16,19,17];
+  var span = 360 / 27;
+  var nIdx = Math.floor(moon.lon / span);
+  var frac = (moon.lon - nIdx * span) / span;
+  var li = nIdx % 9;
+  var bal = YEARS[li] * (1 - frac);
+  var age = (Date.now() - new Date(+dm[1], +dm[2] - 1, +dm[3], hh, mm).getTime()) / (365.25 * 86400000);
+  var cur = li, rem = bal, a = Math.max(0, age);
+  while (a > rem) { a -= rem; cur = (cur + 1) % 9; rem = YEARS[cur]; }
+  html += '<div class="wa-jsec">దశ</div>'
+    + '<div class="wa-jat-row"><span>జన్మ దశ</span><b>' + LORD[li] + '</b></div>'
+    + '<div class="wa-jat-row"><span>జన్మ దశ శేషం</span><b>' + bal.toFixed(1) + ' సంవత్సరాలు</b></div>'
+    + '<div class="wa-jat-row"><span>ఇప్పుడు</span><b>' + LORD[cur] + ' మహాదశ</b></div>';
+
+  /* మంగళ దోషం */
+  var hL = ((mars.rasiIdx - e.lagnaRasi + 12) % 12) + 1;
+  var hM = ((mars.rasiIdx - Math.floor(moon.lon / 30) + 12) % 12) + 1;
+  var bad = [1, 4, 7, 8, 12];
+  var dosha = (bad.indexOf(hL) > -1 || bad.indexOf(hM) > -1);
+  html += '<div class="wa-jsec">మంగళ దోషం</div>'
+    + '<div class="wa-jat-row"><span>లగ్నం నుంచి కుజుడు</span><b>' + hL + '</b></div>'
+    + '<div class="wa-jat-row"><span>చంద్ర రాశి నుంచి కుజుడు</span><b>' + hM + '</b></div>'
+    + '<div class="wa-jat-row"><span>ఫలితం</span><b>' + (dosha ? 'మంగళ దోషం ఉంది' : 'మంగళ దోషం లేదు') + '</b></div>';
+
+  return html;
+}
+
 function waDetailsHtml(cust){
   cust = cust || {};
-  var rows = [
-    ['Name', cust.name || ''],
-    ['Gender', cust.gender || ''],
-    ['DOB', waDob(cust.dob || '')],
-    ['TOB', waTob(cust.tob || '')],
-    ['POB', cust.place || '']
-  ].filter(function(r){ return r[1]; });
-  if(!rows.length) return '';
+  var inner = waKundliHtml(cust) + waJatakaFullHtml(cust);
+  if(!inner) return '';
   return '<div class="wa-det" id="chatDetails">'
-    + waKundliHtml(cust)
-    + '<div class="wa-det-t">' + esc(rows.map(function(r){ return r[0] + ': ' + r[1]; }).join('\n')) + '</div>'
-    + (cust.mobile ? '<div class="wa-det-m">📞 ' + esc(cust.mobile) + '</div>' : '')
+    + '<button type="button" class="wa-det-toggle" id="btn-wadet" onclick="toggleWaDetails()">'
+    +   '📜 జాతకం వివరాలు <span id="waDetArrow">▾</span></button>'
+    + '<div class="wa-det-body" id="waDetBody" style="display:none">' + inner + '</div>'
     + '</div>';
 }
+
+function toggleWaDetails(){
+  var b = document.getElementById('waDetBody');
+  var a = document.getElementById('waDetArrow');
+  if(!b) return;
+  var open = (b.style.display === 'none' || !b.style.display);
+  b.style.display = open ? 'block' : 'none';
+  if(a) a.textContent = open ? '▴' : '▾';
+  if(open){ b.scrollTop = 0; }
+}
+function collapseWaDetails(){
+  var b = document.getElementById('waDetBody');
+  var a = document.getElementById('waDetArrow');
+  if(!b) return;
+  if(b.style.display !== 'none'){ b.style.display = 'none'; if(a) a.textContent = '▾'; }
+}
+window.toggleWaDetails = toggleWaDetails;
+window.collapseWaDetails = collapseWaDetails;
 
 var chatCustMobile = '';
 function openChatPanel(id, name, channel, cust){
@@ -2027,7 +2113,7 @@ function openChatPanel(id, name, channel, cust){
     + waDetailsHtml(cust)
     + '<div class="wa-body" id="chatList"></div>'
     + '<div class="wa-bar">'
-    +   '<textarea id="chatInput" rows="1" placeholder="సందేశం రాయండి…"></textarea>'
+    +   '<textarea id="chatInput" rows="1" placeholder="సందేశం రాయండి…" oninput="collapseWaDetails()" onfocus="collapseWaDetails()"></textarea>'
     +   '<button class="wa-send" id="btn-chatsend" aria-label="Send">➤</button>'
     + '</div></div>';
   overlay.classList.add('on');
