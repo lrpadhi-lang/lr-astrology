@@ -173,6 +173,13 @@ input.i::placeholder{color:#a08a72}
 .wa-bar .wa-send{flex:0 0 44px; width:44px; height:44px; border-radius:50%; border:0;
   background:#075e54; color:#fff; font-size:17px; cursor:pointer;}
 .wa-empty{text-align:center; color:#667781; padding:24px 0; font-size:14px;}
+.wa-topright{display:flex;align-items:center;gap:6px;margin-left:auto}
+.wa-clock{font-size:12.5px;font-weight:800;background:rgba(255,255,255,.18);color:#fff;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.wa-readbtn{border:0;border-radius:999px;background:#c9a227;color:#1f2a44;font-weight:800;font-size:12px;padding:5px 10px;cursor:pointer}
+.wa-jat{flex:0 0 auto; background:#f4fbf6; border-bottom:1px solid #cfe6d5; padding:8px 14px; max-height:34vh; overflow:auto;}
+.wa-jat-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.7;border-bottom:1px dashed #cfe6d5}
+.wa-jat-row b{color:#0f5132}
+.wa-jat-empty{margin:0;font-size:13px;color:#667781}
 .wa-det{flex:0 0 auto; background:#fff; border-bottom:1px solid #d9d2c8; padding:10px 14px;}
 .wa-det-t{white-space:pre-line; font-size:13.5px; line-height:1.55; color:#111b21;}
 .wa-det-m{margin-top:4px; font-size:12.5px; color:#667781;}
@@ -1970,8 +1977,13 @@ function openChatPanel(id, name, channel, cust){
     +   '<div class="wa-av">' + esc(String(name || 'C').trim().charAt(0)) + '</div>'
     +   '<div><div class="wa-nm">' + esc(name) + '</div>'
     +     '<div class="wa-sub">' + (sub || 'ఆన్‌లైన్') + '</div></div>'
+    +   '<div class="wa-topright">'
+    +     '<span id="waClock" class="wa-clock">⏱ 00:00</span>'
+    +     '<button type="button" class="wa-readbtn" id="btn-wajataka">జాతకం</button>'
+    +   '</div>'
     +   '<button class="wa-x" id="btn-chatclose" aria-label="Close">✕</button>'
     + '</div>'
+    + '<div id="waJataka" class="wa-jat">' + waJatakaHtml(cust) + '</div>'
     + waDetailsHtml(cust)
     + '<div class="wa-body" id="chatList"></div>'
     + '<div class="wa-bar">'
@@ -1982,6 +1994,54 @@ function openChatPanel(id, name, channel, cust){
   chatLoad();
   clearInterval(chatTimer);
   chatTimer = setInterval(chatLoad, 3000);
+  startWaClock();
+}
+
+/* ---------- WhatsApp page: counting clock + visitor jataka (split screen) ---------- */
+var waClockTimer = null, waClockStart = 0;
+function startWaClock(){
+  clearInterval(waClockTimer);
+  waClockStart = Date.now();
+  var tick = function(){
+    var el = document.getElementById('waClock');
+    if(!el) return;
+    var sec = Math.floor((Date.now() - waClockStart) / 1000);
+    el.textContent = '⏱ ' + ('0' + Math.floor(sec / 60)).slice(-2) + ':' + ('0' + (sec % 60)).slice(-2);
+  };
+  tick();
+  waClockTimer = setInterval(tick, 1000);
+}
+
+function waJatakaHtml(cust){
+  cust = cust || {};
+  if(!cust.dob || !cust.tob) return '<p class="wa-jat-empty">జన్మ వివరాలు లేవు</p>';
+  var dm = String(cust.dob).match(/^(\d{4})[\-\/.](\d{1,2})[\-\/.](\d{1,2})/);
+  if(!dm) return '<p class="wa-jat-empty">జన్మ తేదీ సరిగా లేదు</p>';
+  var tm = String(cust.tob).match(/^(\d{1,2})[:.](\d{1,2})/);
+  var hh = tm ? +tm[1] : 12, mm = tm ? +tm[2] : 0;
+  var lat = Number(cust.lat) || 18.59, lon = Number(cust.lon) || 83.99, tz = Number(cust.tz) || 5.5;
+  try{
+    var e = calculateEphemeris(+dm[1], +dm[2], +dm[3], hh, mm, lat, lon, tz);
+    var moon = e.planets[1];
+    var rows = [
+      ['లగ్నం', RASI_FULL[e.lagnaRasi]],
+      ['చంద్ర రాశి', RASI_FULL[Math.floor(moon.lon / 30)]],
+      ['నక్షత్రం', moon.nak + ' (' + moon.pada + ')'],
+      ['సూర్య రాశి', RASI_FULL[Math.floor(e.planets[0].lon / 30)]],
+      ['తిథి', e.tithi]
+    ];
+    return rows.map(function(r){
+      return '<div class="wa-jat-row"><span>' + r[0] + '</span><b>' + esc(String(r[1])) + '</b></div>';
+    }).join('');
+  }catch(err){
+    return '<p class="wa-jat-empty">జాతకం లెక్కించలేకపోయాం</p>';
+  }
+}
+
+function toggleWaJataka(){
+  var el = document.getElementById('waJataka');
+  if(!el) return;
+  el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
 }
 
 function chatLoad(){
@@ -2055,6 +2115,7 @@ function logChatOrder(customerName, msgCount){
 
 function closeChatPanel(){
   clearInterval(chatTimer); chatTimer = null;
+  clearInterval(waClockTimer); waClockTimer = null;
   if(chatId && chatMsgCount > 0){
     try { logChatOrder(chatName, chatMsgCount); } catch(e){}
   }
@@ -2216,7 +2277,7 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-callchat') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
@@ -2251,6 +2312,7 @@ document.addEventListener('click', function(ev){
   }
   if(el.id === 'btn-chatsend'){ chatSend(); return; }
   if(el.id === 'btn-chatclose'){ closeChatPanel(); return; }
+  if(el.id === 'btn-wajataka'){ toggleWaJataka(); return; }
   if(el.id === 'btn-callvideo'){ toggleAstroVideo(); return; }
   if(el.id === 'btn-callchat'){
     var cc = (S.call && S.call.customer) ? S.call.customer : {};

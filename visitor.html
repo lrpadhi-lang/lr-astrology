@@ -3469,6 +3469,17 @@
  }
  #chatModal .chat-body { flex: 1 1 auto !important; overflow-y: auto !important; }
  #chatModal .chat-input-row { flex: 0 0 auto !important; }
+.wa-topright{display:flex;align-items:center;gap:6px;margin-left:auto}
+.wa-clock{font-size:12.5px;font-weight:800;background:rgba(255,255,255,.18);color:#fff;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.wa-readbtn{border:0;border-radius:999px;background:#c9a227;color:#1f2a44;font-weight:800;font-size:12px;padding:5px 10px;cursor:pointer}
+.wa-reading{background:#fffaf1;border-bottom:1px solid #e9d1a8;padding:10px 12px;font-size:13px;line-height:1.6}
+.wa-reading .wr-row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e9d1a8;padding:3px 0}
+.wa-reading .wr-row b{color:#6f4a2e}
+.dial-dots{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}
+.dial-dots span{width:9px;height:9px;border-radius:50%;background:#0369a1;opacity:.35;animation:dialPulse 1.2s infinite}
+.dial-dots span:nth-child(2){animation-delay:.2s}
+.dial-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dialPulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
  .wa-close {
  margin-left: auto; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
  color: #fff9ec; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer;
@@ -10204,6 +10215,63 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  closeChat();
  }
 
+ /* ---------- dialing: చాట్ / కాల్ రెండూ ముందు రింగ్ అవుతాయి ---------- */
+ let dialMode = '', dialId = '', dialPoll = null;
+
+ function showDialing(mode, idx) {
+ const a = ASTROLOGERS[idx];
+ dialMode = mode;
+ const body = document.getElementById('callBody');
+ body.innerHTML =
+ '<div class="call-ring">' + (mode === 'chat' ? '💬' : '📞') + '</div>' +
+ '<h3>' + escHtml(a.name) + '</h3>' +
+ '<div class="astro-langs" style="margin-bottom:10px;">' + a.langs.join(' · ') + '</div>' +
+ '<div class="call-status" id="callStatus">' + (mode === 'chat' ? 'డయలింగ్… చాట్ కోసం' : 'డయలింగ్…') + '</div>' +
+ '<div class="dial-dots"><span></span><span></span><span></span></div>' +
+ '<button type="button" class="call-end" onclick="cancelDial()">రద్దు చేయు</button>';
+ document.getElementById('callModal').classList.add('open');
+ document.body.style.overflow = 'hidden';
+ }
+
+ function cancelDial() {
+ clearInterval(dialPoll); dialPoll = null;
+ if (dialId) { callPost('/call/end', { callId: dialId, by: 'visitor', seconds: 0 }); dialId = ''; }
+ dialMode = '';
+ closeCall();
+ }
+ window.cancelDial = cancelDial;
+
+ function dialAndWait(mode, idx, sessionId) {
+ dialId = sessionId;
+ showDialing(mode, idx);
+ let waited = 0;
+ clearInterval(dialPoll);
+ dialPoll = setInterval(async function () {
+ waited += 2;
+ const st = await callStatus(sessionId);
+ if (st && st.status === 'accepted') {
+ clearInterval(dialPoll); dialPoll = null;
+ dialId = ''; dialMode = '';
+ closeCall();
+ if (mode === 'chat') { openChatPage(idx); }
+ else { callConnected(aOf(idx), idx); }
+ return;
+ }
+ if (st && (st.status === 'missed' || st.status.indexOf('ended') === 0)) {
+ clearInterval(dialPoll); dialPoll = null; dialId = '';
+ const el = document.getElementById('callStatus');
+ if (el) { el.textContent = 'జ్యోతిష్యుడు సమాధానం ఇవ్వలేదు. మళ్లీ ప్రయత్నించండి.'; el.style.color = '#b3221f'; }
+ return;
+ }
+ if (waited > 60) {
+ clearInterval(dialPoll); dialPoll = null; dialId = '';
+ const el = document.getElementById('callStatus');
+ if (el) { el.textContent = 'జ్యోతిష్యుడు సమాధానం ఇవ్వలేదు. మళ్లీ ప్రయత్నించండి.'; el.style.color = '#b3221f'; }
+ }
+ }, 2000);
+ }
+ function aOf(idx) { return ASTROLOGERS[idx]; }
+
  function openChat(idx) {
  const whoChat = ASTROLOGERS[idx];
  if (whoChat && whoChat.ai) { openAiChat(idx); return; }
@@ -10211,6 +10279,41 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  alert('ఈ జ్యోతిష్యుడు ఇప్పుడు ఆన్‌లైన్‌లో లేరు. ఆన్‌లైన్ అయిన తర్వాత చాట్ చేయండి.');
  return;
  }
+ chatIdx = idx;
+ const a = ASTROLOGERS[idx];
+ const p = (typeof profLoad === 'function') ? profLoad() : null;
+ const bal = Number((p && p.wallet) || astroState.wallet || 0);
+ const freeLeft = freeMinutesLeft(idx);
+ if (freeLeft <= 0 && bal < a.fee) {
+ alert('Wallet to chatat least in ₹' + a.fee + ' is needed. Opening Recharge window.');
+ openRecharge();
+ return;
+ }
+ /* create the chat session and ring the astrologer's app */
+ chatSessionId = 'ch' + (a.id || idx) + '_' + Date.now();
+ chatLastAt = Date.now();
+ const base = callUrlBase();
+ if (!base) { openChatPage(idx); return; }
+ const prof = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+ fetch(base + '/call/request', {
+ method: 'POST', headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+ callId: chatSessionId, type: 'chat',
+ astrologerId: String(a.id || idx), channel: chatSessionId,
+ customer: {
+ name: prof.name || 'సందర్శకుడు',
+ mobile: prof.mobile || astroState.mobile || '',
+ dob: prof.dob || '', tob: prof.tob || '', place: prof.place || '',
+ gender: prof.gender || '',
+ lat: prof.lat || '', lon: prof.lon || '', tz: prof.tz || ''
+ },
+ fee: a.fee
+ })
+ }).catch(function () { });
+ dialAndWait('chat', idx, chatSessionId);
+ }
+
+ function openChatPage(idx) {
  chatIdx = idx;
  const a = ASTROLOGERS[idx];
  const p = (typeof profLoad === 'function') ? profLoad() : null;
@@ -10239,6 +10342,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  renderChatBody();
  document.getElementById('chatModal').classList.add('open');
  document.body.style.overflow = 'hidden';
+ startChatClock();
  }
 
  function renderChatBody() {
@@ -10476,7 +10580,55 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  });
  }
 
+ let chatClockTimer = null, chatClockStart = 0;
+ function startChatClock() {
+ clearInterval(chatClockTimer);
+ chatClockStart = Date.now();
+ const tick = function () {
+ const el = document.getElementById('chatClock');
+ if (!el) return;
+ const sec = Math.floor((Date.now() - chatClockStart) / 1000);
+ el.textContent = '⏱ ' + ('0' + Math.floor(sec / 60)).slice(-2) + ':' + ('0' + (sec % 60)).slice(-2);
+ };
+ tick();
+ chatClockTimer = setInterval(tick, 1000);
+ }
+
+ function visitorJatakaHtml() {
+ const p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+ if (!p.dob || !p.tob) return '<p style="margin:0;color:#8b5e3c">ప్రొఫైల్‌లో జన్మ వివరాలు ఇవ్వండి.</p>';
+ const y = +String(p.dob).slice(0, 4), mo = +String(p.dob).slice(5, 7), da = +String(p.dob).slice(8, 10);
+ const hh = +String(p.tob).slice(0, 2), mm = +String(p.tob).slice(3, 5);
+ const lat = Number(p.lat) || 18.59, lon = Number(p.lon) || 83.99, tz = Number(p.tz) || 5.5;
+ const e = calculateEphemeris(y, mo, da, hh, mm, lat, lon, tz);
+ const moon = e.planets[1];
+ const R = window.TOOL_RASI_TE || ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+ const N = window.TOOL_NAK_TE || NAK_NAMES;
+ const rows = [
+ ['పేరు', p.name || ''],
+ ['జన్మ తేదీ', p.dob + ' · ' + p.tob],
+ ['లగ్నం', R[e.lagnaRasi]],
+ ['చంద్ర రాశి', R[Math.floor(moon.lon / 30)]],
+ ['జన్మ నక్షత్రం', N[Math.floor(moon.lon / (360 / 27))] + ' (' + moon.pada + ' పాదం)'],
+ ['సూర్య రాశి', R[Math.floor(e.planets[0].lon / 30)]]
+ ];
+ return rows.map(function (r) {
+ return '<div class="wr-row"><span>' + r[0] + '</span><b>' + String(r[1]).replace(/</g, '&lt;') + '</b></div>';
+ }).join('');
+ }
+
+ window.toggleChatReading = function () {
+ const box = document.getElementById('chatReading');
+ if (!box) return;
+ if (box.style.display === 'none' || !box.style.display) {
+ box.innerHTML = visitorJatakaHtml();
+ box.style.display = 'block';
+ } else { box.style.display = 'none'; }
+ };
+
  function closeChat() {
+ clearInterval(chatClockTimer); chatClockTimer = null;
+ const _cr = document.getElementById('chatReading'); if (_cr) { _cr.style.display = 'none'; _cr.innerHTML = ''; }
  clearInterval(chatPollTimer);
  chatPollTimer = null;
  chatSessionId = '';
@@ -10811,20 +10963,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
  if (!astroGateOk()) return;
  callIdx = idx;
- const a = ASTROLOGERS[idx];
- const body = document.getElementById('callBody');
- body.innerHTML =
- '<div class="call-ring">📞</div>' +
- '<h3>' + escHtml(a.name) + '</h3>' +
- '<div class="astro-langs" style="margin-bottom:10px;">' + a.langs.join(' · ') + '</div>' +
- '<div class="call-announce" id="callAnnounce">' + escHtml(callLine1(a.name)) + '</div>' +
- '<div class="wallet-line"><span>Call Fee</span><span>₹' + a.fee + '</span></div>' +
- '<div class="wallet-line"><span>Wallet Balance</span><span>₹' + (astroState.wallet || 0) + '</span></div>' +
- '<button type="button" class="primary-btn" style="margin-top:14px;" onclick="connectCall()">📞 Call</button>' +
- '<div class="refund-note">If you are not satisfied with the astrologer’s advice, your amount will be refunded.</div>' +
- '<div class="otp-demo">కాల్ సేవ ఇంకా కనెక్ట్ కాలేదు — Exotel / Twilio అవసరం. ఇప్పుడు కాల్ స్క్రీన్ మాత్రమే కనిపిస్తుంది.</div>';
- document.getElementById('callModal').classList.add('open');
- document.body.style.overflow = 'hidden';
+ connectCall();
  }
 
  function connectCall() {
@@ -10835,10 +10974,6 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  return;
  }
  callMinutes = 0; callCharged = 0; callFreeLeft = freeLeft;
- if (freeLeft <= 0) {
- chargeWallet(a.fee, 'Call — ' + a.name);
- callCharged = a.fee;
- }
  try {
  const prof = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
  const all = JSON.parse(localStorage.getItem('lrConsultRequests') || '[]');
@@ -10855,9 +10990,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  localStorage.setItem('lrConsultRequests', JSON.stringify(all.slice(-100)));
  } catch (e) { }
  callSeconds = 0;
- // ring the astrologer through the call worker, then join the same Agora channel
+ /* ring the astrologer through the call worker, then join the same Agora channel */
  const base = callUrlBase();
- if (base) {
+ if (!base) { callConnected(a, callIdx); return; }
  callId = 'c' + Date.now() + Math.floor(Math.random() * 1000);
  callChannel = 'lr_' + (a.id || callIdx) + '_' + Math.floor(Math.random() * 9000 + 1000);
  const prof = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
@@ -10871,35 +11006,22 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  dob: prof.dob || (astroState.birth && astroState.birth.dob) || '',
  tob: prof.tob || (astroState.birth && astroState.birth.tob) || '',
  place: prof.place || (astroState.birth && astroState.birth.place) || '',
- gender: prof.gender || (astroState.birth && astroState.birth.gender) || ''
+ gender: prof.gender || (astroState.birth && astroState.birth.gender) || '',
+ lat: prof.lat || '', lon: prof.lon || '', tz: prof.tz || ''
  },
  fee: a.fee
  });
- setCallStatus('Ringing ' + a.name + '…');
- let waited = 0;
- clearInterval(callPollTimer);
- callPollTimer = setInterval(async function () {
- waited += 2;
- const st = await callStatus(callId);
- if (st && st.status === 'accepted') {
- clearInterval(callPollTimer);
- callPollTimer = null;
- setCallStatus('Connected — astrologer joined', true);
- if (typeof startAgoraCall === 'function') startAgoraCall(a, callIdx);
- return;
+ dialAndWait('call', callIdx, callId);
  }
- if ((st && (st.status === 'missed' || st.status.indexOf('ended') === 0)) || waited > 50) {
- clearInterval(callPollTimer);
- callPollTimer = null;
- setCallStatus('No answer — the astrologer did not pick up.');
- }
- }, 2000);
- } else if (typeof startAgoraCall === 'function') { startAgoraCall(a, callIdx); }
+
+ /* astrologer accepted — now the count starts and the call screen is shown */
+ function callConnected(a, idx) {
+ const freeLeft = callFreeLeft;
  const body = document.getElementById('callBody');
  body.innerHTML =
  '<div class="call-ring">📞</div>' +
  '<h3>' + escHtml(a.name) + '</h3>' +
- '<div class="call-status" id="callStatus">Connecting call...</div>' +
+ '<div class="call-status" id="callStatus">కనెక్ట్ అయింది</div>' +
  '<div id="callVideoBox" style="display:none;position:relative;margin:10px 0;">' +
    '<div id="remoteVideo" style="width:100%;height:240px;background:#0c1a2b;border-radius:12px;overflow:hidden;"></div>' +
    '<div id="localVideo" style="position:absolute;right:8px;bottom:8px;width:84px;height:112px;background:#000;border-radius:10px;overflow:hidden;border:2px solid #fff;"></div>' +
@@ -10907,8 +11029,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '<button type="button" class="mini-btn" id="callVideoBtn" onclick="toggleCallVideo()" style="margin-bottom:6px;">🎥 వీడియో ఆన్ చేయండి</button>' +
  '<div class="call-timer" id="callTimer">00:00</div>' +
  '<div class="ad-free" id="callFreeNote" style="text-align:center;">' + (freeLeft > 0 ? '🎁 First ' + freeLeft + ' నిమిషాలు ఉచితం' : 'Fee ₹' + a.fee + ' / Minute') + '</div>' +
- '<button type="button" class="call-end" onclick="endCall()">End Call</button>' +
- '<div class="otp-demo" style="margin-top:12px;">This is only a demo screen — voice transfor Exotel / Twilio Connection required.</div>';
+ '<button type="button" class="call-end" onclick="endCall()">End Call</button>';
+ if (callFreeLeft <= 0 && callCharged === 0) {
+ chargeWallet(a.fee, 'Call — ' + a.name);
+ callCharged = a.fee;
+ }
+ if (typeof startAgoraCall === 'function') startAgoraCall(a, idx);
  clearInterval(callTimer);
  callTimer = setInterval(function () {
  callSeconds++;
@@ -12133,7 +12259,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  <div class="astro-name" id="chatName"></div>
  <div class="wa-status"><span class="wa-dot"></span> ఆన్‌లైన్</div>
  </div>
+ <div class="wa-topright">
+ <span id="chatClock" class="wa-clock">⏱ 00:00</span>
+ <button type="button" class="wa-readbtn" onclick="toggleChatReading()">రీడింగ్</button>
  </div>
+ </div>
+ <div id="chatReading" class="wa-reading" style="display:none"></div>
  <div class="chat-body" id="chatBody"></div>
  <div class="chat-input-row" id="chatInputRow" style="display: none;">
  <textarea id="chatInput" rows="1" placeholder="Write a message..."
@@ -16454,6 +16585,8 @@ window.lrtOpenAiChat = function () {
   var NAK_TE = ['అశ్విని','భరణి','కృత్తిక','రోహిణి','మృగశిర','ఆరుద్ర','పునర్వసు','పుష్యమి','ఆశ్లేష','మఖ','పుబ్బ','ఉత్తర','హస్త','చిత్త','స్వాతి','విశాఖ','అనూరాధ','జ్యేష్ఠ','మూల','పూర్వాషాఢ','ఉత్తరాషాఢ','శ్రవణం','ధనిష్ఠ','శతభిషం','పూర్వాభాద్ర','ఉత్తరాభాద్ర','రేవతి'];
   var TITHI_TE = ['శుక్ల పాడ్యమి','శుక్ల విదియ','శుక్ల తదియ','శుక్ల చవితి','శుక్ల పంచమి','శుక్ల షష్ఠి','శుక్ల సప్తమి','శుక్ల అష్టమి','శుక్ల నవమి','శుక్ల దశమి','శుక్ల ఏకాదశి','శుక్ల ద్వాదశి','శుక్ల త్రయోదశి','శుక్ల చతుర్దశి','పౌర్ణమి','బహుళ పాడ్యమి','బహుళ విదియ','బహుళ తదియ','బహుళ చవితి','బహుళ పంచమి','బహుళ షష్ఠి','బహుళ సప్తమి','బహుళ అష్టమి','బహుళ నవమి','బహుళ దశమి','బహుళ ఏకాదశి','బహుళ ద్వాదశి','బహుళ త్రయోదశి','బహుళ చతుర్దశి','అమావాస్య'];
   var TOOL = { tab: 'rashi', rashi: -1, pnt: { gRasi: -1, bRasi: -1, gNak: '', bNak: '' }, calc: '' };
+  window.TOOL_RASI_TE = RASI_TE;
+  window.TOOL_NAK_TE = NAK_TE;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
