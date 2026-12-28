@@ -173,6 +173,9 @@ input.i::placeholder{color:#a08a72}
 .wa-bar .wa-send{flex:0 0 44px; width:44px; height:44px; border-radius:50%; border:0;
   background:#075e54; color:#fff; font-size:17px; cursor:pointer;}
 .wa-empty{text-align:center; color:#667781; padding:24px 0; font-size:14px;}
+.wa-det{flex:0 0 auto; background:#fff; border-bottom:1px solid #d9d2c8; padding:10px 14px;}
+.wa-det-t{white-space:pre-line; font-size:13.5px; line-height:1.55; color:#111b21;}
+.wa-det-m{margin-top:4px; font-size:12.5px; color:#667781;}
 </style>
 </head>
 <body>
@@ -1176,6 +1179,7 @@ function render(){
       renderHome(); renderOrders(); renderWallet(); renderNotif(); renderProfile();
       showOnly(S.screen);
       if(!callPoll) startCallPolling();
+      if(S.astro && S.astro.id) pushStatus();
     }
   }
   renderTabs();
@@ -1240,8 +1244,6 @@ function todayStats(){
 
 function renderHome(){
   var el = document.getElementById('scr-home');
-  var st = todayStats();
-  var recent = myOrders().slice(-4).reverse();
   var html = '';
 
   html += '<button class="switchbar '+(S.online?'on':'')+'" data-act="toggle">'
@@ -1263,33 +1265,6 @@ function renderHome(){
   html += '<div class="muted" style="font-size:13px;margin-top:6px;text-align:center">'
     + 'కాల్ సర్వర్: ' + esc(String(callBase() || '—')) + ' · ' + esc(stateTxt) + '</div>';
 
-  var pc = panchangamFor(APP_PLACE);
-  html += '<div class="card" style="margin-top:14px">'
-    + '<div class="row"><div class="grow"><b style="color:var(--sand)">నేటి పంచాంగం</b>'
-    + '<div class="muted" style="font-size:14px">' + pc.vara + ' · ' + pc.tithi + ' · ' + pc.masa + '</div></div>'
-    + '<span class="chip">' + pc.samvatsara + '</span></div>'
-    + '<div class="row" style="margin-top:8px;gap:16px;flex-wrap:wrap">'
-    + '<span class="muted" style="font-size:14px">సూర్యోదయం ' + pc.sunrise + '</span>'
-    + '<span class="muted" style="font-size:14px">సూర్యాస్తమయం ' + pc.sunset + '</span>'
-    + '<span class="muted" style="font-size:14px">నక్షత్రం ' + pc.nak + '</span>'
-    + '</div></div>';
-
-  html += '<div class="panel" style="margin-top:14px">'
-    + '<div class="muted" style="font-size:14px">నేటి ఆదాయం</div>'
-    + '<div class="big-num">'+rupee(st.earn)+'</div>'
-    + '<div class="row" style="margin-top:10px;gap:22px">'
-    +   '<div><div class="muted" style="font-size:13px">కాల్స్</div><div style="font-size:19px;font-weight:700">'+st.calls+'</div></div>'
-    +   '<div><div class="muted" style="font-size:13px">నిమిషాలు</div><div style="font-size:19px;font-weight:700">'+Math.round(st.secs/60)+'</div></div>'
-    +   '<div><div class="muted" style="font-size:13px">నిమిషం ఫీజు</div><div style="font-size:19px;font-weight:700">'+rupee(S.astro.fee)+'</div></div>'
-    + '</div></div>';
-
-  html += '<h2>ఇటీవలి కాల్స్</h2>';
-  if(!recent.length){
-    html += '<div class="card"><p class="muted" style="margin:0">ఇంకా ఆర్డర్లు లేవు. ఆన్‌లైన్ అయితే కాల్ వస్తుంది.</p></div>';
-  } else {
-    html += '<div class="card">' + recent.map(orderRow).join('') + '</div>';
-  }
-  html += '<div class="btn-row"><button class="btn ghost block" data-tab="orders">అన్ని ఆర్డర్లు</button></div>';
   el.innerHTML = html;
 }
 
@@ -1589,8 +1564,10 @@ document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'visible'){
     wakeLock = null; keepAwake();
     if(S.unlocked && !callPoll) startCallPolling();
+    if(S.astro && S.unlocked) pushStatus();
   }
 });
+window.addEventListener('focus', function(){ if(S.astro && S.unlocked) pushStatus(); });
 
 function askNotify(){
   try{
@@ -1749,6 +1726,38 @@ function startChatPolling(){
   }, 3000);
 }
 
+var MONTH_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function waDob(dob){
+  var m = String(dob || '').match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+  if(!m) return String(dob || '');
+  var mo = parseInt(m[2], 10) - 1;
+  if(mo < 0 || mo > 11) return String(dob || '');
+  return ('0' + m[3]).slice(-2) + '-' + MONTH_EN[mo] + '-' + m[1];
+}
+function waTob(tob){
+  var m = String(tob || '').match(/^(\d{1,2})[:.](\d{1,2})/);
+  if(!m) return String(tob || '');
+  var h = parseInt(m[1], 10), mi = m[2];
+  var ap = h >= 12 ? 'PM' : 'AM';
+  var hh = h % 12; if(hh === 0) hh = 12;
+  return ('0' + hh).slice(-2) + ':' + mi + ' ' + ap;
+}
+function waDetailsHtml(cust){
+  cust = cust || {};
+  var rows = [
+    ['Name', cust.name || ''],
+    ['Gender', cust.gender || ''],
+    ['DOB', waDob(cust.dob || '')],
+    ['TOB', waTob(cust.tob || '')],
+    ['POB', cust.place || '']
+  ].filter(function(r){ return r[1]; });
+  if(!rows.length) return '';
+  return '<div class="wa-det" id="chatDetails">'
+    + '<div class="wa-det-t">' + esc(rows.map(function(r){ return r[0] + ': ' + r[1]; }).join('\n')) + '</div>'
+    + (cust.mobile ? '<div class="wa-det-m">📞 ' + esc(cust.mobile) + '</div>' : '')
+    + '</div>';
+}
+
 function openChatPanel(id, name, channel, cust){
   chatId = id; chatName = name; chatMsgCount = 0;
   cust = cust || {};
@@ -1762,6 +1771,7 @@ function openChatPanel(id, name, channel, cust){
     +     '<div class="wa-sub">' + (sub || 'ఆన్‌లైన్') + '</div></div>'
     +   '<button class="wa-x" id="btn-chatclose" aria-label="Close">✕</button>'
     + '</div>'
+    + waDetailsHtml(cust)
     + '<div class="wa-body" id="chatList"></div>'
     + '<div class="wa-bar">'
     +   '<textarea id="chatInput" rows="1" placeholder="సందేశం రాయండి…"></textarea>'
@@ -1846,6 +1856,7 @@ function closeChatPanel(){
     try { logChatOrder(chatName, chatMsgCount); } catch(e){}
   }
   chatId = ''; chatName = ''; chatMsgCount = 0;
+  if(S.call && S.call.connected){ showCallScreen(); return; }
   overlay.classList.remove('on'); overlay.innerHTML = '';
 }
 
@@ -1893,6 +1904,29 @@ function showIncoming(req){
 
 var callTimer = null, callStartAt = 0;
 
+/* the in-call screen — also redrawn when the WhatsApp page is closed mid-call */
+function showCallScreen(){
+  if(!S.call) return;
+  var cc = S.call.customer || {};
+  overlay.innerHTML = '<div class="full"><div class="callscr">'
+    + '<div style="font-size:15px;color:var(--wheat)">కాల్‌లో ఉంది</div>'
+    + (cc.dob || cc.tob || cc.place
+        ? '<div style="color:var(--wheat);font-size:13px;margin-top:6px;text-align:center;line-height:1.5">'
+          + [cc.dob ? ('జ. ' + esc(cc.dob)) : '', cc.tob ? ('స. ' + esc(cc.tob)) : '', cc.place ? esc(cc.place) : '']
+              .filter(Boolean).join(' · ') + '</div>'
+        : '')
+    + '<div class="avatar" style="margin:14px 0 10px">'+esc((cc.name || 'C').trim().charAt(0))+'</div>'
+    + '<div style="font-size:22px;font-weight:700;text-align:center">'+esc(cc.name || 'కస్టమర్')+'</div>'
+    + '<div class="timer" id="call-timer" style="margin-top:22px">' + mmss(S.call.seconds || 0) + '</div>'
+    + '<div style="color:var(--wheat);font-size:14px;margin-top:4px">'+rupee(S.astro.fee)+' / నిమిషం</div>'
+    + '<div class="callbtns">'
+    +   '<button class="cbtn mute" id="btn-mute">మ్యూట్</button>'
+    +   '<button class="cbtn" id="btn-callchat">చాట్</button>'
+    +   '<button class="cbtn end" id="btn-end">ముగించు</button>'
+    + '</div></div></div>';
+  overlay.classList.add('on');
+}
+
 function acceptCall(){
   if(!S.call) return;
   clearTimeout(ringTimeout);
@@ -1903,23 +1937,12 @@ function acceptCall(){
   S.call.connected = true;
   callStartAt = Date.now();
 
-  var el = overlay.querySelector('.callscr');
-  var cc = S.call.customer || {};
-  el.innerHTML = '<div style="font-size:15px;color:var(--wheat)">కాల్‌లో ఉంది</div>'
-    + (cc.dob || cc.tob || cc.place
-        ? '<div style="color:var(--wheat);font-size:13px;margin-top:6px;text-align:center;line-height:1.5">'
-          + [cc.dob ? ('జ. ' + esc(cc.dob)) : '', cc.tob ? ('స. ' + esc(cc.tob)) : '', cc.place ? esc(cc.place) : '']
-              .filter(Boolean).join(' · ') + '</div>'
-        : '')
-    + '<div class="avatar" style="margin:14px 0 10px">'+esc(S.call.customer.name.trim().charAt(0))+'</div>'
-    + '<div style="font-size:22px;font-weight:700;text-align:center">'+esc(S.call.customer.name)+'</div>'
-    + '<div class="timer" id="call-timer" style="margin-top:22px">00:00</div>'
-    + '<div style="color:var(--wheat);font-size:14px;margin-top:4px">'+rupee(S.astro.fee)+' / నిమిషం</div>'
-    + '<div class="callbtns">'
-    +   '<button class="cbtn mute" id="btn-mute">మ్యూట్</button>'
-    +   '<button class="cbtn" id="btn-callchat">చాట్</button>'
-    +   '<button class="cbtn end" id="btn-end">ముగించు</button>'
-    + '</div>';
+  showCallScreen();
+  /* after accepting, open the WhatsApp-style page with the visitor's details */
+  try {
+    var cc0 = S.call.customer || {};
+    openChatPanel(callId || S.call.callId || '', cc0.name || 'కస్టమర్', callChannel, cc0);
+  } catch(e){}
 
   callTimer = setInterval(function(){
     if(!S.call) return;

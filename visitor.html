@@ -9615,6 +9615,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const set = function (id, v) { const el = document.getElementById(id); if (el) el.value = v || ''; };
  set('editName', p.name || b.name || '');
  set('editMobile', p.mobile || astroState.mobile || '');
+ set('editGender', p.gender || (b.gender || ''));
  set('editDob', p.dob || b.dob || '');
  set('editTob', p.tob || b.tob || '');
  set('editPlace', p.place || b.place || '');
@@ -9664,6 +9665,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  p.name = name;
  if (mobile) p.mobile = mobile;
  p.dob = dob; p.tob = tob; p.place = place;
+ const gsel = document.getElementById('editGender');
+ if (gsel && gsel.value) p.gender = gsel.value;
  const csel = document.getElementById('editCountry');
  if (csel && csel.value) {
    p.countryCode = csel.value;
@@ -10303,6 +10306,26 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  } catch (e) { }
  chatPollStart();
  renderChatBody();
+ /* tell the call worker, so the astrologer's app opens the chat page */
+ try {
+ const base = callUrlBase();
+ if (base) {
+ const prof2 = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+ fetch(base + '/call/request', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+ callId: chatSessionId,
+ type: 'chat',
+ astrologerId: String(a.id || ('a' + chatIdx)),
+ channel: chatSessionId,
+ customer: { name: prof2.name || 'సందర్శకుడు', mobile: prof2.mobile || astroState.mobile || '',
+ dob: prof2.dob || '', tob: prof2.tob || '', place: prof2.place || '', gender: prof2.gender || '' },
+ fee: a.fee
+ })
+ }).catch(function () { });
+ }
+ } catch (e) { }
  }
 
  function sendChat() {
@@ -10774,7 +10797,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  mobile: prof.mobile || astroState.mobile || '',
  dob: prof.dob || (astroState.birth && astroState.birth.dob) || '',
  tob: prof.tob || (astroState.birth && astroState.birth.tob) || '',
- place: prof.place || (astroState.birth && astroState.birth.place) || ''
+ place: prof.place || (astroState.birth && astroState.birth.place) || '',
+ gender: prof.gender || (astroState.birth && astroState.birth.gender) || ''
  },
  fee: a.fee
  });
@@ -11473,6 +11497,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         html += '<div class="pp-list">' +
             row('విజిటర్ ఐడి', p.vid || '') +
             row('పూర్తి పేరు', p.name || b.name) +
+            row('లింగం', p.gender || b.gender) +
             row('మొబైల్ నంబర్', p.mobile ? ('+91 ' + p.mobile) : '') +
             row('పుట్టిన తేదీ', p.dob || b.dob) +
             row('పుట్టిన సమయం', p.tob || b.tob) +
@@ -12168,6 +12193,15 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
                 <label class="input-label">మొబైల్ నంబర్</label>
                 <input type="tel" id="editMobile" class="input-field" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
             </div>
+            <div class="input-group">
+                <label class="input-label">లింగం</label>
+                <select id="editGender" class="select-field">
+                    <option value="">ఎంచుకోండి</option>
+                    <option value="Male">పురుషుడు (Male)</option>
+                    <option value="Female">స్త్రీ (Female)</option>
+                    <option value="Other">ఇతర (Other)</option>
+                </select>
+            </div>
             <div class="row-split">
                 <div class="input-group">
                     <label class="input-label">పుట్టిన తేదీ</label>
@@ -12240,7 +12274,8 @@ console.info('LR Jyothishkulu build v2026.12.28-3 visitor — visitor ID shown i
     const dob = val('asDob');
     const tob = val('asTob');
     const place = val('asCityInput');
-    return { name: name, mobile: mobile, dob: dob, tob: tob, place: place };
+    const _p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+    return { name: name, mobile: mobile, dob: dob, tob: tob, place: place, gender: _p.gender || '' };
   }
 
   function ensureBox(id, title){
