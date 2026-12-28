@@ -1180,6 +1180,7 @@ function render(){
       showOnly(S.screen);
       if(!callPoll) startCallPolling();
       if(S.astro && S.astro.id) pushStatus();
+      try { loadPayouts(); loadTickets(); } catch (e) { }
     }
   }
   renderTabs();
@@ -1258,6 +1259,18 @@ function renderHome(){
     + '<span class="muted" style="display:block;font-size:14px">'
     + (S.chatOnline ? 'చాట్‌లు అందుకుంటున్నారు' : 'చాట్‌లు రావు') + '</span></span></button>';
 
+  html += '<button class="switchbar '+(S.live?'on':'')+'" data-act="togglelive" style="margin-top:10px">'
+    + '<span class="track"><span class="knob"></span></span>'
+    + '<span class="grow"><span class="lbl">'+(S.live?'లైవ్‌లో ఉన్నారు':'లైవ్ ఆఫ్')+'</span>'
+    + '<span class="muted" style="display:block;font-size:14px">'
+    + (S.live ? 'విజిటర్లు మీ లైవ్ సెషన్ చూడగలరు' : 'లైవ్ సెషన్ మొదలుపెట్టండి') + '</span></span></button>';
+  if(S.live){
+    html += '<div class="card" style="margin-top:10px">'
+      + '<div class="muted" style="font-size:14px">లైవ్ సందేశం (అందరు విజిటర్లకు కనిపిస్తుంది)</div>'
+      + '<input class="i" id="liveMsg" type="text" placeholder="సందేశం రాయండి…">'
+      + '<div class="btn-row"><button class="btn block" data-act="livesend">పంపు</button></div></div>';
+  }
+
   var st2 = pollStatus;
   var stateTxt = !callBase() ? 'వర్కర్ చిరునామా లేదు'
     : (st2.ok ? 'కనెక్ట్ అయింది · ఇప్పుడు ' + st2.count + ' అభ్యర్థనలు'
@@ -1288,40 +1301,124 @@ function orderRow(o){
 function renderOrders(){
   var el = document.getElementById('scr-orders');
   var tab = S.orderTab || 'chat';
-  var tabs = [['wait','వెయిట్‌లిస్ట్'],['chat','చాట్'],['call','కాల్'],['mall','ఆస్ట్రోమాల్']];
+  var tabs = [['wait','వెయిట్‌లిస్ట్'],['chat','చాట్'],['call','కాల్']];
+  var period = S.orderPeriod || 'all';
+  var ptab = [['all','అన్నీ'],['today','నేడు'],['upcoming','రాబోయేవి'],['old','పాతవి']];
 
   var html = '<div class="row" style="gap:8px;margin-bottom:10px">'
     + tabs.map(function(t){
         return '<button class="btn sm ' + (tab===t[0]?'':'ghost') + '" data-ordertab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
+  html += '<div class="row" style="gap:6px;margin-bottom:10px">'
+    + ptab.map(function(t){
+        return '<button class="btn sm ' + (period===t[0]?'':'ghost') + '" data-orderperiod="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
 
-  var cutoff = Date.now() - 3*86400000;
-  var all = myOrders().filter(function(o){ return new Date(o.start).getTime() >= cutoff; });
+  var now = new Date();
+  var todayKey = dayKey(now);
+  var all = myOrders().filter(function(o){
+    var d = new Date(o.start);
+    if(period === 'today') return dayKey(d) === todayKey;
+    if(period === 'upcoming') return d.getTime() > Date.now();
+    if(period === 'old') return dayKey(d) !== todayKey && d.getTime() < Date.now();
+    return true;
+  });
   var list = all.filter(function(o){
     if(tab === 'call') return o.type === 'call';
     if(tab === 'chat') return o.type === 'chat';
     return false;
   }).slice().reverse();
 
-  if(tab === 'wait' || tab === 'mall'){
-    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">'
-      + (tab === 'wait' ? 'వెయిట్‌లిస్ట్‌లో ఎవరూ లేరు.' : 'ఆస్ట్రోమాల్‌లో ఇంకా ఆర్డర్లు లేవు.')
-      + '</p></div>';
+  if(tab === 'wait'){
+    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">వెయిట్‌లిస్ట్‌లో ఎవరూ లేరు.</p></div>';
   } else if(!list.length){
     html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">గత 3 రోజుల్లో ఆర్డర్లు లేవు.</p></div>';
   } else {
     html += '<div class="card">' + list.map(function(o){
       var cust = (o.customerName || (CUSTOMERS.filter(function(x){return x.id===o.customerId;})[0]||{}).name || 'కస్టమర్');
+      var cd = o.customer || {};
+      var det = [];
+      if(cd.mobile || o.mobile) det.push('📞 ' + esc(cd.mobile || o.mobile));
+      if(cd.gender) det.push('లింగం: ' + esc(cd.gender));
+      if(cd.dob || o.dob) det.push('జన్మ తేదీ: ' + esc(cd.dob || o.dob));
+      if(cd.tob || o.tob) det.push('సమయం: ' + esc(cd.tob || o.tob));
+      if(cd.place || o.place) det.push('స్థలం: ' + esc(cd.place || o.place));
       return '<div class="stat"><span class="k">'
         + '<b style="color:var(--sand)">'+esc(cust)+'</b>'
         + '<span style="font-size:13px">'+esc(fmtDT(o.start))+' · నిడివి '+mmss(o.seconds)+'</span><br>'
-        + '<span style="font-size:13px">మొత్తం '+rupee(o.amount)+' · కమిషన్ '+rupee(o.commission)+'</span></span>'
+        + '<span style="font-size:13px">మొత్తం '+rupee(o.amount)+' · కమిషన్ '+rupee(o.commission)+'</span>'
+        + (det.length ? '<br><span style="font-size:12.5px;opacity:.85">' + det.join(' · ') + '</span>' : '')
+        + (o.mobile || cd.mobile ? '<br><button class="btn sm ghost" data-remedy="'+esc(cd.mobile || o.mobile)+'">రెమెడీ సూచించండి</button>' : '')
+        + '</span>'
         + '<span class="v">'+rupee(o.astrologerShare)+'<br>'+statusChip(o.status)+'</span></div>';
     }).join('') + '</div>';
   }
 
-  html += '<div class="muted" style="text-align:center;font-size:13px;margin-top:8px">గత 3 రోజుల డేటా మాత్రమే చూపబడుతుంది.</div>';
   el.innerHTML = html;
+}
+
+function sendTicket(){
+  var el = document.getElementById('ticketText');
+  var text = el ? String(el.value || '').trim() : '';
+  if(!text) return;
+  var base = callBase();
+  if(!base) return;
+  fetch(base + '/ticket', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ text: text }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.ok){ if(el) el.value = ''; toast('టికెట్ పంపాం'); loadTickets(); }
+      else toast((d && d.error) || 'పంపలేకపోయాం');
+    }).catch(function(){ toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+}
+
+function loadTickets(){
+  var base = callBase();
+  if(!base || !S.astro) return;
+  fetch(base + '/ticket').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    var box = document.getElementById('ticketList');
+    if(!box || !d || !Array.isArray(d.tickets)) return;
+    if(!d.tickets.length){ box.innerHTML = ''; return; }
+    box.innerHTML = d.tickets.slice(0,10).map(function(t){
+      return '<div class="card" style="margin:0 0 8px"><div class="muted" style="font-size:12px">'+esc(fmtDT(t.at))+'</div>'
+        + t.messages.map(function(m){
+            return '<div style="font-size:14px;margin-top:4px"><b>'+(m.from === 'admin' ? 'అడ్మిన్' : 'మీరు')+':</b> '+esc(m.text)+'</div>';
+          }).join('') + '</div>';
+    }).join('');
+  }).catch(function(){});
+}
+
+function suggestRemedy(mobile){
+  if(!mobile) return;
+  var text = prompt('ఈ విజిటర్‌కు రెమెడీ / సూచన రాయండి:', '');
+  if(text === null) return;
+  text = String(text).trim();
+  if(!text) return;
+  var base = callBase();
+  if(!base) return;
+  fetch(base + '/remedy', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ mobile: mobile, text: text }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ toast(d && d.ok ? 'రెమెడీ పంపాం' : ((d && d.error) || 'పంపలేకపోయాం')); })
+    .catch(function(){ toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+}
+
+function shareRefer(){
+  var id = (S.astro && S.astro.id) || '';
+  var text = 'LR Astrology యాప్ లో జ్యోతిష్యుడు ' + (S.astro && S.astro.name ? S.astro.name : '') + ' (కోడ్ ' + id + ') — నా రెఫరల్ కోడ్: ' + id;
+  try{
+    if(navigator.share){ navigator.share({ title: 'LR Astrology', text: text }).catch(function(){}); return; }
+  }catch(e){}
+  try{ navigator.clipboard.writeText(text); toast('కోడ్ కాపీ అయింది'); }catch(e){ toast(text); }
+}
+
+function payoutList(){ return (S.payouts || []); }
+function pendingPayout(){ return payoutList().filter(function(x){ return x.status === 'pending'; }).reduce(function(a,b){ return a + (Number(b.amount)||0); }, 0); }
+function paidPayout(){ return payoutList().filter(function(x){ return x.status === 'paid'; }).reduce(function(a,b){ return a + (Number(b.amount)||0); }, 0); }
+function nextPayoutDate(){
+  var d = new Date();
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));   /* next Monday */
+  return fmtDate(d);
 }
 
 function renderWallet(){
@@ -1338,18 +1435,35 @@ function renderWallet(){
     if(d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) month += o.astrologerShare;
   });
   var withdrawn = S.tx.filter(function(x){ return x.type === 'payout'; }).reduce(function(a,b){ return a + Math.abs(b.amount); }, 0);
+  var pend = pendingPayout();
+  var balanceLeft = Math.max(0, total - withdrawn - pend);
 
   var html = '<h1>వాలెట్</h1>'
-    + '<div class="panel"><div class="muted" style="font-size:14px">చెల్లించవలసినది</div>'
-    + '<div class="big-num">'+rupee(Math.max(0, total - withdrawn))+'</div></div>'
+    + '<div class="panel"><div class="muted" style="font-size:14px">రిడీమ్ చేయగల బ్యాలెన్స్</div>'
+    + '<div class="big-num">'+rupee(balanceLeft)+'</div></div>'
     + '<div class="grid2">'
     +   '<div class="mini"><div class="lab">మొత్తం ఆదాయం</div><div class="num">'+rupee(total)+'</div></div>'
     +   '<div class="mini"><div class="lab">కమిషన్ ('+S.astro.commission+'%)</div><div class="num">'+rupee(comm)+'</div></div>'
     +   '<div class="mini"><div class="lab">ఈ వారం</div><div class="num">'+rupee(week)+'</div></div>'
     +   '<div class="mini"><div class="lab">ఈ నెల</div><div class="num">'+rupee(month)+'</div></div>'
-    + '</div>';
+    +   '<div class="mini"><div class="lab">రిడీమ్ అయింది</div><div class="num">'+rupee(withdrawn)+'</div></div>'
+    +   '<div class="mini"><div class="lab">పెండింగ్ రిక్వెస్ట్</div><div class="num">'+rupee(pend)+'</div></div>'
+    + '</div>'
+    + '<div class="card" style="margin-top:10px"><div class="stat"><span class="k">తదుపరి పేఅవుట్ తేదీ</span><span class="v">'+nextPayoutDate()+'</span></div>'
+    + '<div class="btn-row"><button class="btn block green" data-act="redeem">₹ రిడీమ్ చేయండి</button></div>'
+    + '<p class="muted" style="margin:8px 0 0;font-size:13px">కనీసం ₹1000. రిక్వెస్ట్ అడ్మిన్ ఆమోదించాక డబ్బు పంపబడుతుంది.</p></div>';
 
-  html += '<h2>లావాదేవీలు</h2>';
+  var pl = payoutList();
+  if(pl.length){
+    html += '<h2>పేఅవుట్ రిక్వెస్ట్‌లు</h2><div class="card">' + pl.slice(0,20).map(function(x){
+      var st = x.status === 'paid' ? ['చెల్లించాం','green'] : (x.status === 'rejected' ? ['తిరస్కరించాం','kum'] : ['పెండింగ్','gold']);
+      return '<div class="stat"><span class="k">'+rupee(x.amount)+'<br><span style="font-size:13px;opacity:.8">'+esc(fmtDT(x.at))+'</span></span>'
+        + '<span class="v"><span class="chip '+st[1]+'">'+st[0]+'</span></span></div>';
+    }).join('') + '</div>';
+  }
+
+  html += '<div class="row" style="gap:8px;margin:14px 0 6px"><h2 style="margin:0" class="grow">లావాదేవీలు</h2>'
+    + '<button class="btn sm ghost" data-act="txcsv">CSV ఎగుమతి</button></div>';
   if(!S.tx.length){
     html += '<div class="card"><p class="muted" style="margin:0">ఇంకా లావాదేవీలు లేవు.</p></div>';
   } else {
@@ -1363,6 +1477,45 @@ function renderWallet(){
   html += '<div class="card"><h3>కమిషన్ వివరం</h3>'
     + '<p class="muted" style="margin:0">ప్రతి కాల్ మొత్తం నుంచి '+S.astro.commission+'% కమిషన్ తగ్గించి, మిగిలినది మీ వాలెట్‌కు జమ అవుతుంది.</p></div>';
   el.innerHTML = html;
+}
+
+function exportTxCsv(){
+  var rows = [['date','note','amount']];
+  S.tx.forEach(function(x){ rows.push([x.at || '', (x.note || '').replace(/,/g, ' '), x.amount]); });
+  var csv = rows.map(function(r){ return r.join(','); }).join('\n');
+  try{
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'lr-astrologer-tx.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('CSV డౌన్‌లోడ్ అయింది');
+  }catch(e){ toast('ఎగుమతి కాలేదు'); }
+}
+
+function requestRedeem(){
+  var ans = prompt('ఎంత రిడీమ్ చేయాలి? (కనీసం ₹1000)', '1000');
+  if(ans === null) return;
+  var amt = Math.round(Number(String(ans).replace(/[^0-9]/g, '')));
+  if(!amt || amt < 1000){ toast('కనీసం ₹1000 ఇవ్వండి'); return; }
+  var base = callBase();
+  if(!base) return;
+  fetch(base + '/payout', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ amount: amt }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.ok){ toast('రిడీమ్ రిక్వెస్ట్ పంపాం — ₹' + amt); loadPayouts(); }
+      else toast((d && d.error) || 'పంపలేకపోయాం');
+    }).catch(function(){ toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+}
+
+function loadPayouts(){
+  var base = callBase();
+  if(!base || !S.astro) return;
+  fetch(base + '/payout').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if(d && Array.isArray(d.payouts)){ S.payouts = d.payouts; renderWallet(); }
+  }).catch(function(){});
 }
 
 function renderNotif(){
@@ -1427,6 +1580,17 @@ function renderProfile(){
     + '<input class="i" id="pf-token" type="url" placeholder="https://…/api/token" value="'+esc(S.settings.tokenServer)+'">'
     + '<p class="muted" style="margin:10px 0 0;font-size:14px">App ID, టోకెన్ సర్వర్ రెండూ ఉంటేనే నిజమైన వాయిస్ కాల్ పనిచేస్తుంది. ఇవి లేకుండా యాప్ డెమో మోడ్‌లో నడుస్తుంది.</p>'
     + '<div class="btn-row"><button class="btn block" id="pf-save2">భద్రపరచు</button></div></div>';
+
+  html += '<h2 style="margin-top:20px">సపోర్ట్ టికెట్</h2><div class="card">'
+    + '<p class="muted" style="margin:0 0 8px;font-size:14px">ఏ సమస్య అయినా అడ్మిన్‌కు పంపండి. జవాబు ఇక్కడే కనిపిస్తుంది.</p>'
+    + '<input class="i" id="ticketText" type="text" placeholder="మీ సమస్య రాయండి…">'
+    + '<div class="btn-row"><button class="btn block" data-act="ticketsend">టికెట్ పంపు</button></div>'
+    + '<div id="ticketList" style="margin-top:10px"></div></div>';
+
+  html += '<h2 style="margin-top:20px">రెఫర్ &amp; సంపాదన</h2><div class="card">'
+    + '<div class="stat"><span class="k">మీ రెఫరల్ కోడ్</span><span class="v">'+esc(a.id)+'</span></div>'
+    + '<p class="muted" style="margin:6px 0 0;font-size:14px">మీ కోడ్ ఇచ్చి స్నేహితులను జాయిన్ చేయండి — వారు కన్సల్టేషన్ చేసినప్పుడు కమిషన్ లభిస్తుంది.</p>'
+    + '<div class="btn-row"><button class="btn block" data-act="refer">లింక్ షేర్ చేయండి</button></div></div>';
 
   html += '<div class="btn-row"><button class="btn block kum" data-act="signout">సైన్ అవుట్</button></div>';
   html += '<p class="stamp">v1.2 · 2026-12-04 · కాల్ + చాట్ · డేటా ఈ ఫోన్‌లో మాత్రమే</p>';
@@ -1516,7 +1680,7 @@ function pendingConsult(){
 
 /* ---------- call worker: lets a visitor's phone ring this phone ---------- */
 var callChannel = '', callId = '', callPoll = null, callSeenAt = 0;
-var agoraClient = null, agoraMic = null;
+var agoraClient = null, agoraMic = null, agoraCam = null;
 
 function sharedSettings(){
   try{ return JSON.parse(localStorage.getItem('lrAppSettings') || '{}') || {}; }catch(e){ return {}; }
@@ -1535,6 +1699,13 @@ function wPost(path, body){
 var seenCalls = {};
 var pollStatus = { at: 0, ok: false, count: 0, error: '' };
 /* ---------- tell the worker who is online ---------- */
+function postLive(on){
+  var base = callBase();
+  if(!base || !S.astro || !S.astro.id) return;
+  fetch(base + '/live', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ on: !!on, name: S.astro.name || '', title: '' }) }).catch(function(){});
+}
+
 function pushStatus(){
   var base = callBase();
   if(!base || !S.astro || !S.astro.id) return;
@@ -1691,15 +1862,43 @@ function joinAgora(channel){
       client.on('user-published', function(user, mediaType){
         client.subscribe(user, mediaType).then(function(){
           if(mediaType === 'audio' && user.audioTrack) user.audioTrack.play();
+          if(mediaType === 'video' && user.videoTrack){
+            var rv = document.getElementById('astroRemoteVideo');
+            if(rv) user.videoTrack.play('astroRemoteVideo');
+          }
         });
       });
     });
   }).catch(function(e){ console.warn('agora join failed', e && e.message); });
 }
 function leaveAgora(){
+  try{ if(agoraCam){ agoraCam.stop(); agoraCam.close(); } }catch(e){}
   try{ if(agoraMic){ agoraMic.stop(); agoraMic.close(); } }catch(e){}
   try{ if(agoraClient){ agoraClient.leave(); agoraClient.removeAllListeners(); } }catch(e){}
-  agoraMic = null; agoraClient = null;
+  agoraMic = null; agoraClient = null; agoraCam = null;
+}
+/* ---------- వీడియో కాల్ — camera track on/off ---------- */
+function toggleAstroVideo(){
+  if(!agoraClient) return;
+  var btn = document.getElementById('btn-callvideo');
+  if(agoraCam){
+    try{ agoraClient.unpublish([agoraCam]); }catch(e){}
+    try{ agoraCam.stop(); agoraCam.close(); }catch(e){}
+    agoraCam = null;
+    var box = document.getElementById('astroVideoBox'); if(box) box.style.display = 'none';
+    if(btn) btn.textContent = 'వీడియో';
+    return;
+  }
+  loadAgoraSdk().then(function(AgoraRTC){
+    return AgoraRTC.createCameraVideoTrack();
+  }).then(function(cam){
+    agoraCam = cam;
+    return agoraClient.publish([cam]).then(function(){
+      var box = document.getElementById('astroVideoBox'); if(box) box.style.display = 'block';
+      cam.play('astroLocalVideo');
+      if(btn) btn.textContent = 'వీడియో ఆఫ్';
+    });
+  }).catch(function(e){ toast('వీడియో ఆన్ కాలేదు: ' + ((e && (e.message||e.name)) || 'camera')); });
 }
 
 /* ---------- chat from the visitor ---------- */
@@ -1758,9 +1957,11 @@ function waDetailsHtml(cust){
     + '</div>';
 }
 
+var chatCustMobile = '';
 function openChatPanel(id, name, channel, cust){
   chatId = id; chatName = name; chatMsgCount = 0;
   cust = cust || {};
+  chatCustMobile = cust.mobile || '';
   var sub = [cust.mobile ? esc(cust.mobile) : '', cust.dob ? ('జ. ' + esc(cust.dob)) : '',
              cust.tob ? ('స. ' + esc(cust.tob)) : '', cust.place ? esc(cust.place) : '']
             .filter(Boolean).join(' · ');
@@ -1828,6 +2029,8 @@ function logChatOrder(customerName, msgCount){
     id: 'ch_' + Date.now(),
     customerId: 'v_' + Date.now(),
     customerName: customerName || 'కస్టమర్',
+    mobile: chatCustMobile || '',
+    customer: { name: customerName || '', mobile: chatCustMobile || '' },
     astrologerId: S.astro.id,
     type: 'chat',
     start: new Date().toISOString(),
@@ -1917,10 +2120,15 @@ function showCallScreen(){
         : '')
     + '<div class="avatar" style="margin:14px 0 10px">'+esc((cc.name || 'C').trim().charAt(0))+'</div>'
     + '<div style="font-size:22px;font-weight:700;text-align:center">'+esc(cc.name || 'కస్టమర్')+'</div>'
+    + '<div id="astroVideoBox" style="display:none;position:relative;margin:10px 0;">'
+    +   '<div id="astroRemoteVideo" style="width:100%;height:220px;background:#0c1a2b;border-radius:12px;overflow:hidden;"></div>'
+    +   '<div id="astroLocalVideo" style="position:absolute;right:8px;bottom:8px;width:78px;height:104px;background:#000;border-radius:10px;overflow:hidden;border:2px solid #fff;"></div>'
+    + '</div>'
     + '<div class="timer" id="call-timer" style="margin-top:22px">' + mmss(S.call.seconds || 0) + '</div>'
     + '<div style="color:var(--wheat);font-size:14px;margin-top:4px">'+rupee(S.astro.fee)+' / నిమిషం</div>'
     + '<div class="callbtns">'
     +   '<button class="cbtn mute" id="btn-mute">మ్యూట్</button>'
+    +   '<button class="cbtn" id="btn-callvideo">వీడియో</button>'
     +   '<button class="cbtn" id="btn-callchat">చాట్</button>'
     +   '<button class="cbtn end" id="btn-end">ముగించు</button>'
     + '</div></div></div>';
@@ -1969,9 +2177,14 @@ function finishCall(status){
   var commission = Math.round(amount * (S.astro.commission/100));
   var share = amount - commission;
 
+  var ccust = call.customer || {};
   var order = {
     id:'o' + Date.now(),
-    customerId: call.customer.id,
+    customerId: ccust.id,
+    customerName: ccust.name || 'కస్టమర్',
+    mobile: ccust.mobile || '',
+    customer: { name: ccust.name || '', mobile: ccust.mobile || '', gender: ccust.gender || '',
+                dob: ccust.dob || '', tob: ccust.tob || '', place: ccust.place || '' },
     astrologerId: S.astro.id,
     type:'call',
     start: new Date().toISOString(),
@@ -2003,14 +2216,42 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-chatsend,#btn-chatclose,#btn-callchat') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-callchat') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
 
   if(el.hasAttribute('data-ordertab')){ S.orderTab = el.getAttribute('data-ordertab'); render(); return; }
+  if(el.hasAttribute('data-orderperiod')){ S.orderPeriod = el.getAttribute('data-orderperiod'); render(); return; }
+  if(el.hasAttribute('data-remedy')){ suggestRemedy(el.getAttribute('data-remedy')); return; }
+  if(el.getAttribute('data-act') === 'togglelive'){
+    S.live = !S.live;
+    if(S.live){
+      postLive(true);
+      S.liveTimer = setInterval(function(){ if(S.live) postLive(true); }, 60000);
+      toast('లైవ్ సెషన్ మొదలైంది');
+    } else {
+      clearInterval(S.liveTimer); S.liveTimer = null;
+      postLive(false);
+      toast('లైవ్ సెషన్ ఆపేశాం');
+    }
+    save(); render();
+    return;
+  }
+  if(el.getAttribute('data-act') === 'livesend'){
+    var lm = ((document.getElementById('liveMsg')||{}).value || '').trim();
+    if(!lm) return;
+    var b = callBase();
+    if(!b) return;
+    fetch(b + '/chat/send', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ chatId: 'live:' + ((S.astro && S.astro.id) || ''), from: 'astro', text: lm }) })
+      .then(function(){ var i = document.getElementById('liveMsg'); if(i) i.value = ''; toast('పంపాం'); })
+      .catch(function(){ toast('పంపలేకపోయాం'); });
+    return;
+  }
   if(el.id === 'btn-chatsend'){ chatSend(); return; }
   if(el.id === 'btn-chatclose'){ closeChatPanel(); return; }
+  if(el.id === 'btn-callvideo'){ toggleAstroVideo(); return; }
   if(el.id === 'btn-callchat'){
     var cc = (S.call && S.call.customer) ? S.call.customer : {};
     openChatPanel(callId || (S.call && S.call.callId) || '', cc.name || 'కస్టమర్', '', cc);
@@ -2103,6 +2344,11 @@ document.addEventListener('click', function(ev){
 
   /* data-act */
   var act = el.getAttribute('data-act');
+  if(act === 'redeem'){ requestRedeem(); return; }
+  if(act === 'refer'){ shareRefer(); return; }
+  if(act === 'txcsv'){ exportTxCsv(); return; }
+  if(act === 'ticketsend'){ sendTicket(); return; }
+  if(act === 'remedysend'){ sendRemedy(); return; }
   if(act === 'togglechat'){
     S.chatOnline = !S.chatOnline;
     save(); pushStatus(); render();

@@ -4328,6 +4328,46 @@ POB : Godavari Khani, Telangana, India"></textarea>
 
 </div>
 
+<style id="toolsCss">
+#toolsPage { max-width: 760px; margin: 0 auto; padding: 0 12px 48px; }
+.tools-head { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; }
+.tools-head h2 { margin: 0; font-size: 1.1rem; color: #2f3a6b; }
+.tools-back { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #e2d6bb; background: #fdf7ec; font-size: 20px; color: #6f4a2e; cursor: pointer; }
+.tools-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.ttab { flex: 0 0 auto; border: 1px solid #e2d6bb; background: #fdf7ec; color: #6f4a2e; font-weight: 800; font-size: .82rem; padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+.ttab.active { background: #2f3a6b; color: #fff; border-color: #2f3a6b; }
+.tools-rasi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 4px; }
+.tools-rasi { border: 1px solid rgba(47,58,107,.2); background: #fff; border-radius: 12px; padding: 10px 4px; font-size: .78rem; font-weight: 700; color: #2f3a6b; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.tools-rasi b { font-size: 1.15rem; }
+.tools-rasi.sel { background: #2f3a6b; color: #fff; border-color: #2f3a6b; }
+.tools-hor-date { font-size: .8rem; color: #8b5e3c; margin-bottom: 6px; }
+.tools-hor-txt { font-size: .95rem; line-height: 1.6; color: #3a2a1a; }
+.tools-hor-sub { font-size: .78rem; color: #8b5e3c; margin-top: 8px; }
+.tools-pan-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #e9d1a8; font-size: .88rem; }
+.tools-pan-row b { color: #6f4a2e; text-align: right; }
+.tools-koota-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e9d1a8; font-size: .85rem; }
+.tools-calc-list { display: flex; flex-direction: column; gap: 8px; }
+.tools-calc-row { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 1px solid #e2d6bb; background: #fffaf1; border-radius: 12px; padding: 12px 14px; font-weight: 700; color: #6f4a2e; font-size: .9rem; cursor: pointer; }
+.tools-calc-row.on { border-color: #2f3a6b; background: #eef2ff; }
+.tools-total { text-align: center; font-size: 1.05rem; font-weight: 800; color: #2f3a6b; margin: 10px 0 4px; }
+</style>
+<div id="toolsPage" style="display:none;">
+  <div class="tools-head">
+    <button type="button" class="tools-back" onclick="showPage('astrologersPage')" aria-label="వెనుకకు">&#8249;</button>
+    <h2>జ్యోతిష్య సాధనాలు</h2>
+  </div>
+  <div class="tools-tabs" id="toolsTabs">
+    <button type="button" class="ttab active" data-tool="rashi" onclick="toolTab('rashi')">నేటి రాశిఫలం</button>
+    <button type="button" class="ttab" data-tool="panchang" onclick="toolTab('panchang')">పంచాంగం</button>
+    <button type="button" class="ttab" data-tool="porutham" onclick="toolTab('porutham')">కుండలి పొంతన</button>
+    <button type="button" class="ttab" data-tool="calc" onclick="toolTab('calc')">కాలిక్యులేటర్లు</button>
+    <button type="button" class="ttab" data-tool="live" onclick="toolTab('live')">లైవ్</button>
+    <button type="button" class="ttab" data-tool="report" onclick="toolTab('report')">నివేదిక</button>
+    <button type="button" class="ttab" data-tool="gnyanam" onclick="toolTab('gnyanam')">జ్ఞానం</button>
+  </div>
+  <div id="toolBody"></div>
+</div>
+
 <div id="astrologersPage" style="display: block;">
  
 
@@ -10699,6 +10739,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  client.on('user-published', async function (user, mediaType) {
  await client.subscribe(user, mediaType);
  if (mediaType === 'audio') user.audioTrack.play();
+ if (mediaType === 'video' && user.videoTrack) {
+   var rv = document.getElementById('remoteVideo');
+   if (rv) user.videoTrack.play('remoteVideo');
+ }
  setCallStatus('Astrologer lineare in — you can talk', true);
  });
  client.on('user-left', function () { setCallStatus('జ్యోతిష్కుడు లైన్ నుంచి వెళ్లారు', false); });
@@ -10715,9 +10759,38 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (!agoraState) return;
  const st = agoraState;
  agoraState = null;
+ try { if (st.videoTrack) { st.videoTrack.stop(); st.videoTrack.close(); } } catch (e) { }
  try { if (st.mic) { st.mic.stop(); st.mic.close(); } } catch (e) { }
  try { await st.client.leave(); } catch (e) { }
  }
+
+ /* ---------- వీడియో కాల్ — camera track add / remove ---------- */
+ async function toggleCallVideo() {
+ if (!agoraState) { setCallStatus('కాల్ కనెక్ట్ అయ్యాక వీడియో ఆన్ చేయండి', false); return; }
+ const st = agoraState;
+ const btn = document.getElementById('callVideoBtn');
+ const box = document.getElementById('callVideoBox');
+ try {
+   if (st.videoTrack) {
+     try { await st.client.unpublish([st.videoTrack]); } catch (e) { }
+     try { st.videoTrack.stop(); st.videoTrack.close(); } catch (e) { }
+     st.videoTrack = null;
+     if (box) box.style.display = 'none';
+     if (btn) btn.textContent = '🎥 వీడియో ఆన్ చేయండి';
+     return;
+   }
+   const AgoraRTC = await loadAgoraSdk();
+   const cam = await AgoraRTC.createCameraVideoTrack();
+   await st.client.publish([cam]);
+   st.videoTrack = cam;
+   if (box) box.style.display = 'block';
+   cam.play('localVideo');
+   if (btn) btn.textContent = '🎥 వీడియో ఆఫ్ చేయండి';
+ } catch (e) {
+   setCallStatus('వీడియో ఆన్ కాలేదు: ' + (e && (e.message || e.name) || 'camera permission'), false);
+ }
+ }
+ window.toggleCallVideo = toggleCallVideo;
 
  function setCallStatus(text, ok) {
  const el = document.getElementById('callStatus');
@@ -10827,6 +10900,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '<div class="call-ring">📞</div>' +
  '<h3>' + escHtml(a.name) + '</h3>' +
  '<div class="call-status" id="callStatus">Connecting call...</div>' +
+ '<div id="callVideoBox" style="display:none;position:relative;margin:10px 0;">' +
+   '<div id="remoteVideo" style="width:100%;height:240px;background:#0c1a2b;border-radius:12px;overflow:hidden;"></div>' +
+   '<div id="localVideo" style="position:absolute;right:8px;bottom:8px;width:84px;height:112px;background:#000;border-radius:10px;overflow:hidden;border:2px solid #fff;"></div>' +
+ '</div>' +
+ '<button type="button" class="mini-btn" id="callVideoBtn" onclick="toggleCallVideo()" style="margin-bottom:6px;">🎥 వీడియో ఆన్ చేయండి</button>' +
  '<div class="call-timer" id="callTimer">00:00</div>' +
  '<div class="ad-free" id="callFreeNote" style="text-align:center;">' + (freeLeft > 0 ? '🎁 First ' + freeLeft + ' నిమిషాలు ఉచితం' : 'Fee ₹' + a.fee + ' / Minute') + '</div>' +
  '<button type="button" class="call-end" onclick="endCall()">End Call</button>' +
@@ -13170,6 +13248,9 @@ body.lrl-locked{overflow:hidden}
         <a class="drawer-link" onclick="visitorMenuGo('help')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H12v18H5.5A1.5 1.5 0 0 1 4 19.5z"/><path d="M12 3h6.5A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5H12"/></svg>
           Help &amp; Note</a>
+        <a class="drawer-link" onclick="visitorMenuGo('tools')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+          జ్యోతిష్య సాధనాలు</a>
         <a class="drawer-link drawer-signout" onclick="visitorMenuGo('out')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/></svg>
           సైన్ అవుట్</a>
@@ -13204,6 +13285,7 @@ body.lrl-locked{overflow:hidden}
         if (typeof ppHoroscope === 'function') ppHoroscope();
       }
       else if (what === 'help' && typeof openHelp === 'function') openHelp();
+      else if (what === 'tools' && typeof window.openToolsPage === 'function') window.openToolsPage();
       else if (what === 'out' && typeof asSignOut === 'function') asSignOut();
     } catch (e) { }
   };
@@ -16362,6 +16444,576 @@ window.lrtOpenAiChat = function () {
     if (body) body.scrollTop = body.scrollHeight;
   }, 250);
 };
+</script>
+<script>
+/* ================= జ్యోతిష్య సాధనాలు — రాశిఫలం · పంచాంగం · పొంతన · కాలిక్యులేటర్లు ================= */
+(function () {
+  'use strict';
+  var RASI_TE = ['మేషం','వృషభం','మిథునం','కర్కాటకం','సింహం','కన్య','తుల','వృశ్చికం','ధనుస్సు','మకరం','కుంభం','మీనం'];
+  var RASI_SYM = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+  var NAK_TE = ['అశ్విని','భరణి','కృత్తిక','రోహిణి','మృగశిర','ఆరుద్ర','పునర్వసు','పుష్యమి','ఆశ్లేష','మఖ','పుబ్బ','ఉత్తర','హస్త','చిత్త','స్వాతి','విశాఖ','అనూరాధ','జ్యేష్ఠ','మూల','పూర్వాషాఢ','ఉత్తరాషాఢ','శ్రవణం','ధనిష్ఠ','శతభిషం','పూర్వాభాద్ర','ఉత్తరాభాద్ర','రేవతి'];
+  var TITHI_TE = ['శుక్ల పాడ్యమి','శుక్ల విదియ','శుక్ల తదియ','శుక్ల చవితి','శుక్ల పంచమి','శుక్ల షష్ఠి','శుక్ల సప్తమి','శుక్ల అష్టమి','శుక్ల నవమి','శుక్ల దశమి','శుక్ల ఏకాదశి','శుక్ల ద్వాదశి','శుక్ల త్రయోదశి','శుక్ల చతుర్దశి','పౌర్ణమి','బహుళ పాడ్యమి','బహుళ విదియ','బహుళ తదియ','బహుళ చవితి','బహుళ పంచమి','బహుళ షష్ఠి','బహుళ సప్తమి','బహుళ అష్టమి','బహుళ నవమి','బహుళ దశమి','బహుళ ఏకాదశి','బహుళ ద్వాదశి','బహుళ త్రయోదశి','బహుళ చతుర్దశి','అమావాస్య'];
+  var TOOL = { tab: 'rashi', rashi: -1, pnt: { gRasi: -1, bRasi: -1, gNak: '', bNak: '' }, calc: '' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function prof() { try { return (typeof profLoad === 'function') ? (profLoad() || {}) : {}; } catch (e) { return {}; } }
+  function place() {
+    var p = prof();
+    var lat = Number(p.lat), lon = Number(p.lon), tz = Number(p.tz);
+    if (!isFinite(lat) || !lat) lat = 18.59;
+    if (!isFinite(lon) || !lon) lon = 83.99;
+    if (!isFinite(tz) || !tz) tz = 5.5;
+    return { lat: lat, lon: lon, tz: tz, name: p.place || '' };
+  }
+  function ephemDate(d) {
+    var pl = place();
+    return calculateEphemeris(d.getFullYear(), d.getMonth() + 1, d.getDate(), 9, 0, pl.lat, pl.lon, pl.tz);
+  }
+  function ephemAt(y, m, dd, hh, mm) {
+    var pl = place();
+    return calculateEphemeris(y, m, dd, hh, mm, pl.lat, pl.lon, pl.tz);
+  }
+  function fmtD(d) { return ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear(); }
+  function nakOf(lonDeg) { return Math.floor(lonDeg / (360 / 27)); }
+
+  /* ---------- 1) నేటి రాశిఫలం ---------- */
+  var HOUSE_TXT = [
+    'చంద్రుడు మీ రాశిలోనే ఉన్నాడు — మనసు ఉత్సాహంగా ఉంటుంది. కుటుంబంలో సామరస్యం, కొత్త పనులు మొదలుపెట్టడానికి అనుకూలమైన రోజు.',
+    'ఆర్థిక విషయాల్లో నిదానం అవసరం. మాటల్లో జాగ్రత్త. ఆహారం, నిద్ర సరిగా ఉండాలి.',
+    'ధైర్యం, మాటల్లో నైపుణ్యం బాగుంటాయి. చిన్న ప్రయాణం, సోదరులతో సంబంధం మెరుగవుతుంది. కొత్త అవకాశం రావచ్చు.',
+    'ఇంట్లో, కుటుంబంలో సుఖం. తల్లి ఆశీస్సులు. ఆస్తి, వాహన విషయాల్లో మంచి వార్త.',
+    'పిల్లలు, విద్య, ప్రేమ విషయాల్లో అనుకూలం. సృజనాత్మక పనులకు మంచి రోజు.',
+    'ఆరోగ్యం, పనిలో ఒత్తిడి — నిదానంగా ఉండండి. పోటీ వాతావరణం. చిన్న ఖర్చులు ఉండొచ్చు.',
+    'భాగస్వామ్యం, వివాహం, ఒప్పందాలకు అనుకూలమైన రోజు. జీవిత భాగస్వామితో సామరస్యం.',
+    'ఆకస్మిక మార్పులు, ఖర్చులు. రహస్యాలు బయటపడొచ్చు. ఆరోగ్యంపై శ్రద్ధ వహించండి.',
+    'అదృష్టం, ప్రయాణం, దూరపు సంబంధాలు మంచివి. మనసు ధర్మం వైపు. గురు ఆశీస్సులు.',
+    'పని, కెరీర్‌లో బాధ్యతలు పెరుగుతాయి. ప్రభుత్వ పనులు అనుకూలం. కష్టానికి తగిన ఫలితం.',
+    'లాభం, స్నేహితుల సహాయం, కోరికలు నెరవేరే రోజు. ఆదాయం పెరుగుతుంది.',
+    'ఖర్చులు ఎక్కువ, విశ్రాంతి అవసరం. ఆధ్యాత్మిక ఆలోచనలు. పాత పనులు పూర్తవుతాయి.'
+  ];
+
+  var PERIODS = [['today', 'నేడు'], ['tomorrow', 'రేపు'], ['week', 'ఈ వారం'], ['month', 'ఈ నెల'], ['year', 'ఈ సంవత్సరం']];
+  function periodDate(kind) {
+    var now = new Date();
+    if (kind === 'tomorrow') return new Date(now.getTime() + 86400000);
+    if (kind === 'month') return new Date(now.getFullYear(), now.getMonth(), 1);
+    if (kind === 'year') return new Date(now.getFullYear(), 0, 1);
+    return now;
+  }
+  function periodWord(kind) {
+    if (kind === 'week') return 'ఈ వారం';
+    if (kind === 'month') return 'ఈ నెల';
+    if (kind === 'year') return 'ఈ సంవత్సరం';
+    return '';
+  }
+  function renderRashi(host) {
+    var h = '<div class="card-box"><div class="section-heading">మీ రాశి ఎంచుకోండి</div><div class="tools-rasi-grid">'
+      + RASI_TE.map(function (n, i) {
+          return '<button type="button" class="tools-rasi' + (TOOL.rashi === i ? ' sel' : '') + '" onclick="toolPickRashi(' + i + ')"><b>' + RASI_SYM[i] + '</b>' + n + '</button>';
+        }).join('') + '</div></div>';
+    if (TOOL.rashi >= 0) {
+      var per = TOOL.period || 'today';
+      h += '<div class="card-box"><div class="tools-tabs" style="margin-bottom:8px">'
+        + PERIODS.map(function (pp) {
+            return '<button type="button" class="ttab' + (per === pp[0] ? ' active' : '') + '" onclick="toolPickPeriod(\'' + pp[0] + '\')">' + pp[1] + '</button>';
+          }).join('') + '</div>';
+      var ref = periodDate(per);
+      var e = ephemDate(ref);
+      var mr = Math.floor(e.planets[1].lon / 30);
+      var house = ((mr - TOOL.rashi + 12) % 12) + 1;
+      var word = periodWord(per);
+      var ti = TITHI_NAMES.indexOf(e.tithi);
+      h += '<div class="section-heading">' + RASI_TE[TOOL.rashi] + ' రాశిఫలం</div>'
+        + '<div class="tools-hor-date">' + fmtD(ref) + ' · ' + e.vara + ' · చంద్రుడు ' + RASI_TE[mr] + ' లో</div>'
+        + '<div class="tools-hor-txt">' + (word ? word + ': ' : '') + HOUSE_TXT[house - 1] + '</div>'
+        + '<div class="tools-hor-sub">తిథి: ' + (ti >= 0 ? TITHI_TE[ti] : e.tithi) + ' · నక్షత్రం: ' + NAK_TE[nakOf(e.planets[1].lon)] + '</div>'
+        + '</div>';
+    }
+    host.innerHTML = h;
+  }
+  window.toolPickPeriod = function (k) { TOOL.period = k; toolRender(); };
+
+  /* ---------- 2) పంచాంగం ---------- */
+  function renderPanchang(host) {
+    var d = new Date();
+    var pl = place();
+    var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+    var sun = getSunTimes(y, m, dd, pl.lat, pl.lon, pl.tz);
+    var sh = Math.floor(sun.sunrise), sm = Math.round((sun.sunrise - sh) * 60);
+    var e = calculateEphemeris(y, m, dd, sh, sm, pl.lat, pl.lon, pl.tz);
+    var k = getKaalaWindows(y, m, dd, sun);
+    var cal = getTeluguCalendarElements(new Date(y, m - 1, dd, sh, sm), new Date(y, m - 1, dd), e.planets[0].rasiIdx, pl.lat, pl.lon, pl.tz);
+    var moon = e.planets[1];
+    var ti = TITHI_NAMES.indexOf(e.tithi);
+    var paksha = (ti >= 0 && ti < 15) ? 'శుక్ల పక్షం' : 'బహుళ పక్షం';
+    var rows = [
+      ['తేదీ', fmtD(d)],
+      ['వారం', e.vara],
+      ['సంవత్సరం', cal.samvatsara + ' · ' + cal.ayana],
+      ['మాసం', cal.masa + ' · ' + cal.ritu],
+      ['తిథి', (ti >= 0 ? TITHI_TE[ti] : e.tithi) + ' · ' + paksha],
+      ['నక్షత్రం', NAK_TE[nakOf(moon.lon)] + ' (' + moon.pada + ' పాదం) · ' + moon.nakLord],
+      ['యోగం', e.yoga],
+      ['కరణం', e.karana],
+      ['చంద్ర రాశి', RASI_TE[moon.rasiIdx]],
+      ['సూర్య రాశి', RASI_TE[e.planets[0].rasiIdx]],
+      ['సూర్యోదయం', fmtClock(sun.sunrise)],
+      ['సూర్యాస్తమయం', fmtClock(sun.sunset)],
+      ['రాహు కాలం', fmtClock(k.rahu.start) + ' – ' + fmtClock(k.rahu.end)],
+      ['యమగండం', fmtClock(k.yama.start) + ' – ' + fmtClock(k.yama.end)],
+      ['గుళిక కాలం', fmtClock(k.gulika.start) + ' – ' + fmtClock(k.gulika.end)],
+      ['అభిజిత్ ముహూర్తం', fmtClock(k.abhijit.start) + ' – ' + fmtClock(k.abhijit.end)],
+      ['దుర్ముహూర్తం', k.dur.map(function (w) { return fmtClock(w.start) + '–' + fmtClock(w.end); }).join(', ')],
+      ['దిక్శూల', k.disha]
+    ];
+    var h = '<div class="card-box">'
+      + '<div class="section-heading">నేటి పంచాంగం' + (pl.name ? ' · ' + esc(pl.name) : '') + '</div>'
+      + rows.map(function (r) { return '<div class="tools-pan-row"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('')
+      + '</div>';
+    host.innerHTML = h;
+  }
+
+  /* ---------- 3) కుండలి పొంతన (36 గుణములు) ---------- */
+  var PNT_GANA = [0,1,1,0,0,1,0,0,2,2,1,1,0,1,0,1,0,2,2,1,1,0,2,2,1,1,0];
+  var PNT_GANA_NAME = ['దేవ గణం','మనుష్య గణం','రాక్షస గణం'];
+  var PNT_YONI_NAMES = ['అశ్వం','గజం','మేషం','సర్పం','శునకం','మార్జాలం','ఎలుక','గోవు','మహిషం','వ్యాఘ్రం','మృగం','వానరం','నకులం','సింహం'];
+  var PNT_YONI = [0,1,2,3,3,4,5,2,5,6,6,7,8,9,8,9,10,10,4,11,12,11,13,0,13,7,1];
+  var PNT_YONI_ENEMY = [[0,8],[1,13],[2,11],[3,12],[4,10],[5,6],[7,9]];
+  var PNT_RASI_LORD = ['కుజ','శుక్ర','బుధ','చంద్ర','సూర్య','బుధ','శుక్ర','కుజ','గురు','శని','శని','గురు'];
+  var PNT_FRIENDS = { 'సూర్య': ['చంద్ర','కుజ','గురు'], 'చంద్ర': ['సూర్య','బుధ'], 'కుజ': ['సూర్య','చంద్ర','గురు'], 'బుధ': ['సూర్య','శుక్ర'], 'గురు': ['సూర్య','చంద్ర','కుజ'], 'శుక్ర': ['బుధ','శని'], 'శని': ['బుధ','శుక్ర'], 'రాహు': ['శుక్ర','శని','బుధ'], 'కేతు': ['కుజ','శుక్ర','శని'] };
+  var PNT_ENEMIES = { 'సూర్య': ['శుక్ర','శని','రాహు','కేతు'], 'చంద్ర': ['రాహు','కేతు'], 'కుజ': ['బుధ','రాహు','కేతు'], 'బుధ': ['చంద్ర'], 'గురు': ['బుధ','శుక్ర'], 'శుక్ర': ['సూర్య','చంద్ర'], 'శని': ['సూర్య','చంద్ర'], 'రాహు': ['సూర్య'], 'కేతు': ['సూర్య'] };
+  var PNT_VARNA = [1,2,3,0,1,2,3,0,1,2,3,0];
+  var PNT_VARNA_NAME = ['బ్రాహ్మణ','క్షత్రియ','వైశ్య','శూద్ర'];
+  var PNT_VASHYA = [0,0,1,2,3,1,1,4,1,2,1,2];
+  var PNT_VASHYA_NAME = ['చతుష్పాద','మానవ','జలచర','వనచర','కీటక'];
+  var PNT_NADI = [0,1,2,2,1,0,0,1,2,2,1,0,0,1,2,2,1,0,0,1,2,2,1,0,0,1,2];
+  var PNT_NADI_NAME = ['ఆది','మధ్య','అంత్య'];
+  var PNT_TARA_NAME = ['జన్మ','సంపత్','విపత్','క్షేమ','ప్రత్యరి','సాధక','వధ','మిత్ర','అతిమిత్ర'];
+
+  function pntNaksForRasi(rasiIdx) {
+    var span = 360 / 27, out = [];
+    for (var i = 0; i < 27; i++) {
+      var st = i * span, en = (i + 1) * span;
+      var r1 = Math.floor(st / 30), r2 = Math.floor((en - 0.0001) / 30);
+      if (r1 === rasiIdx || r2 === rasiIdx) out.push({ idx: i, joint: (r1 !== r2), first: (r1 === rasiIdx) });
+    }
+    return out;
+  }
+  function pntTara(fromNak, toNak) { var d = ((toNak - fromNak + 27) % 27) + 1; return (d - 1) % 9; }
+  function pntRel(a, b) { if (a === b) return 2; if ((PNT_ENEMIES[a] || []).indexOf(b) > -1) return 0; if ((PNT_FRIENDS[a] || []).indexOf(b) > -1) return 1; return 2; }
+  function pntVarnaScore(g, b) { return g <= b ? 1 : 0; }
+  function pntVashyaScore(g, b) { if (g === b) return 2; if (g === 3 || g === 4 || b === 3 || b === 4) return 0; return 1; }
+  function pntTaraScore(g, b) { var t1 = TARA_GOOD[pntTara(b, g)], t2 = TARA_GOOD[pntTara(g, b)]; if (t1 && t2) return 3; if (t1 || t2) return 1.5; return 0; }
+  function pntYoniScore(g, b) {
+    if (g === b) return 4;
+    for (var i = 0; i < PNT_YONI_ENEMY.length; i++) { var pr = PNT_YONI_ENEMY[i]; if ((pr[0] === g && pr[1] === b) || (pr[1] === g && pr[0] === b)) return 0; }
+    return 2;
+  }
+  function pntMaitriScoreRasi(gRasi, bRasi) {
+    var a = PNT_RASI_LORD[gRasi], b = PNT_RASI_LORD[bRasi];
+    var r1 = pntRel(a, b), r2 = pntRel(b, a);
+    var pair = [r1, r2].sort().join('-');
+    if (pair === '1-1') return 5;
+    if (pair === '1-2') return 4;
+    if (pair === '2-2') return 3;
+    if (pair === '0-1') return 1;
+    if (pair === '0-2') return 0.5;
+    return 0;
+  }
+  function pntGanaScore(g, b) { if (g === b) return 6; if ((g === 0 && b === 1) || (g === 1 && b === 0)) return 6; return 0; }
+  function pntRasiScore(g, b) { var d = ((b - g + 12) % 12) + 1; if (d === 1 || d === 7 || d === 3 || d === 4 || d === 10 || d === 11) return 7; return 0; }
+  function pntNadiScore(g, b) { return (PNT_NADI[g] !== PNT_NADI[b]) ? 8 : 0; }
+
+  function pntNakOptions(rasiIdx, sel) {
+    var list = pntNaksForRasi(rasiIdx);
+    return '<option value="">— నక్షత్రం ఎంచుకోండి —</option>' + list.map(function (n) {
+      var label = NAK_TE[n.idx] + (n.joint ? ' · ' + (n.first ? 'మొదటి భాగం' : 'రెండో భాగం') : '');
+      return '<option value="' + n.idx + '"' + (String(sel) === String(n.idx) ? ' selected' : '') + '>' + label + '</option>';
+    }).join('');
+  }
+
+  function renderPorutham(host) {
+    var h = '<div class="card-box"><div class="section-heading">1 · వరుడి రాశి</div><div class="tools-rasi-grid">'
+      + RASI_TE.map(function (n, i) {
+          return '<button type="button" class="tools-rasi' + (TOOL.pnt.gRasi === i ? ' sel' : '') + '" onclick="toolPntRasi(\'g\',' + i + ')"><b>' + RASI_SYM[i] + '</b>' + n + '</button>';
+        }).join('') + '</div>'
+      + (TOOL.pnt.gRasi >= 0 ? '<label class="input-label">వరుడి జన్మ నక్షత్రం</label><select class="select-field" onchange="toolPntNak(\'g\', this.value)">' + pntNakOptions(TOOL.pnt.gRasi, TOOL.pnt.gNak) + '</select>' : '')
+      + '</div>'
+      + '<div class="card-box"><div class="section-heading">2 · వధువు రాశి</div><div class="tools-rasi-grid">'
+      + RASI_TE.map(function (n, i) {
+          return '<button type="button" class="tools-rasi' + (TOOL.pnt.bRasi === i ? ' sel' : '') + '" onclick="toolPntRasi(\'b\',' + i + ')"><b>' + RASI_SYM[i] + '</b>' + n + '</button>';
+        }).join('') + '</div>'
+      + (TOOL.pnt.bRasi >= 0 ? '<label class="input-label">వధువు జన్మ నక్షత్రం</label><select class="select-field" onchange="toolPntNak(\'b\', this.value)">' + pntNakOptions(TOOL.pnt.bRasi, TOOL.pnt.bNak) + '</select>' : '')
+      + '</div>'
+      + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolPntCalc()">పొంతన చూడండి</button></div>'
+      + '<div id="pntOut"></div>';
+    host.innerHTML = h;
+    if (TOOL.pnt.out) $('pntOut').innerHTML = TOOL.pnt.out;
+  }
+
+  window.toolPntRasi = function (who, r) {
+    if (who === 'g') { TOOL.pnt.gRasi = r; TOOL.pnt.gNak = ''; } else { TOOL.pnt.bRasi = r; TOOL.pnt.bNak = ''; }
+    TOOL.pnt.out = '';
+    toolRender();
+  };
+  window.toolPntNak = function (who, v) { if (who === 'g') TOOL.pnt.gNak = v; else TOOL.pnt.bNak = v; };
+
+  window.toolPntCalc = function () {
+    var out = $('pntOut');
+    if (!out) return;
+    if (TOOL.pnt.gRasi < 0 || TOOL.pnt.gNak === '' || TOOL.pnt.bRasi < 0 || TOOL.pnt.bNak === '') {
+      out.innerHTML = '<div class="card-box"><p class="muted" style="margin:0">రెండు రాశులు, నక్షత్రాలు ఎంచుకోండి.</p></div>';
+      TOOL.pnt.out = out.innerHTML;
+      return;
+    }
+    var gk = Number(TOOL.pnt.gNak), bk = Number(TOOL.pnt.bNak);
+    var gRasi = TOOL.pnt.gRasi, bRasi = TOOL.pnt.bRasi;
+    var rows = [
+      { k: 'వర్ణ', sc: pntVarnaScore(PNT_VARNA[gRasi], PNT_VARNA[bRasi]), max: 1, note: PNT_VARNA_NAME[PNT_VARNA[gRasi]] + ' / ' + PNT_VARNA_NAME[PNT_VARNA[bRasi]] },
+      { k: 'వశ్య', sc: pntVashyaScore(PNT_VASHYA[gRasi], PNT_VASHYA[bRasi]), max: 2, note: PNT_VASHYA_NAME[PNT_VASHYA[gRasi]] + ' / ' + PNT_VASHYA_NAME[PNT_VASHYA[bRasi]] },
+      { k: 'తార', sc: pntTaraScore(gk, bk), max: 3, note: PNT_TARA_NAME[pntTara(bk, gk)] + ' / ' + PNT_TARA_NAME[pntTara(gk, bk)] },
+      { k: 'యోని', sc: pntYoniScore(PNT_YONI[gk], PNT_YONI[bk]), max: 4, note: PNT_YONI_NAMES[PNT_YONI[gk]] + ' / ' + PNT_YONI_NAMES[PNT_YONI[bk]] },
+      { k: 'మైత్రి', sc: pntMaitriScoreRasi(gRasi, bRasi), max: 5, note: PNT_RASI_LORD[gRasi] + ' / ' + PNT_RASI_LORD[bRasi] },
+      { k: 'గణ', sc: pntGanaScore(PNT_GANA[gk], PNT_GANA[bk]), max: 6, note: PNT_GANA_NAME[PNT_GANA[gk]] + ' / ' + PNT_GANA_NAME[PNT_GANA[bk]] },
+      { k: 'రాశి', sc: pntRasiScore(gRasi, bRasi), max: 7, note: RASI_TE[gRasi] + ' / ' + RASI_TE[bRasi] },
+      { k: 'నాడి', sc: pntNadiScore(gk, bk), max: 8, note: PNT_NADI_NAME[PNT_NADI[gk]] + ' / ' + PNT_NADI_NAME[PNT_NADI[bk]] }
+    ];
+    var total = 0;
+    rows.forEach(function (r) { total += r.sc; });
+    total = Math.round(total * 2) / 2;
+    var verdict = total >= 25 ? 'చాలా మంచి పొంతన' : total >= 18 ? 'మంచి పొంతన' : total >= 12 ? 'సాధారణ పొంతన' : 'జాగ్రత్తగా ఆలోచించాలి';
+    var h = '<div class="card-box">'
+      + '<div class="section-heading">పొంతన ఫలితం</div>'
+      + rows.map(function (r) {
+          return '<div class="tools-koota-row"><span>' + r.k + '<br><small style="color:#8b5e3c">' + esc(r.note) + '</small></span><b>' + r.sc + ' / ' + r.max + '</b></div>';
+        }).join('')
+      + '<div class="tools-total">మొత్తం ' + total + ' / 36 · ' + verdict + '</div>'
+      + '</div>';
+    out.innerHTML = h;
+    TOOL.pnt.out = h;
+  };
+
+  /* ---------- 4) కాలిక్యులేటర్లు ---------- */
+  var CALCS = [
+    ['rashi', 'రాశి · నక్షత్రం · లగ్నం'],
+    ['sun', 'సూర్య రాశి (Sun sign)'],
+    ['dasha', 'దశ (Vimshottari)'],
+    ['mangal', 'మంగళ దోషం'],
+    ['sade', 'శని సాదే సాతి'],
+    ['numero', 'న్యూమరాలజీ (మూలాంకం · భాగ్యాంకం)'],
+    ['lucky', 'అదృష్ట సంఖ్య'],
+    ['loshu', 'లో షు గ్రిడ్'],
+    ['chinese', 'చైనీస్ రాశి'],
+    ['flames', 'FLAMES (పేర్ల పొంతన)'],
+    ['love', 'లవ్ కాలిక్యులేటర్']
+  ];
+
+  function profDate() {
+    var p = prof();
+    var d = (p.dob || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) d = '1995-01-01';
+    var t = (p.tob || '').slice(0, 5);
+    if (!/^\d{2}:\d{2}$/.test(t)) t = '09:00';
+    return { d: d, t: t };
+  }
+
+  function calcForm(id) {
+    var pd = profDate();
+    if (id === 'flames' || id === 'love') {
+      return '<label class="input-label">మొదటి పేరు</label><input class="input-field" id="calcN1" type="text" placeholder="పేరు">'
+        + '<label class="input-label">రెండో పేరు</label><input class="input-field" id="calcN2" type="text" placeholder="పేరు">'
+        + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolCalcRun()">లెక్కించు</button></div><div id="calcOut"></div>';
+    }
+    if (id === 'numero') {
+      return '<label class="input-label">పుట్టిన తేదీ</label><input class="input-field" id="calcDate" type="date" value="' + pd.d + '">'
+        + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolCalcRun()">లెక్కించు</button></div><div id="calcOut"></div>';
+    }
+    return '<label class="input-label">పుట్టిన తేదీ</label><input class="input-field" id="calcDate" type="date" value="' + pd.d + '">'
+      + '<label class="input-label">పుట్టిన సమయం</label><input class="input-field" id="calcTime" type="time" value="' + pd.t + '">'
+      + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolCalcRun()">లెక్కించు</button></div><div id="calcOut"></div>';
+  }
+
+  function renderCalc(host) {
+    var h = '<div class="card-box"><div class="tools-calc-list">'
+      + CALCS.map(function (c) {
+          return '<button type="button" class="tools-calc-row' + (TOOL.calc === c[0] ? ' on' : '') + '" onclick="toolCalcOpen(\'' + c[0] + '\')">' + c[1] + '<span>›</span></button>';
+        }).join('') + '</div></div>';
+    if (TOOL.calc) h += '<div class="card-box">' + calcForm(TOOL.calc) + '</div>';
+    host.innerHTML = h;
+  }
+
+  window.toolCalcOpen = function (id) { TOOL.calc = (TOOL.calc === id) ? '' : id; toolRender(); };
+
+  function digitSum(n) { while (n > 9) { var s = 0; while (n) { s += n % 10; n = Math.floor(n / 10); } n = s; } return n; }
+
+  window.toolCalcRun = function () {
+    var out = $('calcOut');
+    if (!out) return;
+    var id = TOOL.calc;
+    if (id === 'love') {
+      var la = ($('calcN1') && $('calcN1').value || '').toLowerCase().replace(/[^a-z]/g, '');
+      var lb = ($('calcN2') && $('calcN2').value || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (!la || !lb) { out.innerHTML = '<p class="muted">రెండు పేర్లు ఇవ్వండి.</p>'; return; }
+      var hsh = 0, str = (la + '|' + lb).split('').sort().join('');
+      for (var q = 0; q < str.length; q++) hsh = (hsh * 31 + str.charCodeAt(q)) % 100000;
+      var pct = 55 + (hsh % 46);
+      out.innerHTML = '<div class="tools-total">' + pct + '% లవ్ మ్యాచ్</div>';
+      return;
+    }
+    if (id === 'flames') {
+      var a = ($('calcN1') && $('calcN1').value || '').toLowerCase().replace(/[^a-z]/g, '');
+      var b = ($('calcN2') && $('calcN2').value || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (!a || !b) { out.innerHTML = '<p class="muted">రెండు పేర్లు ఇవ్వండి.</p>'; return; }
+      var aa = a.split(''), bb = b.split('');
+      for (var i = 0; i < aa.length; i++) {
+        var j = bb.indexOf(aa[i]);
+        if (j > -1) { bb.splice(j, 1); aa.splice(i, 1); i--; }
+      }
+      var cnt = aa.length + bb.length;
+      var fl = ['F', 'L', 'A', 'M', 'E', 'S'], arr = fl.slice(), k = 0;
+      while (arr.length > 1) { k = (k + cnt - 1) % arr.length; arr.splice(k, 1); }
+      var meaning = { F: 'Friends', L: 'Love', A: 'Affection', M: 'Marriage', E: 'Enemy', S: 'Siblings' };
+      out.innerHTML = '<div class="tools-total">' + arr[0] + ' — ' + meaning[arr[0]] + '</div>';
+      return;
+    }
+    var dv = ($('calcDate') && $('calcDate').value) || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dv)) { out.innerHTML = '<p class="muted">తేదీ ఇవ్వండి.</p>'; return; }
+    var y = +dv.slice(0, 4), mo = +dv.slice(5, 7), da = +dv.slice(8, 10);
+    if (id === 'numero') {
+      var mul = digitSum(da);
+      var dest = digitSum(y + mo + da);
+      out.innerHTML = '<div class="tools-pan-row"><span>మూలాంకం (జన్మ సంఖ్య)</span><b>' + mul + '</b></div>'
+        + '<div class="tools-pan-row"><span>భాగ్యాంకం (జీవిత సంఖ్య)</span><b>' + dest + '</b></div>';
+      return;
+    }
+    var tv = ($('calcTime') && $('calcTime').value) || '09:00';
+    var hh = +tv.slice(0, 2), mm = +tv.slice(3, 5);
+    var e = ephemAt(y, mo, da, hh, mm);
+    var moon = e.planets[1], mars = e.planets[2], sat = e.planets[6];
+    var moonRasi = Math.floor(moon.lon / 30);
+    if (id === 'rashi') {
+      out.innerHTML = '<div class="tools-pan-row"><span>చంద్ర రాశి</span><b>' + RASI_TE[moonRasi] + '</b></div>'
+        + '<div class="tools-pan-row"><span>జన్మ నక్షత్రం</span><b>' + NAK_TE[nakOf(moon.lon)] + ' (' + moon.pada + ' పాదం)</b></div>'
+        + '<div class="tools-pan-row"><span>లగ్నం</span><b>' + RASI_TE[e.lagnaRasi] + '</b></div>'
+        + '<div class="tools-pan-row"><span>సూర్య రాశి</span><b>' + RASI_TE[Math.floor(e.planets[0].lon / 30)] + '</b></div>';
+      return;
+    }
+    if (id === 'mangal') {
+      var hL = ((mars.rasiIdx - e.lagnaRasi + 12) % 12) + 1;
+      var hM = ((mars.rasiIdx - moonRasi + 12) % 12) + 1;
+      var bad = [1, 4, 7, 8, 12];
+      var dL = bad.indexOf(hL) > -1, dM = bad.indexOf(hM) > -1;
+      out.innerHTML = '<div class="tools-pan-row"><span>లగ్నం నుంచి కుజ స్థానం</span><b>' + hL + '</b></div>'
+        + '<div class="tools-pan-row"><span>చంద్ర రాశి నుంచి కుజ స్థానం</span><b>' + hM + '</b></div>'
+        + '<div class="tools-total">' + ((dL || dM) ? 'మంగళ దోషం ఉంది' : 'మంగళ దోషం లేదు') + '</div>';
+      return;
+    }
+    if (id === 'sun') {
+      out.innerHTML = '<div class="tools-pan-row"><span>సూర్య రాశి</span><b>' + RASI_TE[Math.floor(e.planets[0].lon / 30)] + '</b></div>'
+        + '<div class="tools-pan-row"><span>చంద్ర రాశి</span><b>' + RASI_TE[moonRasi] + '</b></div>'
+        + '<div class="tools-pan-row"><span>లగ్నం</span><b>' + RASI_TE[e.lagnaRasi] + '</b></div>';
+      return;
+    }
+    if (id === 'dasha') {
+      var LORD = ['కేతు', 'శుక్ర', 'సూర్య', 'చంద్ర', 'కుజ', 'రాహు', 'గురు', 'శని', 'బుధ'];
+      var YEARS = [7, 20, 6, 10, 7, 18, 16, 19, 17];
+      var span = 360 / 27;
+      var nIdx = Math.floor(moon.lon / span);
+      var frac = (moon.lon - nIdx * span) / span;
+      var li = nIdx % 9;
+      var bal = YEARS[li] * (1 - frac);
+      var age = (Date.now() - new Date(y, mo - 1, da, hh, mm).getTime()) / (365.25 * 86400000);
+      var cur = li, rem = bal, a = Math.max(0, age);
+      while (a > rem) { a -= rem; cur = (cur + 1) % 9; rem = YEARS[cur]; }
+      out.innerHTML = '<div class="tools-pan-row"><span>జన్మ నక్షత్రం</span><b>' + NAK_TE[nIdx] + '</b></div>'
+        + '<div class="tools-pan-row"><span>జన్మ దశ</span><b>' + LORD[li] + '</b></div>'
+        + '<div class="tools-pan-row"><span>జన్మ దశ శేషం</span><b>' + bal.toFixed(1) + ' సంవత్సరాలు</b></div>'
+        + '<div class="tools-total">ఇప్పుడు: ' + LORD[cur] + ' మహాదశ</div>';
+      return;
+    }
+    if (id === 'lucky') {
+      var ln = digitSum(y + mo + da);
+      var dayNames = ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'];
+      out.innerHTML = '<div class="tools-pan-row"><span>అదృష్ట సంఖ్య</span><b>' + ln + '</b></div>'
+        + '<div class="tools-pan-row"><span>అదృష్ట వారం</span><b>' + dayNames[ln % 7] + '</b></div>';
+      return;
+    }
+    if (id === 'loshu') {
+      var ds = ('' + da).padStart(2, '0') + ('' + mo).padStart(2, '0') + y;
+      var cnt = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      for (var z = 0; z < ds.length; z++) { var dg = +ds[z]; if (dg >= 1 && dg <= 9) cnt[dg]++; }
+      var order = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+      out.innerHTML = '<div class="tools-rasi-grid">' + order.map(function (n) {
+        return '<div class="tools-rasi">' + (cnt[n] ? String(n).repeat(cnt[n]) : '—') + '</div>';
+      }).join('') + '</div>';
+      return;
+    }
+    if (id === 'chinese') {
+      var animals = ['ఎలుక', 'ఎద్దు', 'పులి', 'కుందేలు', 'డ్రాగన్', 'పాము', 'గుర్రం', 'మేక', 'కోతి', 'కోడి', 'కుక్క', 'పంది'];
+      out.innerHTML = '<div class="tools-total">' + animals[(y - 4) % 12] + '</div>';
+      return;
+    }
+    if (id === 'sade') {
+      var eNow = ephemDate(new Date());
+      var satNow = Math.floor(eNow.planets[6].lon / 30);
+      var diff = ((satNow - moonRasi + 12) % 12) + 1;
+      var msg = (diff === 12 || diff === 1 || diff === 2) ? 'శని సాదే సాతి నడుస్తోంది'
+        : (diff === 4 ? 'శని అర్ధాష్టమం' : (diff === 8 ? 'శని అష్టమం' : 'సాదే సాతి లేదు'));
+      out.innerHTML = '<div class="tools-pan-row"><span>మీ చంద్ర రాశి</span><b>' + RASI_TE[moonRasi] + '</b></div>'
+        + '<div class="tools-pan-row"><span>ఇప్పుడు శని రాశి</span><b>' + RASI_TE[satNow] + '</b></div>'
+        + '<div class="tools-pan-row"><span>చంద్ర రాశి నుంచి శని స్థానం</span><b>' + diff + '</b></div>'
+        + '<div class="tools-total">' + msg + '</div>';
+      return;
+    }
+  };
+
+  /* ---------- 5) లైవ్ సెషన్లు ---------- */
+  function toolApi(path, opts) {
+    var base = (typeof callUrlBase === 'function') ? callUrlBase() : '';
+    if (!base) return Promise.resolve(null);
+    opts = opts || {};
+    return fetch(base + path, opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function renderLive(host) {
+    host.innerHTML = '<div class="card-box"><div class="section-heading">లైవ్ సెషన్లు</div>'
+      + '<div id="liveList"><p class="muted" style="margin:0">లోడ్ అవుతోంది…</p></div></div>';
+    toolApi('/live').then(function (d) {
+      var box = document.getElementById('liveList');
+      if (!box) return;
+      var list = (d && d.live) || [];
+      if (!list.length) { box.innerHTML = '<p class="muted" style="margin:0">ఇప్పుడు ఏ జ్యోతిష్కుడూ లైవ్లో లేరు. కాసేపటి తర్వాత మళ్లీ చూడండి.</p>'; return; }
+      box.innerHTML = list.map(function (l) {
+        return '<button type="button" class="tools-calc-row" onclick="toolLiveOpen(\'' + esc(l.id) + '\')">'
+          + '<span>' + esc(l.name || 'జ్యోతిష్కుడు') + (l.title ? ' · ' + esc(l.title) : '') + '</span><span>చూడండి ›</span></button>';
+      }).join('');
+    });
+  }
+  window.toolLiveOpen = function (id) {
+    TOOL.liveId = id;
+    var host = $('toolBody');
+    if (!host) return;
+    host.innerHTML = '<div class="card-box"><div class="section-heading">లైవ్ సెషన్</div>'
+      + '<div id="liveFeed" class="tools-hor-txt" style="max-height:320px;overflow:auto;white-space:pre-wrap;"></div>'
+      + '<div class="btn-row"><input class="input-field" id="liveAsk" type="text" placeholder="ప్రశ్న రాయండి…" style="flex:1">'
+      + '<button type="button" class="primary-btn" onclick="toolLiveAsk()">పంపు</button></div>'
+      + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolTab(\'live\')">వెనుకకు</button></div></div>';
+    clearInterval(TOOL.liveTimer);
+    TOOL.liveTimer = setInterval(toolLiveLoad, 3000);
+    toolLiveLoad();
+  };
+  function toolLiveLoad() {
+    if (!TOOL.liveId) return;
+    toolApi('/chat/list?chatId=' + encodeURIComponent('live:' + TOOL.liveId) + '&since=0').then(function (d) {
+      var box = document.getElementById('liveFeed');
+      if (!box) return;
+      var msgs = (d && d.messages) || [];
+      box.innerHTML = msgs.length ? msgs.map(function (m) {
+        return (m.from === 'astro' ? '🎙️ ' : '🙋 ') + esc(m.text);
+      }).join('\n') : 'ఇంకా సందేశాలు లేవు.';
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+  window.toolLiveAsk = function () {
+    var el = $('liveAsk');
+    var text = el ? String(el.value || '').trim() : '';
+    if (!text || !TOOL.liveId) return;
+    el.value = '';
+    toolApi('/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId: 'live:' + TOOL.liveId, from: 'me', text: text }) }).then(toolLiveLoad);
+  };
+
+  /* ---------- 7) జాతక నివేదిక (PDF) ---------- */
+  function renderReport(host) {
+    var p = prof();
+    var has = !!(p.dob && p.tob && p.place);
+    host.innerHTML = '<div class="card-box"><div class="section-heading">జాతక నివేదిక</div>'
+      + '<p class="muted" style="font-size:.85rem">మీ ప్రొఫైల్ జన్మ వివరాలతో కుండలి, రాశి, నక్షత్రం, లగ్నం, దశ మరియు దోష వివరాలు ఒక నివేదికగా — PDF లాగా సేవ్ చేసుకోవచ్చు.</p>'
+      + (has ? '' : '<p class="muted" style="color:#b3221f">ముందుగా ప్రొఫైల్లో జన్మ తేదీ, సమయం, స్థలం ఇవ్వండి.</p>')
+      + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolReportBuild()">నివేదిక తయారు చేయండి</button></div>'
+      + '<div id="reportOut"></div></div>';
+  }
+  window.toolReportBuild = function () {
+    var out = $('reportOut');
+    var p = prof();
+    if (!p.dob || !p.tob || !p.place) { if (out) out.innerHTML = '<p class="muted">జన్మ వివరాలు ప్రొఫైల్లో ఇవ్వండి.</p>'; return; }
+    var pl = place();
+    var y = +p.dob.slice(0, 4), mo = +p.dob.slice(5, 7), da = +p.dob.slice(8, 10);
+    var hh = +(p.tob || '09:00').slice(0, 2), mm = +(p.tob || '09:00').slice(3, 5);
+    var e = ephemAt(y, mo, da, hh, mm);
+    var moon = e.planets[1];
+    var rows = [
+      ['పేరు', p.name || ''],
+      ['జన్మ తేదీ', p.dob + ' · ' + p.tob],
+      ['జన్మ స్థలం', p.place || ''],
+      ['లగ్నం', RASI_TE[e.lagnaRasi]],
+      ['చంద్ర రాశి', RASI_TE[Math.floor(moon.lon / 30)]],
+      ['జన్మ నక్షత్రం', NAK_TE[nakOf(moon.lon)] + ' (' + moon.pada + ' పాదం) · ' + moon.nakLord],
+      ['సూర్య రాశి', RASI_TE[Math.floor(e.planets[0].lon / 30)]],
+      ['తిథి', e.tithi],
+      ['వారం', e.vara],
+      ['యోగం', e.yoga],
+      ['కరణం', e.karana]
+    ];
+    var html = '<div class="card-box" id="reportCard"><div class="section-heading">' + esc(p.name || 'జాతక నివేదిక') + '</div>'
+      + rows.map(function (r) { return '<div class="tools-pan-row"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('')
+      + '<div class="tools-hor-sub">LR Astrology · ' + fmtD(new Date()) + '</div></div>'
+      + '<div class="btn-row"><button type="button" class="primary-btn" onclick="toolReportPrint()">PDF లాగా సేవ్ / ప్రింట్</button></div>';
+    if (out) out.innerHTML = html;
+  };
+  window.toolReportPrint = function () {
+    var card = document.getElementById('reportCard');
+    if (!card) return;
+    var w = window.open('', '_blank');
+    if (!w) { alert('ప్రింట్ విండో తెరవలేకపోయాం — బ్రౌజర్లో మళ్లీ ప్రయత్నించండి.'); return; }
+    var styles = Array.from(document.querySelectorAll('style')).map(function (s) { return s.outerHTML; }).join('\n');
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="te"><head><meta charset="utf-8"><title>LR Astrology — జాతక నివేదిక</title>' + styles + '</head><body style="padding:16px">' + card.outerHTML + '</body></html>');
+    w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) { } }, 500);
+  };
+
+  /* ---------- 8) జ్ఞానం — టారెట్ · వాస్తు · న్యూమరాలజీ · బ్లాగ్ ---------- */
+  var GNYANAM = [
+    ['టారెట్', 'టారెట్ కార్డులు 78 — 22 మేజర్ ఆర్కానా, 56 మైనర్ ఆర్కానా. ప్రశ్న అడిగినప్పుడు కార్డు ఎంచుకుంటారు; కార్డు చెప్పే సూచన ఆధారంగా మార్గం ఆలోచిస్తారు. గతం, వర్తమానం, భవిష్యత్తు — మూడు కార్డులతో చూడటం సాధారణ పద్ధతి. ఇది నమ్మకం మీద ఆధారపడిన సూచన మాత్రమే; ముఖ్యమైన నిర్ణయాలు మీరే తీసుకోవాలి.'],
+    ['వాస్తు', 'వాస్తు శాస్త్రం ఇంటి దిశల గురించి చెబుతుంది. ముఖ్యమైనవి: ఈశాన్యం (ఈశాన్య మూల) పూజ గది, నైరుతి భారీ వస్తువులు, వాయువ్యం ధాన్యం/గోదాము, ఆగ్నేయం వంటగది. ప్రధాన ద్వారం ఉత్తరం లేదా తూర్పు ముఖం మంచిది. పడక గదిలో తల దక్షిణం లేదా తూర్పు వైపు ఉంచాలి. ఇది సాంప్రదాయ సూచన మాత్రమే.'],
+    ['న్యూమరాలజీ', 'సంఖ్యల శాస్త్రం: పుట్టిన తేదీ నుంచి మూలాంకం (జన్మ సంఖ్య) మరియు భాగ్యాంకం (జీవిత సంఖ్య) లెక్కిస్తారు. 1 = సూర్యుడు (నాయకత్వం), 2 = చంద్రుడు (మనసు), 3 = గురు (జ్ఞానం), 4 = రాహు (మార్పు), 5 = బుధుడు (మాట), 6 = శుక్రుడు (ప్రేమ), 7 = కేతు (ఆధ్యాత్మికం), 8 = శని (కష్టం, ఓర్పు), 9 = కుజుడు (ధైర్యం). కాలిక్యులేటర్ల tab లో మీ సంఖ్యలు చూడవచ్చు.'],
+    ['బ్లాగ్', 'జ్యోతిష్యం గురించి చిన్న విషయాలు: · రాశి అంటే జన్మ సమయంలో చంద్రుడు ఉన్న రాశి. · లగ్నం అంటే జన్మ సమయంలో తూర్పు క్షితిజంపై ఉదయించే రాశి. · నక్షత్రం 27 — ప్రతిదానికి 4 పాదాలు. · తిథి 30 — శుక్ల పక్షం 15, బహుళ పక్షం 15. · దశలు విమ్శోత్తరి పద్ధతిలో 120 సంవత్సరాలు. · రాహు కాలంలో కొత్త పనులు మొదలుపెట్టకూడదు అని సాంప్రదాయం.']
+  ];
+  function renderGnyanam(host) {
+    host.innerHTML = GNYANAM.map(function (g) {
+      return '<div class="card-box"><div class="section-heading">' + g[0] + '</div>'
+        + '<div class="tools-hor-txt">' + g[1] + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- tab glue ---------- */
+  function toolRender() {
+    var host = $('toolBody');
+    if (!host) return;
+    clearInterval(TOOL.liveTimer); TOOL.liveTimer = null;
+    if (TOOL.tab === 'rashi') renderRashi(host);
+    else if (TOOL.tab === 'panchang') renderPanchang(host);
+    else if (TOOL.tab === 'porutham') renderPorutham(host);
+    else if (TOOL.tab === 'live') renderLive(host);
+    else if (TOOL.tab === 'report') renderReport(host);
+    else if (TOOL.tab === 'gnyanam') renderGnyanam(host);
+    else renderCalc(host);
+  }
+
+  window.toolTab = function (name) {
+    TOOL.tab = name;
+    var tabs = document.querySelectorAll('#toolsTabs .ttab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tool') === name);
+    toolRender();
+  };
+  window.toolPickRashi = function (i) { TOOL.rashi = i; toolRender(); };
+  window.openToolsPage = function () {
+    try { if (typeof showPage === 'function') showPage('toolsPage'); } catch (e) { }
+    try { toolRender(); } catch (e) { }
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
+  };
+  window.addEventListener('DOMContentLoaded', function () { try { toolRender(); } catch (e) { } });
+})();
 </script>
 </body>
 </html>
