@@ -352,6 +352,9 @@ function renderVisitors(){
         +     '<span class="sup-dot"></span>సందేశాలు' + (v.supportCount ? ' (' + v.supportCount + ')' : '')
         +   '</button>'
         +   '<button class="btn sm" data-credit="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">₹ డబ్బు జోడించు</button>'
+        + '</div>'
+        + '<div class="row" style="gap:8px;margin-top:6px;justify-content:flex-end">'
+        +   '<button class="btn sm ghost" data-vdel="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">తొలగించు</button>'
         + '</div></div>';
     }).join('');
     html += '</div>';
@@ -931,7 +934,7 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],#supSend') : null;
+    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],#supSend') : null;
   if(!el) return;
 
   if(el.id === 'lockBtn'){
@@ -942,6 +945,22 @@ document.addEventListener('click', function(ev){
   }
   if(el.id === 'g-retry'){ boot(); return; }
   if(el.id === 'v-refresh'){ S.visitors = null; loadVisitors(); return; }
+  if(el.hasAttribute('data-vdel')){
+    var vmobile = el.getAttribute('data-vdel');
+    var vname = el.getAttribute('data-name') || vmobile;
+    if(!confirm(vname + ' (' + vmobile + ') ని శాశ్వతంగా తొలగించాలా? వాలెట్, సందేశాలు కూడా పోతాయి.')) return;
+    el.disabled = true;
+    authFetch('/visitor/delete', { method:'POST', body: JSON.stringify({ mobile: vmobile }) })
+      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(x){
+        el.disabled = false;
+        if(x.s !== 200){ toast((x.d && x.d.error) || 'తొలగించలేకపోయాం'); return; }
+        toast('తొలగించాం — ' + vname);
+        S.visitors = null; loadVisitors();
+      })
+      .catch(function(){ el.disabled = false; toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+    return;
+  }
   if(el.hasAttribute('data-support')){
     openSupport(el.getAttribute('data-support'), el.getAttribute('data-name') || '');
     return;
@@ -1162,7 +1181,7 @@ document.addEventListener('click', function(ev){
 
 boot();
 })();
-console.info('LR Astrology build v2026.12.28-2 admin — visitor support button (red/green) and reply');
+console.info('LR Astrology build v2026.12.28-3 admin — delete visitor button');
 </script>
 
 <div id="splash" aria-hidden="true">

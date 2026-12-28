@@ -8562,6 +8562,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  p.tob = pad(hh) + ':' + pad(mm);
  p.place = place;
  profSave(p);
+ visitorPushProfile();
 
  const msg = document.getElementById('profSaveMsg');
  if (msg) { msg.style.color = '#1f6f43'; msg.textContent = 'Saved - your profilethese details are safe in.'; }
@@ -8574,6 +8575,27 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  setTimeout(function () { profPrefillJatakam(); }, 200);
  }
 
+ /* the admin app reads the name from the worker, so send it there too */
+ function visitorPushProfile() {
+ try {
+ const base = (typeof callUrlBase === 'function') ? callUrlBase() : '';
+ if (!base) return;
+ const p = profLoad() || {};
+ const body = {};
+ if (p.name) body.name = String(p.name);
+ if (p.dob && p.tob && p.place) {
+ body.birth = { dob: p.dob, tob: p.tob, place: p.place, country: p.country || '', countryCode: p.countryCode || 'IN',
+ lat: p.lat || '', lon: p.lon || '', tz: p.tz || '' };
+ }
+ if (!body.name && !body.birth) return;
+ fetch(base + '/visitor/profile', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify(body)
+ }).catch(function () { });
+ } catch (e) { }
+ }
+
  function profSaveName() {
  const p = profLoad();
  if (!p) return;
@@ -8581,6 +8603,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (!n) { alert('Enter name.'); return; }
  p.name = n;
  profSave(p);
+ visitorPushProfile();
  profRender();
  }
  function profQuickRecharge(amt) {
@@ -8846,7 +8869,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
  }).catch(function () { });
  }
- try { if (!ASTROLOGERS.length) fetchRegistryFromWorker(); } catch (e) { }
+ try { if (!astroFromRegistry()) fetchRegistryFromWorker(); } catch (e) { }
  try { fetchWorkerStatus(); } catch (e) { }
  setInterval(function () {
  try {
@@ -11414,7 +11437,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         const avatar = prof.photo ? '<div class="pp-avatar" style="overflow:hidden;"><img src="' + prof.photo + '" alt="" style="width:100%;height:100%;object-fit:cover;"></div>' : '<div class="pp-avatar">👤</div>';
         let html = '<div class="pp-user">' +
             avatar +
-            '<div><div class="pp-uname">' + ppEsc(name) + '</div><div class="pp-umob">' + ppEsc(mob) + '</div></div>' +
+            '<div><div class="pp-uname">' + ppEsc(name) + '</div><div class="pp-umob">' + ppEsc(mob) + '</div>' +
+            (prof.vid ? '<div class="pp-umob" style="font-weight:800;color:#b3221f;">ID: ' + ppEsc(prof.vid) + '</div>' : '') + '</div>' +
             '<button type="button" class="pp-edit" onclick="ppProfileView()">View</button>' +
             '</div><div class="pp-list">' +
             rows.map(function (r) {
@@ -11429,6 +11453,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     function ppProfileView() {
         ppView = 'profile'; ppTitleSet('My Profile');
         const p = (typeof profLoad === 'function') ? (profLoad() || {}) : {};
+        if (!p.vid && !window.__vidTried && typeof window.lrlRefresh === 'function') {
+            window.__vidTried = true;
+            try { window.lrlRefresh(); } catch (e) { }
+            setTimeout(function () { try { if (ppView === 'profile') ppProfileView(); } catch (e) { } }, 1500);
+        }
         const b = (typeof astroState !== 'undefined' && astroState.birth) ? astroState.birth : {};
         const row = function (label, value) {
             return '<div class="pp-row" style="cursor:default;"><span>' + label + '</span>' +
@@ -11442,6 +11471,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
             '<div><div class="pp-uname">' + ppEsc(p.name || 'సందర్శకుడు') + '</div>' +
             '<div class="pp-umob">' + (p.mobile ? '+91 ' + p.mobile : 'Mobile not set') + '</div></div></div>';
         html += '<div class="pp-list">' +
+            row('విజిటర్ ఐడి', p.vid || '') +
             row('పూర్తి పేరు', p.name || b.name) +
             row('మొబైల్ నంబర్', p.mobile ? ('+91 ' + p.mobile) : '') +
             row('పుట్టిన తేదీ', p.dob || b.dob) +
@@ -12188,7 +12218,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         });
     });
 })();
-console.info('LR Jyothishkulu build v2026.12.28-2 visitor — support messages reach the admin app');
+console.info('LR Jyothishkulu build v2026.12.28-3 visitor — visitor ID shown in profile');
 </script>
 
 <script>
