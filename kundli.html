@@ -156,7 +156,7 @@
   .dsh table{width:100%; border-collapse:collapse; font-size:.73rem; margin:4px 0 6px}
   .dsh th,.dsh td{padding:5px 6px; text-align:left; border-bottom:1px solid #f0e8d6}
   .dsh th{color:#8a7a5e; font-weight:700; font-size:.68rem}
-  .dsh td.num{white-space:nowrap; color:#4a5568}
+  .dsh td.num{white-space:nowrap; color:#4a5568; text-align:right}
   .now>summary{background:transparent}
   .now>summary .nm{color:#7a2a1e; font-weight:900}
   .now>summary .nm::after{content:" ● నడుస్తోంది"; color:#0f766e; font-size:.66rem; font-weight:700}
@@ -260,6 +260,15 @@
   .sb>summary .dt{margin-left:auto; font-size:.71rem; color:#6b7280}
   .sb-body{padding:0 12px 12px}
   .sb .pp-chart{box-shadow:none; border:1px solid #f0e8d6; margin-bottom:8px}
+  /* kundali charts run right up to the page edges */
+  .sb.kundali-sb{margin-left:-14px; margin-right:-14px; border-radius:0}
+  .sb.kundali-sb .sb-body{padding:0}
+  .sb.kundali-sb .pp-chart{border:0; border-radius:0; padding:0; margin:0 0 10px;
+    box-shadow:none}
+  .sb.kundali-sb .pp-chart-title,
+  .sb.kundali-sb .pp-style-tabs,
+  .sb.kundali-sb .pp-legend{margin-left:12px; margin-right:12px}
+  .sb.kundali-sb .kundali-svg{max-width:none; border-radius:0; box-shadow:none}
   .sb-tbl{width:100%; border-collapse:collapse; font-size:.7rem}
   .sb-tbl th,.sb-tbl td{padding:4px 3px; border-bottom:1px solid #f0e8d6; text-align:left}
   .sb-tbl th{color:#8a7a5e; font-weight:700; font-size:.64rem}
@@ -277,6 +286,7 @@
     .lr-topbar,.lr-brand,.pp-form,footer,.pp-actions,.no-print{display:none!important}
     body{background:#fff}
     .pp-page{max-width:none; padding:0}
+    .sb.kundali-sb{margin-left:0; margin-right:0}
     .pp-user,.pp-list,.pp-chart,.dsh{box-shadow:none; border:1px solid #ddd}
     details:not([open])>summary~*{display:none}
   }
@@ -368,7 +378,7 @@ POB : Godavari Khani, Telangana, India"></textarea>
 </div>
 
 <footer>
-  LR Astrology · జన్మ కుండలి · <span id="stamp">v8.5 · 2026-12-19</span><br>
+  LR Astrology · జన్మ కుండలి · <span id="stamp">v9.0 · 2026-12-27</span><br>
   గణనలు నిరయన (లహిరి అయనాంశ) ఆధారంగా.
 </footer>
 
@@ -1753,34 +1763,39 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     h += dline('SD', ch.sookshma.lord, ch.sookshma.start, ch.sookshma.end);
     h += '</div>';
 
-    // 4. Lagna kundli
-    h += '<details class="sb"><summary><span class="nm">కుండలిలు (లగ్న &amp; నవాంశ)</span>' +
-      '<span class="dt">తెరవండి</span></summary><div class="sb-body">';
+    // 4. Lagna (rasi) kundli — open by default
+    h += '<details class="sb kundali-sb" open><summary><span class="nm">లగ్న కుండలి (రాశి)</span>' +
+      '<span class="dt">మూయండి</span></summary><div class="sb-body">';
     h += '<div class="pp-chart"><div class="pp-chart-title">లగ్న కుండలి</div>' + tabs('rasi') +
       '<div id="rasiChart"></div>' +
       '<div class="pp-legend">లగ్నం: <b>' + A.RASHI[asc.rashi] + '</b> | రాశి: <b>' +
       A.RASHI[moon.rashi] + '</b> | (va) = వక్రి</div></div>';
+    h += '</div></details>';
 
-    // 5. navamsa
+    // 5. navamsa kundli — closed by default
+    h += '<details class="sb kundali-sb"><summary><span class="nm">నవాంశ కుండలి (D9)</span>' +
+      '<span class="dt">తెరవండి</span></summary><div class="sb-body">';
     h += '<div class="pp-chart"><div class="pp-chart-title">నవాంశ కుండలి (D9)</div>' +
       '<div id="navChart"></div>' +
       '<div class="pp-legend">నవాంశ లగ్నం: <b>' + A.RASHI[asc.navamsa] + '</b> | (va) = వక్రి</div></div>';
     h += '</div></details>';
 
     // 6. planet positions
+    var ascNk = A.nakshatraOf(asc.lon);
     var trows = [];
     trows.push('<tr><td><b>లగ్నం</b></td><td>' + A.RASHI[asc.rashi] + '</td><td class="num">' +
-      asc.dms.text + '</td><td>—</td><td>' + A.RASHI[asc.navamsa] + '</td><td>1</td></tr>');
+      asc.dms.text + '</td><td>' + A.NAKSHATRA[ascNk.idx] + '/' + ascNk.pada + '</td><td>' +
+      A.DASHA[ascNk.idx % 9].name + '</td><td>' + A.RASHI[asc.navamsa] + '</td><td>1</td></tr>');
     ORDER.forEach(function (b) {
       var p = chart.planets[b];
       trows.push('<tr><td>' + CHART_NAME[b] + (p.retrograde ? ' (va)' : '') + '</td><td>' +
         A.RASHI[p.rashi] + '</td><td class="num">' + p.dms.text + '</td><td>' +
-        p.nakshatraName + '/' + p.pada + '</td><td>' + A.RASHI[p.navamsa] + '</td><td>' +
-        p.house + '</td></tr>');
+        p.nakshatraName + '/' + p.pada + '</td><td>' + p.nakLord + '</td><td>' +
+        A.RASHI[p.navamsa] + '</td><td>' + p.house + '</td></tr>');
     });
     h += '<div class="pp-sub tech" style="margin:14px 2px 8px;">గ్రహ స్థితి</div>';
     h += '<div class="dsh tech"><table><thead><tr><th>గ్రహం</th><th>రాశి</th><th>డిగ్రీ</th>' +
-      '<th>నక్షత్రం/పాదం</th><th>నవాంశ</th><th>భావం</th></tr></thead><tbody>' +
+      '<th>నక్షత్రం/పాదం</th><th>అధిపతి</th><th>నవాంశ</th><th>భావం</th></tr></thead><tbody>' +
       trows.join('') + '</tbody></table></div>';
 
     // ---- planet strength (%) + graha drishti
@@ -1847,28 +1862,26 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
       var open = nowMs >= md.start.getTime() && nowMs < md.end.getTime();
       h += '<details' + (open ? ' class="now" open' : '') + '><summary>' +
         '<span class="nm">' + md.name + ' మహాదశ' + (md.partial ? ' (జన్మ బాకీ)' : '') + '</span>' +
-        '<span class="dt">' + fmtShort(md.start.getTime()) + ' → ' + fmtShort(md.end.getTime()) +
+        '<span class="dt">' + fmtShort(md.start.getTime()) +
         '</span></summary><div class="in">';
       md.subs.forEach(function (ad) {
         var open2 = nowMs >= ad.start.getTime() && nowMs < ad.end.getTime();
         h += '<details' + (open2 ? ' class="now" open' : '') + '><summary>' +
           '<span class="nm">' + md.name + ' – ' + ad.name + '</span>' +
-          '<span class="dt">' + fmtShort(ad.start.getTime()) + ' → ' + fmtShort(ad.end.getTime()) +
+          '<span class="dt">' + fmtShort(ad.start.getTime()) +
           '</span></summary><div class="in"><table><tbody>';
         ad.subs.forEach(function (pd) {
           var running = nowMs >= pd.start.getTime() && nowMs < pd.end.getTime();
-          h += '<tr><td>' + ad.name + ' – ' + pd.name + '</td><td class="num">' +
-            fmtShort(pd.start.getTime()) + '</td><td class="num">' +
-            fmtShort(pd.end.getTime()) + '</td></tr>';
+          h += '<tr><td>' + md.name + ' – ' + ad.name + ' – ' + pd.name +
+            '</td><td class="num">' + fmtShort(pd.start.getTime()) + '</td></tr>';
           // sookshma rows, listed only under the running pratyantar
           if (running && pd.subs) {
             pd.subs.forEach(function (sd) {
               var sdNow = nowMs >= sd.start.getTime() && nowMs < sd.end.getTime();
               h += '<tr class="sd-row' + (sdNow ? ' sd-now' : '') + '">' +
-                '<td>' + pd.name + ' – ' + sd.name +
+                '<td>' + md.name + ' – ' + ad.name + ' – ' + pd.name + ' – ' + sd.name +
                 (sdNow ? ' <span class="dot">● ప్రస్తుతం</span>' : '') +
-                '</td><td class="num">' + fmtShort(sd.start.getTime()) + '</td>' +
-                '<td class="num">' + fmtShort(sd.end.getTime()) + '</td></tr>';
+                '</td><td class="num">' + fmtShort(sd.start.getTime()) + '</td></tr>';
             });
           }
         });
