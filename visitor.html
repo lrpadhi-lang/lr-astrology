@@ -10210,6 +10210,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
  }
  function endChatSession() {
+ /* during a call the ✕ just returns to the call screen — the call keeps running */
+ if (callId) { closeChat(); return; }
  stopChatCharging();
  if (chatIdx >= 0 && (chatMinutes > 0 || chatCharged > 0)) finishSession('chat', chatIdx);
  closeChat();
@@ -10631,7 +10633,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  const _cr = document.getElementById('chatReading'); if (_cr) { _cr.style.display = 'none'; _cr.innerHTML = ''; }
  clearInterval(chatPollTimer);
  chatPollTimer = null;
- chatSessionId = '';
+ if (!callId) chatSessionId = '';
  if (typeof stopChatCharging === 'function') stopChatCharging();
  const m = document.getElementById('chatModal');
  if (m) m.classList.remove('open');
@@ -11035,6 +11037,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  callCharged = a.fee;
  }
  if (typeof startAgoraCall === 'function') startAgoraCall(a, idx);
+ openCallChat(a, idx);
  clearInterval(callTimer);
  callTimer = setInterval(function () {
  callSeconds++;
@@ -11066,10 +11069,39 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }, 60000);
  }
 
+ /* the astrologer accepted the call — open the same WhatsApp page the astrologer has,
+    so both can type to each other during the call (chatId = callId) */
+ function openCallChat(a, idx) {
+ if (!a || !callId) return;
+ chatIdx = idx;
+ chatSessionId = callId;
+ chatLastAt = 0;
+ chatMinutes = 0; chatCharged = 0; chatFreeLeft = 0;
+ chatPaid[idx] = true;
+ const nameEl = document.getElementById('chatName');
+ const avEl = document.getElementById('chatAvatar');
+ if (nameEl) nameEl.textContent = a.name;
+ if (avEl) avEl.textContent = a.name.trim().charAt(0);
+ renderChatBody();
+ chatPollStart();
+ document.getElementById('chatModal').classList.add('open');
+ document.body.style.overflow = 'hidden';
+ startChatClock();
+ }
+
  function endCall() {
+ const wasCallId = callId;
  if (callId) {
  callPost('/call/end', { callId: callId, by: 'visitor', seconds: callSeconds });
  callId = '';
+ }
+ if (wasCallId) {
+ /* close the WhatsApp page that was opened for this call */
+ chatSessionId = '';
+ clearInterval(chatPollTimer); chatPollTimer = null;
+ clearInterval(chatClockTimer); chatClockTimer = null;
+ const cm = document.getElementById('chatModal');
+ if (cm) cm.classList.remove('open');
  }
  clearInterval(callPollTimer);
  callPollTimer = null;
