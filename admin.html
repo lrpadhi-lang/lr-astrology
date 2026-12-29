@@ -749,7 +749,8 @@ function renderAstro(){
 
   var html = '<div class="row" style="margin-bottom:10px">'
     + '<h1 class="grow" style="margin:0">Astrologers</h1>' + roleChip('astro')
-    + '<button class="btn sm" data-act="add">+ Add</button></div>';
+    + '<button class="btn sm" data-act="add">+ జ్యోతిష్కుడు</button>'
+    + '<button class="btn sm ghost" data-act="addexpert">+ నిపుణుడు</button></div>';
 
   html += '<div class="card ' + (last ? 'pub' : '') + '" style="padding:12px">'
     + '<div class="muted" style="font-size:14px">' + (last
@@ -773,8 +774,12 @@ function renderAstro(){
         +       '<span class="chip ' + (a.active ? 'green' : '') + '">' + (a.active ? 'Active' : 'Inactive') + '</span>'
         +       ((pres[a.id] && pres[a.id].online) ? '<span class="chip green">Logged in</span>' : '<span class="chip">Not logged in</span>')
         +     '</div>'
-        +     '<div class="muted" style="font-size:14px;margin-top:4px">' + esc(a.languages.join(' · '))
-        +       ' · ' + rupee(a.fee) + '/min · ' + a.commission + '% commission</div>'
+        +     '<div class="muted" style="font-size:14px;margin-top:4px">' + (kindOf(a) === 'expert' ? 'నిపుణుడు' : 'జ్యోతిష్కుడు')
+        +       ' · ' + esc(a.languages.join(' · '))
+        +       ' · ' + (kindOf(a) === 'expert'
+                    ? ('1 గంట ' + rupee(a.fee1h || 504) + ' · 3 గంటలు ' + rupee(a.fee3h || 1008))
+                    : (rupee(a.fee) + '/min'))
+        +       ' · ' + a.commission + '% commission</div>'
         +     (a.mobile ? '<div class="muted" style="font-size:14px">' + esc(a.mobile) + '</div>' : '')
         +   '</div>'
         + '</div>'
@@ -811,25 +816,59 @@ var SPEC_LIST = [
   'ఇతర (Other)'
 ];
 
-function editSheet(id){
+var LANG_LIST = ['తెలుగు', 'English', 'హిందీ', 'తమిళం', 'కన్నడ', 'ఒడియా', 'మరాఠీ', 'గుజరాతీ', 'బెంగాలీ'];
+var FEE_LIST = [9, 18, 27, 54, 81, 108];
+var EXP_LIST = [5, 10, 15, 20, 25, 30];
+var COMM_LIST = [30, 40];
+
+function kindOf(a){ return (a && a.kind === 'expert') ? 'expert' : 'astro'; }
+
+function editSheet(id, kind){
   var a = id ? byId(id) : null;
   var isNew = !a;
-  var langs = a ? a.languages.join(', ') : 'Telugu';
-  var commission = getSettings().defaultCommission || DEFAULT_COMMISSION;
+  var k = kind || kindOf(a);
+  var langs = a && a.languages && a.languages.length ? a.languages[0] : 'తెలుగు';
+  var commission = (a && a.commission) || getSettings().defaultCommission || DEFAULT_COMMISSION;
+  var expVal = a ? Number(a.exp) || 0 : 10;
+  var feeVal = a ? Number(a.fee) || 0 : 18;
+
+  function opt(list, cur, suffix){
+    var out = '';
+    var found = false;
+    list.forEach(function(v){
+      var sel = (String(v) === String(cur)) ? ' selected' : '';
+      if(sel) found = true;
+      out += '<option value="' + v + '"' + sel + '>' + v + (suffix || '') + '</option>';
+    });
+    if(!found && cur !== '' && cur != null){
+      out = '<option value="' + esc(String(cur)) + '" selected>' + esc(String(cur)) + (suffix || '') + '</option>' + out;
+    }
+    return out;
+  }
 
   overlay.innerHTML = '<div class="sheet">'
-    + '<h2>' + (isNew ? 'Add an astrologer' : 'Edit details') + '</h2>'
+    + '<h2>' + (isNew ? 'Add a jyotish / expert' : 'Edit details') + '</h2>'
     + (isNew ? '<div class="muted">Publish after assigning an ID.</div>' : '')
+    + '<label class="f">Type</label>'
+    + '<div class="btn-row" style="margin-bottom:10px">'
+    +   '<button type="button" class="btn ' + (k === 'astro' ? '' : 'ghost') + '" data-kind="astro">జ్యోతిష్కులు</button>'
+    +   '<button type="button" class="btn ' + (k === 'expert' ? '' : 'ghost') + '" data-kind="expert">నిపుణులు</button>'
+    + '</div>'
     + '<label class="f" for="e-name">Name</label>'
     + '<input class="i" id="e-name" value="' + esc(a ? a.name : '') + '">'
     + '<label class="f" for="e-mobile">Mobile number</label>'
     + '<input class="i" id="e-mobile" type="tel" inputmode="numeric" maxlength="10" value="' + esc(a ? (a.mobile||'') : '') + '">'
-    + '<label class="f" for="e-langs">Languages (comma separated)</label>'
-    + '<input class="i" id="e-langs" value="' + esc(langs) + '">'
-    + '<label class="f" for="e-fee">Fee per minute (₹)</label>'
-    + '<input class="i" id="e-fee" type="number" inputmode="numeric" min="50" step="50" value="' + (a ? a.fee : 500) + '">'
+    + '<label class="f" for="e-langs">Language</label>'
+    + '<select class="i" id="e-langs">' + opt(LANG_LIST, langs) + '</select>'
+    + (k === 'expert'
+        ? '<label class="f" for="e-fee1">1 hour (₹)</label>'
+          + '<input class="i" id="e-fee1" type="number" inputmode="numeric" value="' + (a && a.fee1h ? a.fee1h : 504) + '">'
+          + '<label class="f" for="e-fee3">3 hours (₹)</label>'
+          + '<input class="i" id="e-fee3" type="number" inputmode="numeric" value="' + (a && a.fee3h ? a.fee3h : 1008) + '">'
+        : '<label class="f" for="e-fee">Fee per minute (₹)</label>'
+          + '<select class="i" id="e-fee">' + opt(FEE_LIST, feeVal) + '</select>')
     + '<label class="f" for="e-exp">Experience (years)</label>'
-    + '<input class="i" id="e-exp" type="number" inputmode="numeric" min="0" value="' + (a ? a.exp : 10) + '">'
+    + '<select class="i" id="e-exp">' + opt(EXP_LIST, expVal) + '</select>'
     + '<label class="f" for="e-spec">Specialisation</label>'
     + '<select class="i" id="e-spec">' + SPEC_LIST.map(function(sp){
         var cur = a ? String(a.spec || '') : '';
@@ -839,7 +878,7 @@ function editSheet(id){
       + ((a && a.spec && SPEC_LIST.indexOf(a.spec) === -1) ? '<option value="' + esc(a.spec) + '" selected>' + esc(a.spec) + '</option>' : '')
       + '</select>'
     + '<label class="f" for="e-comm">Commission (%)</label>'
-    + '<input class="i" id="e-comm" type="number" inputmode="numeric" min="0" max="90" value="' + (a ? a.commission : commission) + '">'
+    + '<select class="i" id="e-comm">' + opt(COMM_LIST, commission, '%') + '</select>'
     + '<label class="f" for="e-active">Status</label>'
     + '<select class="i" id="e-active">'
     +   '<option value="1"' + (a && a.active ? ' selected' : '') + '>Active (receives calls)</option>'
@@ -847,12 +886,13 @@ function editSheet(id){
     + '</select>'
     + '<div class="btn-row">'
     +   '<button class="btn ghost" data-close="1">Cancel</button>'
-    +   '<button class="btn block" id="e-save" data-newid="' + (isNew ? '1' : '0') + '">Save</button>'
+    +   '<button class="btn block" id="e-save" data-newid="' + (isNew ? '1' : '0') + '" data-kind="' + k + '">Save</button>'
     + '</div>'
     + (isNew ? '' : '<div class="btn-row" style="margin-top:6px"><button class="btn sm kum block" data-del="' + esc(a.id) + '">Delete</button></div>')
     + '</div>';
   overlay.classList.add('on');
   S.editing = id || null;
+  S.editKind = k;
 }
 
 /* =====================================================================
@@ -934,7 +974,7 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],#supSend') : null;
+    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],#supSend,[data-kind]') : null;
   if(!el) return;
 
   if(el.id === 'lockBtn'){
@@ -1111,6 +1151,10 @@ document.addEventListener('click', function(ev){
     render(); return;
   }
 
+  if(el.hasAttribute('data-kind') && el.tagName === 'BUTTON' && el.hasAttribute('data-kind') && !el.id){
+    editSheet(S.editing, el.getAttribute('data-kind'));
+    return;
+  }
   if(el.hasAttribute('data-del')){
     var did = el.getAttribute('data-del');
     setRegistry(registry().filter(function(x){ return x.id !== did; })); pushRegistry();
@@ -1120,15 +1164,23 @@ document.addEventListener('click', function(ev){
 
   if(el.id === 'e-save'){
     var isNew = el.getAttribute('data-newid') === '1';
+    var kind = el.getAttribute('data-kind') || 'astro';
     var name = ((document.getElementById('e-name')||{}).value || '').trim();
     var mobile = ((document.getElementById('e-mobile')||{}).value || '').replace(/\D/g,'');
-    var langs = ((document.getElementById('e-langs')||{}).value || '').split(',')
-                  .map(function(x){ return x.trim(); }).filter(Boolean);
-    var fee = Number((document.getElementById('e-fee')||{}).value) || 500;
+    var langVal = ((document.getElementById('e-langs')||{}).value || '').trim();
+    var langs = langVal ? [langVal] : ['తెలుగు'];
     var exp = Number((document.getElementById('e-exp')||{}).value) || 0;
     var spec = ((document.getElementById('e-spec')||{}).value || '').trim();
     var comm = Number((document.getElementById('e-comm')||{}).value);
     var active = (document.getElementById('e-active')||{}).value === '1';
+    var fee = 0, fee1h = 0, fee3h = 0;
+    if(kind === 'expert'){
+      fee1h = Number((document.getElementById('e-fee1')||{}).value) || 504;
+      fee3h = Number((document.getElementById('e-fee3')||{}).value) || 1008;
+      fee = 0;
+    } else {
+      fee = Number((document.getElementById('e-fee')||{}).value) || 18;
+    }
 
     if(name.length < 3){ toast('Enter a name'); return; }
     if(mobile && !/^[6-9]\d{9}$/.test(mobile)){ toast('Enter a valid mobile number'); return; }
@@ -1139,8 +1191,10 @@ document.addEventListener('click', function(ev){
       var newId = nextFreeId();
       list.push({
         id: newId, name: name, mobile: mobile,
-        languages: langs.length ? langs : ['Telugu'],
-        fee: fee, exp: exp, spec: spec || 'Horoscope',
+        kind: kind,
+        languages: langs,
+        fee: fee, fee1h: fee1h, fee3h: fee3h,
+        exp: exp, spec: spec || 'Horoscope',
         commission: comm, active: active, assigned: true, publishedAt: null,
         joinedAt: new Date().toISOString()
       });
@@ -1149,8 +1203,10 @@ document.addEventListener('click', function(ev){
         if(a.id !== S.editing) return a;
         return Object.assign({}, a, {
           name: name, mobile: mobile,
+          kind: kind,
           languages: langs.length ? langs : a.languages,
-          fee: fee, exp: exp, spec: spec || a.spec,
+          fee: fee, fee1h: fee1h, fee3h: fee3h,
+          exp: exp, spec: spec || a.spec,
           commission: comm, active: active, publishedAt: null
         });
       });
@@ -1164,7 +1220,8 @@ document.addEventListener('click', function(ev){
   }
 
   var act = el.getAttribute('data-act');
-  if(act === 'add'){ editSheet(null); return; }
+  if(act === 'add'){ editSheet(null, 'astro'); return; }
+  if(act === 'addexpert'){ editSheet(null, 'expert'); return; }
   if(act === 'publish'){
     var reg2 = registry();
     var unassigned = reg2.filter(function(a){ return !a.assigned; });

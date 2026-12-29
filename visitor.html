@@ -4503,7 +4503,7 @@ POB : Godavari Khani, Telangana, India"></textarea>
    <button type="button" class="lrt-tab active" data-tab="home" onclick="lrtTab('home')">హోమ్</button>
    <button type="button" class="lrt-tab" data-tab="chat" onclick="lrtTab('chat')">చాట్</button>
    <button type="button" class="lrt-tab" data-tab="call" onclick="lrtTab('call')">కాల్</button>
-   <button type="button" class="lrt-tab" data-tab="see" onclick="lrtTab('see')">పరిశీలన</button>
+   <button type="button" class="lrt-tab" data-tab="see" onclick="lrtTab('see')">నిపుణులు</button>
  </div>
 
  <div class="lrt-ai-card" id="lrtAiCard">
@@ -8843,6 +8843,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  return {
  id: a.id || ('r' + i),
  name: a.name || 'జ్యోతిష్కుడు',
+ kind: (a.kind === 'expert') ? 'expert' : 'astro',
+ fee1h: Number(a.fee1h) || 504,
+ fee3h: Number(a.fee3h) || 1008,
  langs: clean.length ? clean : ['తెలుగు'],
  exp: Number(a.exp) || 0,
  spec: a.spec || 'Vedic astrology',
@@ -9522,12 +9525,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  if (!grid) return;
  const term = String(astroQuery || '').trim().toLowerCase();
  let list = ASTROLOGERS.filter(function (a) {
- if (a.ai && (window.__lrtMode === 'chat' || window.__lrtMode === 'call')) return false;   /* AI జ్యోతిష్యుడు చాట్ / కాల్ జాబితాలలో ఉండకూడదు */
+ if (a.ai) return false;   /* AI కార్డు హోమ్‌లో ఉంది, జాబితాలలో ఉండకూడదు */
+ if (window.__lrtMode === 'see') { if (a.kind !== 'expert') return false; }
+ else { if (a.kind === 'expert') return false; }
  if (astroPick !== 'all' && ASTROLOGERS.indexOf(a) !== Number(astroPick)) return false;
  if (astroOnlyFav && !isFav(ASTROLOGERS.indexOf(a))) return false;
  if (astroFilter !== 'all' && a.langs.indexOf(astroFilter) === -1) return false;
  if (!a.online) return false;   /* ఆన్‌లైన్‌లో ఉన్నవారు మాత్రమే కనిపిస్తారు */
- if (!inPriceBand(a.fee, astroPrice)) return false;
+ if (a.kind !== 'expert' && !inPriceBand(a.fee, astroPrice)) return false;
  if (term) {
  const hay = (a.name + ' ' + a.langs.join(' ') + ' ' + a.spec).toLowerCase();
  if (hay.indexOf(term) === -1) return false;
@@ -9567,7 +9572,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
    '<div class="ac2-langs">' + a.langs.join(', ') + '</div>' +
    '<div class="ac2-exp">Exp- ' + a.exp + ' Years</div>' +
    '<div class="ac2-price">' + (a.ai ? 'ఉచితం <span>₹0/min</span>'
-       : '₹ ' + a.fee + '<span> /min</span>') + '</div>' +
+       : (a.kind === 'expert'
+           ? '₹ ' + (a.fee1h || 504) + '<span> / 1 గంట</span><br>₹ ' + (a.fee3h || 1008) + '<span> / 3 గంటలు</span>'
+           : '₹ ' + a.fee + '<span> /min</span>')) + '</div>' +
  '</div>' +
  '<div class="ac2-act">' +
    (window.__lrtMode === 'call'
