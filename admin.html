@@ -239,7 +239,7 @@ var SECTIONS = [
   {id:'home',   role:'CEO',        n:'Summary',      desc:'Totals, commission income'},
   {id:'astro',  role:'Manager',    n:'Astrologers',  desc:'Names, IDs, fee, commission'},
   {id:'tx',     role:'Accountant', n:'Transactions', desc:'Customer and astrologer ledgers'},
-  {id:'orders', role:'Employee',   n:'Orders',       desc:'Every call, commission, status'}
+  {id:'visitors', role:'Employee', n:'Visitors',     desc:'Visitor list, messages, transactions'}
 ];
 function sectionById(id){ return SECTIONS.filter(function(s){return s.id===id;})[0] || null; }
 function sectionName(id){ var x = sectionById(id); return x ? x.n : id; }
@@ -353,13 +353,77 @@ function renderVisitors(){
         +   '</button>'
         +   '<button class="btn sm" data-credit="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">₹ డబ్బు జోడించు</button>'
         + '</div>'
-        + '<div class="row" style="gap:8px;margin-top:6px;justify-content:flex-end">'
-        +   '<button class="btn sm ghost" data-vdel="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">తొలగించు</button>'
+        + '<div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">'
+        +   '<button class="btn sm ghost" data-vtx="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">లావాదేవీలు</button>'
+        +   '<button class="btn sm ghost" data-vchat="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">చాటింగ్ హిస్టరీ</button>'
+        +   '<button class="btn sm ghost" style="margin-left:auto" data-vdel="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">తొలగించు</button>'
         + '</div></div>';
     }).join('');
     html += '</div>';
   }
   el.innerHTML = html;
+}
+
+function openVisitorTx(mobile, name){
+  overlay.innerHTML = '<div class="sheet">'
+    + '<div class="row"><h1 class="grow" style="margin:0;font-size:22px">' + esc(name || mobile) + '</h1>'
+    + '<button class="btn sm ghost" data-close="1">Close</button></div>'
+    + '<div class="muted" style="font-size:14px;margin-bottom:10px">లావాదేవీలు · ' + esc(mobile) + '</div>'
+    + '<div id="vtxBox"><p class="muted" style="margin:0">Loading…</p></div>'
+    + '</div>';
+  overlay.classList.add('on');
+  authFetch('/visitor/txns?mobile=' + encodeURIComponent(mobile))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var box = document.getElementById('vtxBox');
+      if(!box) return;
+      if(!d){ box.innerHTML = '<p class="muted" style="margin:0">లావాదేవీలు తీసుకురాలేకపోయాం.</p>'; return; }
+      var html = '<div class="panel"><div class="muted" style="font-size:14px">ప్రస్తుత బ్యాలెన్స్</div>'
+        + '<div class="big-num">' + rupee(Number(d.balance) || 0) + '</div></div>';
+      var log = d.log || [];
+      if(!log.length){
+        html += '<div class="card"><p class="muted" style="margin:0">ఇంకా లావాదేవీలు లేవు.</p></div>';
+      } else {
+        html += '<div class="card">' + log.map(function(x){
+          var pos = (Number(x.delta) || 0) > 0;
+          return '<div class="stat"><span class="k">' + (pos ? 'క్రెడిట్' : 'డెబిట్') + '<br>'
+            + '<span style="font-size:13px;opacity:.8">' + esc(fmtDT(x.at)) + '</span></span>'
+            + '<span class="v" style="color:' + (pos ? 'var(--green)' : 'var(--kumkum)') + '">'
+            + (pos ? '+' : '−') + rupee(Math.abs(Number(x.delta) || 0)) + '</span></div>';
+        }).join('') + '</div>';
+      }
+      box.innerHTML = html;
+    })
+    .catch(function(){ var box = document.getElementById('vtxBox'); if(box) box.innerHTML = '<p class="muted" style="margin:0">సర్వర్‌కు కనెక్ట్ కాలేదు.</p>'; });
+}
+
+function openVisitorChats(mobile, name){
+  overlay.innerHTML = '<div class="sheet">'
+    + '<div class="row"><h1 class="grow" style="margin:0;font-size:22px">' + esc(name || mobile) + '</h1>'
+    + '<button class="btn sm ghost" data-close="1">Close</button></div>'
+    + '<div class="muted" style="font-size:14px;margin-bottom:10px">చాటింగ్ హిస్టరీ · చివరి వారం · ' + esc(mobile) + '</div>'
+    + '<div id="vchatBox"><p class="muted" style="margin:0">Loading…</p></div>'
+    + '</div>';
+  overlay.classList.add('on');
+  authFetch('/visitor/chats?mobile=' + encodeURIComponent(mobile))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var box = document.getElementById('vchatBox');
+      if(!box) return;
+      var chats = (d && d.chats) || [];
+      if(!chats.length){ box.innerHTML = '<p class="muted" style="margin:0">చివరి వారంలో చాట్ చరిత్ర లేదు.</p>'; return; }
+      box.innerHTML = chats.map(function(c){
+        return '<div class="card" style="margin:0 0 8px"><div class="muted" style="font-size:12px">' + esc(c.chatId) + '</div>'
+          + (c.messages || []).map(function(m){
+              var t = new Date(m.at);
+              var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+              return '<div style="font-size:14px;margin-top:4px"><b>' + (m.from === 'astro' ? 'జ్యోతిష్కుడు' : 'విజిటర్') + ':</b> '
+                + esc(m.text) + ' <span class="muted" style="font-size:12px">' + hh + '</span></div>';
+            }).join('')
+          + '</div>';
+      }).join('');
+    })
+    .catch(function(){ var box = document.getElementById('vchatBox'); if(box) box.innerHTML = '<p class="muted" style="margin:0">సర్వర్‌కు కనెక్ట్ కాలేదు.</p>'; });
 }
 
 function openSupport(id, name){
@@ -370,6 +434,7 @@ function openSupport(id, name){
     + '<div id="supThread" class="sup-thread"><p class="muted" style="margin:0">Loading…</p></div>'
     + '<textarea class="i" id="supReply" rows="3" placeholder="రిప్లై రాయండి…" style="margin-top:10px"></textarea>'
     + '<div class="btn-row"><button class="btn block green" id="supSend" data-sup-id="' + esc(id) + '">రిప్లై పంపండి</button></div>'
+    + '<div class="btn-row"><button class="btn block ghost" id="supClose" data-sup-id="' + esc(id) + '">ఫిర్యాదు క్లోజ్ చేయండి</button></div>'
     + '</div>';
   overlay.classList.add('on');
   loadSupportThread(id);
@@ -517,7 +582,7 @@ var TABS = [
   {id:'astro',    n:'Astrologers'},
   {id:'tx',       n:'Transactions'},
   {id:'orders',   n:'Orders'},
-  {id:'visitors', n:'Visitors', ownerOnly: true}
+  {id:'visitors', n:'Visitors'}
 ];
 
 var toastTimer = null;
@@ -553,7 +618,7 @@ function render(){
 
   if(!S.unlocked){ renderGate(); }
   else {
-    if(S.sections.indexOf(S.screen) < 0 && !(S.role === 'owner' && S.screen === 'visitors')){
+    if(S.sections.indexOf(S.screen) < 0 && S.role !== 'owner'){
       S.screen = S.sections[0] || 'home';
     }
     renderHome(); renderAstro(); renderTx(); renderOrders(); renderVisitors();
@@ -641,68 +706,24 @@ function totals(){
 
 function renderHome(){
   var el = document.getElementById('scr-home');
-  var s = totals();
-  var last = getSettings().publishedAt;
-
-  var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Summary</h1>'
+  var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Departments</h1>'
     + roleChip('home') + '</div>';
 
-  html += '<div class="panel"><div class="muted" style="font-size:14px">Total commission earned</div>'
-    + '<div class="big-num">' + rupee(s.commission) + '</div>'
-    + '<div class="muted" style="margin-top:6px;font-size:14px">Completed calls ' + s.done
-    + ' · billed ' + rupee(s.spend) + '</div></div>';
-
-  html += '<div class="grid2">'
-    + '<div class="mini"><div class="lab">Astrologers</div><div class="num">' + s.astros + '</div></div>'
-    + '<div class="mini"><div class="lab">Online</div><div class="num">' + s.online + '</div></div>'
-    + '<div class="mini"><div class="lab">IDs assigned</div><div class="num">' + s.assigned + '/' + s.astros + '</div></div>'
-    + '<div class="mini"><div class="lab">Consult requests</div><div class="num">' + s.consults + '</div></div>'
-    + '</div>';
-
-  html += '<div class="card"><h3>Ledger summary</h3>'
-    + '<div class="stat"><span class="k">Customers recharged</span><span class="v" style="color:var(--green)">' + rupee(s.custCredit) + '</span></div>'
-    + '<div class="stat"><span class="k">Customers spent</span><span class="v" style="color:var(--kumkum)">' + rupee(s.custDebit) + '</span></div>'
-    + '<div class="stat"><span class="k">Credited to astrologers</span><span class="v">' + rupee(s.astroCredit) + '</span></div>'
-    + '</div>';
-
-  html += '<div class="card ' + (last ? 'pub' : '') + '">'
-    + '<h3>' + (last ? 'Published' : 'Not published yet') + '</h3>'
-    + '<p class="muted" style="margin:0">' + (last
-        ? 'Last sent to the astrologer app on ' + fmtDT(last) + '.'
-        : 'Assign an ID, then tap Publish — only then do the names and IDs reach the astrologer app.') + '</p>'
-    + '</div>';
-
-  var cs = getSettings();
-  html += '<div class="card"><h3>Call setup</h3>'
-    + '<p class="muted" style="margin:0 0 10px">Voice calls run on Agora. Both apps read these two values from here.</p>'
-    + '<label class="f">Agora App ID</label>'
-    + '<input class="i" id="cs-appid" type="text" placeholder="32 characters" value="' + esc(cs.agoraId || '7f4dc900a68d4b769cf31d7f664a6678') + '">'
-    + '<label class="f">Call worker URL</label>'
-    + '<input class="i" id="cs-callurl" type="text" placeholder="https://lr-call.workers.dev" value="' + esc(cs.callUrl || 'https://lr-call.lrpadhi.workers.dev') + '">'
-    + '<div class="btn-row" style="margin-top:10px"><button class="btn block green" data-act="savecall">Save call setup</button></div>'
-    + '<p class="muted" style="margin:8px 0 0;font-size:13px">The App ID is public. Keep the Agora certificate in the worker only.</p>'
-    + '</div>';
-
-  if(S.role === 'owner'){
-    var filled = SECTIONS.filter(function(sec){ return managerFor(sec.id); }).length;
-    html += '<h2 style="margin-top:18px">Departments</h2>'
-      + '<div class="card"><div class="muted" style="font-size:14px;margin-bottom:6px">'
-      + filled + ' of ' + SECTIONS.length + ' departments have a person. '
-      + 'CEO, Manager, Accountant, Employee — one department each.</div>';
-    html += SECTIONS.map(function(sec){
-      var m = managerFor(sec.id);
-      return '<div class="stat"><span class="k">'
-        + '<b style="color:var(--sand)">' + esc(sec.role) + ' · ' + esc(sec.n) + '</b><br>'
-        + '<span style="font-size:13px">' + esc(sec.desc) + '</span><br>'
-        + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
-        + (m ? esc(m.name) : 'Vacant') + '</span></span>'
-        + '<button class="btn sm ghost" data-mgr="' + sec.id + '">'
-        + (m ? 'Change' : 'Assign') + '</button></div>';
-    }).join('');
-    html += '</div>';
-  }
-
-  html += '<div class="btn-row"><button class="btn block" data-tab="astro">Manage astrologers</button></div>';
+  var filled = SECTIONS.filter(function(sec){ return managerFor(sec.id); }).length;
+  html += '<div class="card"><div class="muted" style="font-size:14px;margin-bottom:6px">'
+    + filled + ' of ' + SECTIONS.length + ' departments have a person. '
+    + 'CEO, Manager, Accountant, Employee — one department each.</div>';
+  html += SECTIONS.map(function(sec){
+    var m = managerFor(sec.id);
+    return '<div class="stat"><span class="k">'
+      + '<b style="color:var(--sand)">' + esc(sec.role) + ' · ' + esc(sec.n) + '</b><br>'
+      + '<span style="font-size:13px">' + esc(sec.desc) + '</span><br>'
+      + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
+      + (m ? esc(m.name) : 'Vacant') + '</span></span>'
+      + (S.role === 'owner' ? '<button class="btn sm ghost" data-mgr="' + sec.id + '">' + (m ? 'Change' : 'Assign') + '</button>' : '')
+      + '</div>';
+  }).join('');
+  html += '</div>';
   el.innerHTML = html;
 }
 
@@ -974,7 +995,7 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],#supSend,[data-kind]') : null;
+    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
   if(!el) return;
 
   if(el.id === 'lockBtn'){
@@ -1001,6 +1022,20 @@ document.addEventListener('click', function(ev){
       .catch(function(){ el.disabled = false; toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
     return;
   }
+  if(el.hasAttribute('data-vtx')){ openVisitorTx(el.getAttribute('data-vtx'), el.getAttribute('data-name') || ''); return; }
+  if(el.hasAttribute('data-vchat')){ openVisitorChats(el.getAttribute('data-vchat'), el.getAttribute('data-name') || ''); return; }
+  if(el.id === 'supClose'){
+    var cid = el.getAttribute('data-sup-id');
+    el.disabled = true;
+    authFetch('/support/close', { method:'POST', body: JSON.stringify({ id: cid }) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        el.disabled = false;
+        if(d && d.ok){ toast('ఫిర్యాదు క్లోజ్ చేశాం'); loadSupportThread(cid); S.visitors = null; loadVisitors(); }
+        else toast('క్లోజ్ చేయలేకపోయాం');
+      }).catch(function(){ el.disabled = false; toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+    return;
+  }
   if(el.hasAttribute('data-support')){
     openSupport(el.getAttribute('data-support'), el.getAttribute('data-name') || '');
     return;
@@ -1017,7 +1052,15 @@ document.addEventListener('click', function(ev){
         el.disabled = false;
         if(x.s !== 200){ toast((x.d && x.d.error) || 'పంపలేకపోయాం'); return; }
         if(ta) ta.value = '';
-        toast('రిప్లై పంపాం — బటన్ ఇప్పుడు ఆకుపచ్చ');
+        var refundWord = /(refund|రిఫండ్|రీఫండ్|రిఫండు)/i.test(txt);
+        if(refundWord){
+          /* refund mentioned → send the complaint to the Manager department */
+          authFetch('/support/escalate', { method:'POST', body: JSON.stringify({ id: sid, dept: 'manager', text: txt }) })
+            .then(function(){ toast('రిఫండ్ విషయం — మేనేజర్ విభాగానికి పంపాం'); S.visitors = null; loadVisitors(); })
+            .catch(function(){ });
+        } else {
+          toast('రిప్లై పంపాం — బటన్ ఇప్పుడు ఆకుపచ్చ');
+        }
         loadSupportThread(sid);
         S.visitors = null; loadVisitors();
       })
