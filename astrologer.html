@@ -42,6 +42,11 @@ h1,h2,h3{font-weight:700;color:var(--sand);margin:0 0 10px;line-height:1.35}
 h1{font-size:23px} h2{font-size:20px} h3{font-size:18px}
 .muted{color:var(--sand2);font-size:15px}
 
+.odet{display:flex;flex-direction:column;gap:3px;font-size:14px;margin-top:6px}
+.od-row{display:flex;gap:8px;align-items:baseline}
+.od-k{flex:0 0 78px;color:var(--sand2)}
+.od-c{flex:0 0 8px;color:var(--sand2)}
+.od-v{flex:1 1 auto;color:var(--sand);word-break:break-word}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
   padding:13px 20px;background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);
   color:var(--sand);font-size:18px;font-weight:700;text-decoration:none}
@@ -1108,6 +1113,7 @@ window.fetch = function(input, init){
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
 function rupee(n){ return '₹' + Number(Math.round(n||0)).toLocaleString('en-IN'); }
+function rupeeDec(n){ var v = Math.round((Number(n)||0)*10)/10; return '₹' + (Math.abs(v - Math.round(v)) < 0.001 ? Math.round(v) : v.toFixed(1)); }
 function fmtDate(d){ var p=function(x){return (x<10?'0':'')+x;}; return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear(); }
 function fmtDT(iso){ var d=new Date(iso); return fmtDate(d)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function mmss(s){ s=Math.max(0,Math.floor(s)); return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2); }
@@ -1315,32 +1321,81 @@ function orderRow(o){
 /* =========================================================
    orders / wallet / notifs / profile
    ========================================================= */
+var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmtDobLong(dob, tob){
+  var m = String(dob || '').match(/^(\d{4})[\-\/.](\d{1,2})[\-\/.](\d{1,2})/);
+  if(!m) return String(dob || '');
+  var mo = parseInt(m[2], 10) - 1;
+  if(mo < 0 || mo > 11) return String(dob || '');
+  return ('0' + m[3]).slice(-2) + '-' + MON_EN[mo] + '-' + m[1] + (tob ? ', ' + fmtTob12(tob) : '');
+}
+function fmtTob12(tob){
+  var m = String(tob || '').match(/^(\d{1,2})[:.](\d{1,2})/);
+  if(!m) return String(tob || '');
+  var h = parseInt(m[1], 10), mi = ('0' + m[2]).slice(-2);
+  var ap = h >= 12 ? 'PM' : 'AM', hh = h % 12; if(hh === 0) hh = 12;
+  return ('0' + hh).slice(-2) + ':' + mi + ' ' + ap;
+}
+function fmtDayShort(ms){
+  var d = new Date(ms);
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return ('0' + d.getDate()).slice(-2) + ' ' + MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2) + ', ' + fmtClock12(ms);
+}
+function fmtClock12(ms){
+  var d = new Date(ms);
+  var h = d.getHours(), mi = ('0' + d.getMinutes()).slice(-2);
+  var ap = h >= 12 ? 'PM' : 'AM', hh = h % 12; if(hh === 0) hh = 12;
+  return ('0' + hh).slice(-2) + ':' + mi + ' ' + ap;
+}
+
+/* క్లైంట్ పంపే మొదటి సందేశం — పండితుడు అంగీకరించాక */
+function clientIntroText(cust){
+  cust = cust || {};
+  var who = (S.astro && S.astro.name) ? S.astro.name : 'Pandit';
+  var lines = ['Hi ' + who + ',', 'Below are my details:'];
+  lines.push('Name: ' + (cust.name || ''));
+  if(cust.gender) lines.push('Gender: ' + cust.gender);
+  if(cust.dob) lines.push('DOB: ' + fmtDobLong(cust.dob, ''));
+  if(cust.tob) lines.push('TOB: ' + fmtTob12(cust.tob));
+  if(cust.place) lines.push('POB: ' + cust.place);
+  return lines.join('\n');
+}
+
+/* ప్రాసెస్‌లో ఉన్న సెషన్ (కాల్ / చాట్) — ఆర్డర్ల పేజీలో ఇన్ ప్రాసెస్ గా కనిపిస్తుంది */
+function setActiveSession(o){
+  S.active = o ? Object.assign({ startAt: Date.now() }, o) : null;
+  try { save(); } catch(e){}
+}
+function clearActiveSession(){
+  if(S.active){ S.active = null; try { save(); } catch(e){} }
+}
+
 function renderOrders(){
   var el = document.getElementById('scr-orders');
   var tab = (S.orderTab === 'call') ? 'call' : 'chat';
   var tabs = [['chat','చాట్'],['call','కాల్']];
-  var period = S.orderPeriod || 'all';
-  var ptab = [['all','అన్నీ'],['today','నేడు'],['upcoming','రాబోయేవి'],['old','పాతవి']];
 
   var html = '<div class="row" style="gap:8px;margin-bottom:10px">'
     + tabs.map(function(t){
         return '<button class="btn sm ' + (tab===t[0]?'':'ghost') + '" style="flex:1 1 0" data-ordertab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
-  html += '<div class="row" style="gap:6px;margin-bottom:10px">'
-    + ptab.map(function(t){
-        return '<button class="btn sm ' + (period===t[0]?'':'ghost') + '" style="flex:1 1 0" data-orderperiod="' + t[0] + '">' + t[1] + '</button>';
-      }).join('') + '</div>';
 
-  var now = new Date();
-  var todayKey = dayKey(now);
-  var all = myOrders().filter(function(o){
-    var d = new Date(o.start);
-    if(period === 'today') return dayKey(d) === todayKey;
-    if(period === 'upcoming') return d.getTime() > Date.now();
-    if(period === 'old') return dayKey(d) !== todayKey && d.getTime() < Date.now();
-    return true;
-  });
-  var list = all.filter(function(o){
+  /* ఇన్ ప్రాసెస్ — కాల్ లేదా చాట్ ఇప్పుడు నడుస్తోంది */
+  var act = S.active;
+  if(act && act.type === tab){
+    var secs = Math.max(0, Math.floor((Date.now() - (act.startAt || Date.now())) / 1000));
+    html += '<div class="card" style="border:2px solid var(--green)">'
+      + '<button type="button" data-reopen="1" style="all:unset;display:block;width:100%;cursor:pointer">'
+      + '<div class="row" style="align-items:center">'
+      +   '<span class="chip green">ఇన్ ప్రాసెస్</span>'
+      +   '<span class="grow" style="text-align:right;font-weight:800">⏱ ' + mmss(secs) + '</span>'
+      + '</div>'
+      + '<div style="font-weight:700;color:var(--sand);font-size:17px;margin-top:6px">' + esc(act.name || 'కస్టమర్') + '</div>'
+      + '<div class="muted" style="font-size:13px">తట్టండి — వాట్సాప్ పేజీ తెరుచుకుంటుంది</div>'
+      + '</button></div>';
+  }
+
+  var list = myOrders().filter(function(o){
     if(tab === 'call') return o.type === 'call';
     if(tab === 'chat') return o.type === 'chat';
     return false;
@@ -1353,27 +1408,30 @@ function renderOrders(){
       var cust = (o.customerName || (CUSTOMERS.filter(function(x){return x.id===o.customerId;})[0]||{}).name || 'కస్టమర్');
       var cd = o.customer || {};
       var mins = Math.max(1, Math.round((Number(o.seconds) || 0) / 60));
-      var det = [];
-      if(cd.gender) det.push('లింగం: ' + esc(cd.gender));
-      if(cd.dob || o.dob) det.push('జన్మ తేదీ: ' + esc(cd.dob || o.dob));
-      if(cd.tob || o.tob) det.push('సమయం: ' + esc(cd.tob || o.tob));
-      if(cd.place || o.place) det.push('స్థలం: ' + esc(cd.place || o.place));
-      if(cd.mobile || o.mobile) det.push('📞 ' + esc(cd.mobile || o.mobile));
+      var st = new Date(o.start);
+      var endMs = st.getTime() + (Number(o.seconds) || 0) * 1000;
+      var durTxt = mins + ' minutes (' + fmtClock12(st.getTime()) + '-' + fmtClock12(endMs) + ')';
+      var cid = cd.id || o.customerId || '';
+      var prior = myOrders().filter(function(x){
+        return (x.customerName === o.customerName) && x.id !== o.id && new Date(x.start).getTime() <= st.getTime();
+      }).length;
+      function row(k, v){
+        return '<div class="od-row"><span class="od-k">' + k + '</span><span class="od-c">:</span>'
+          + '<span class="od-v">' + v + '</span></div>';
+      }
       return '<div style="padding:10px 0;border-bottom:1px dashed rgba(233,209,168,.9)">'
-        + '<div class="row" style="align-items:center">'
-        +   '<b class="grow" style="color:var(--sand);font-size:17px">' + esc(cust) + '</b>'
-        +   '<span style="font-weight:800">' + rupee(o.astrologerShare) + '</span>'
-        + '</div>'
-        + '<div class="muted" style="font-size:13.5px">' + esc(fmtDT(o.start)) + '</div>'
-        + '<div style="font-size:14px;margin-top:4px">'
-        +   '<div>నిడివి : ' + mins + ' నిమిషాలు</div>'
-        +   '<div>రేటు : ' + rupee(S.astro && S.astro.fee ? S.astro.fee : 0) + '/min</div>'
-        +   (det.length ? '<div>' + det.join(' · ') + '</div>' : '')
-        + '</div>'
-        + '<div class="row" style="gap:8px;margin-top:8px;align-items:center">'
+        + '<div class="row" style="gap:8px;align-items:center">'
+        +   '<span class="chip">' + (prior ? 'Repeat' : 'New') + '</span>'
         +   statusChip(o.status)
-        +   '<span style="font-size:13px" class="muted">మొత్తం ' + rupee(o.amount) + '</span>'
-        +   (o.mobile || cd.mobile ? '<button class="btn sm ghost" style="margin-left:auto" data-remedy="' + esc(cd.mobile || o.mobile) + '">రెమెడీ సూచించండి</button>' : '')
+        +   '<span class="grow" style="text-align:right;font-weight:800;font-size:17px">' + rupeeDec(o.amount) + '</span>'
+        + '</div>'
+        + '<div class="muted" style="font-size:13px;margin-top:2px">' + esc(fmtDayShort(st.getTime())) + '</div>'
+        + '<div class="odet">'
+        +   row('Name', '<b>' + esc(cust) + '</b>' + (cid ? ' <span class="muted" style="font-weight:400">(' + esc(cid) + ')</span>' : ''))
+        +   (cd.dob || o.dob ? row('DOB', esc(fmtDobLong(cd.dob || o.dob, cd.tob || o.tob))) : '')
+        +   row('Duration', esc(durTxt))
+        +   row('Rate', rupeeDec(S.astro && S.astro.fee ? S.astro.fee : 0) + '/min')
+        +   (cd.place || o.place ? row('POB', esc(cd.place || o.place)) : '')
         + '</div>'
         + '</div>';
     }).join('') + '</div>';
@@ -2110,10 +2168,18 @@ window.toggleWaDetails = toggleWaDetails;
 window.collapseWaDetails = collapseWaDetails;
 
 var chatCustMobile = '';
+var chatCustObj = null, chatIntroSent = false;
 function openChatPanel(id, name, channel, cust){
   chatId = id; chatName = name; chatMsgCount = 0;
   cust = cust || {};
   chatCustMobile = cust.mobile || '';
+  chatCustObj = cust;
+  chatIntroSent = false;
+  /* ఇన్ ప్రాసెస్: కాల్ కొనసాగుతోందా, లేదా చాట్ సెషన్ */
+  setActiveSession({
+    type: (S.call && S.call.connected) ? 'call' : 'chat',
+    chatId: id, channel: channel || '', name: name || 'కస్టమర్', cust: cust
+  });
   var sub = [cust.mobile ? esc(cust.mobile) : '', cust.dob ? ('జ. ' + esc(cust.dob)) : '',
              cust.tob ? ('స. ' + esc(cust.tob)) : '', cust.place ? esc(cust.place) : '']
             .filter(Boolean).join(' · ');
@@ -2197,6 +2263,15 @@ function chatLoad(){
     .then(function(d){
       if(!d || !d.messages) return;
       chatMsgCount = (d.messages || []).length;
+      /* మొదటి సందేశం క్లైంట్ నుంచి — అతని వివరాలతో */
+      if(chatMsgCount === 0 && !chatIntroSent && chatId){
+        chatIntroSent = true;
+        fetch(callBase() + '/chat/send', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ chatId: chatId, from: 'me', text: clientIntroText(chatCustObj) })
+        }).then(chatLoad).catch(function(){});
+        return;
+      }
       var box = document.getElementById('chatList');
       if(!box) return;
       box.innerHTML = d.messages.map(function(m){
@@ -2261,12 +2336,14 @@ function logChatOrder(customerName, msgCount){
 function closeChatPanel(){
   clearInterval(chatTimer); chatTimer = null;
   clearInterval(waClockTimer); waClockTimer = null;
-  if(chatId && chatMsgCount > 0){
+  if(chatId && chatMsgCount > 0 && !(S.call && S.call.connected)){
     try { logChatOrder(chatName, chatMsgCount); } catch(e){}
   }
   chatId = ''; chatName = ''; chatMsgCount = 0;
   if(S.call && S.call.connected){ showCallScreen(); return; }
+  clearActiveSession();
   overlay.classList.remove('on'); overlay.innerHTML = '';
+  render();
 }
 
 function showIncoming(req){
@@ -2333,6 +2410,7 @@ function showCallScreen(){
     + '<div class="timer" id="call-timer" style="margin-top:22px">' + mmss(S.call.seconds || 0) + '</div>'
     + '<div style="color:var(--wheat);font-size:14px;margin-top:4px">'+rupee(S.astro.fee)+' / నిమిషం</div>'
     + '<div class="callbtns">'
+    +   '<button class="cbtn" id="btn-callback" aria-label="ఆర్డర్లకు">← ఆర్డర్లు</button>'
     +   '<button class="cbtn mute" id="btn-mute">మ్యూట్</button>'
     +   '<button class="cbtn" id="btn-callvideo">వీడియో</button>'
     +   '<button class="cbtn" id="btn-callchat">చాట్</button>'
@@ -2373,6 +2451,7 @@ function finishCall(status){
   callId = ''; callChannel = '';
   leaveAgora();
   S.call = null;
+  clearActiveSession();
   clearInterval(callTimer); callTimer = null;
   clearTimeout(ringTimeout);
   ringStop();
@@ -2422,7 +2501,7 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],[data-reopen],#btn-callback,#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
@@ -2453,6 +2532,18 @@ document.addEventListener('click', function(ev){
       body: JSON.stringify({ chatId: 'live:' + ((S.astro && S.astro.id) || ''), from: 'astro', text: lm }) })
       .then(function(){ var i = document.getElementById('liveMsg'); if(i) i.value = ''; toast('పంపాం'); })
       .catch(function(){ toast('పంపలేకపోయాం'); });
+    return;
+  }
+  if(el.hasAttribute('data-reopen')){
+    var a = S.active;
+    if(a && a.chatId){ openChatPanel(a.chatId, a.name || 'కస్టమర్', a.channel || '', a.cust || {}); }
+    return;
+  }
+  if(el.id === 'btn-callback'){
+    /* కాల్ నడుస్తూనే ఉంటుంది — ఆర్డర్ల పేజీలో ఇన్ ప్రాసెస్ కనిపిస్తుంది */
+    overlay.classList.remove('on'); overlay.innerHTML = '';
+    S.screen = 'orders'; S.orderTab = (S.active && S.active.type === 'chat') ? 'chat' : 'call';
+    render();
     return;
   }
   if(el.id === 'btn-chatsend'){ chatSend(); return; }
