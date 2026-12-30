@@ -3467,7 +3467,12 @@
  width: 100% !important; max-width: 100% !important; height: 100vh !important;
  border-radius: 0 !important; display: flex !important; flex-direction: column !important;
  }
- #chatModal .chat-body { flex: 1 1 auto !important; overflow-y: auto !important; }
+ .chat-call-ctl{display:flex;gap:8px;padding:8px 10px;background:#f0f0f0;border-bottom:1px solid #e2dccd}
+.chat-call-ctl .cc-btn{flex:1 1 0;border:0;border-radius:999px;padding:8px 10px;font-size:13.5px;font-weight:800;
+  background:#075e54;color:#fff;cursor:pointer}
+.chat-call-ctl .cc-btn.off{background:#b0a58f;color:#fff}
+.chat-call-ctl .cc-btn.end{background:#b3221f}
+#chatModal .chat-body { flex: 1 1 auto !important; overflow-y: auto !important; }
  #chatModal .chat-input-row { flex: 0 0 auto !important; }
 .wa-topright{display:flex;align-items:center;gap:6px;margin-left:auto}
 .wa-clock{font-size:12.5px;font-weight:800;background:rgba(255,255,255,.18);color:#fff;padding:4px 8px;border-radius:999px;white-space:nowrap}
@@ -10349,6 +10354,31 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  dialAndWait('chat', idx, chatSessionId);
  }
 
+ let callMuted = false, callSpeakerOn = true;
+ function renderChatCallCtl() {
+ const el = document.getElementById('chatCallCtl');
+ if (!el) return;
+ el.style.display = 'flex';
+ if (callId) {
+ el.innerHTML =
+ '<button type="button" class="cc-btn' + (callSpeakerOn ? '' : ' off') + '" onclick="toggleCallSpeaker()">🔊 స్పీకర్</button>' +
+ '<button type="button" class="cc-btn' + (callMuted ? ' off' : '') + '" onclick="toggleCallMute()">🎙 మ్యూట్</button>' +
+ '<button type="button" class="cc-btn end" onclick="endCall()">📴 కాల్ కట్</button>';
+ } else {
+ el.innerHTML = '<button type="button" class="cc-btn end" onclick="endChatSession()">✂ చాట్ కట్</button>';
+ }
+ }
+ window.toggleCallMute = function () {
+ callMuted = !callMuted;
+ if (typeof window.__lrCallMute === 'function') window.__lrCallMute(callMuted);
+ renderChatCallCtl();
+ };
+ window.toggleCallSpeaker = function () {
+ callSpeakerOn = !callSpeakerOn;
+ if (typeof window.__lrCallSpeaker === 'function') window.__lrCallSpeaker(callSpeakerOn);
+ renderChatCallCtl();
+ };
+
  function openChatPage(idx) {
  chatIdx = idx;
  const a = ASTROLOGERS[idx];
@@ -10378,6 +10408,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  renderChatBody();
  document.getElementById('chatModal').classList.add('open');
  document.body.style.overflow = 'hidden';
+ renderChatCallCtl();
  startChatClock();
  }
 
@@ -11137,6 +11168,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  chatPollStart();
  document.getElementById('chatModal').classList.add('open');
  document.body.style.overflow = 'hidden';
+ callMuted = false; callSpeakerOn = true;
+ renderChatCallCtl();
  startChatClock();
  }
 
@@ -12361,6 +12394,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  </div>
  </div>
  <div id="chatReading" class="wa-reading" style="display:none"></div>
+ <div id="chatCallCtl" class="chat-call-ctl" style="display:none"></div>
  <div class="chat-body" id="chatBody"></div>
  <div class="chat-input-row" id="chatInputRow" style="display: none;">
  <textarea id="chatInput" rows="1" placeholder="Write a message..."
@@ -12697,6 +12731,20 @@ console.info('LR Jyothishkulu build v2026.12.28-3 visitor — visitor ID shown i
     activeCallId = '';
     activeChannel = '';
   }
+
+  /* కాల్‌లో మ్యూట్ / స్పీకర్ */
+  window.__lrCallMute = function(on){
+    try { if(rtcMic) rtcMic.setEnabled(!on); } catch(e){}
+    return !!on;
+  };
+  window.__lrCallSpeaker = function(on){
+    try {
+      if(rtcClient && rtcClient.remoteUsers){
+        rtcClient.remoteUsers.forEach(function(u){ if(u.audioTrack) u.audioTrack.setVolume(on ? 100 : 0); });
+      }
+    } catch(e){}
+    return !!on;
+  };
 
   window.startVisitorChat = function(astrologerId, astrologerName, fee){
     clearInterval(chatTimer);

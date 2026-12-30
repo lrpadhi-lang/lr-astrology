@@ -3368,23 +3368,32 @@ function jkRender(chart){
         h += '<details' + (open2 ? ' class="now" open' : '') + '><summary>' +
           '<span class="nm">' + md.name + ' – ' + ad.name + '</span>' +
           '<span class="dt">' + jkFmtShort(ad.start.getTime()) +
-          '</span></summary><div class="in"><table><tbody>';
+          '</span></summary><div class="in">';
+        var pdRows = '', runBlock = '';
         ad.subs.forEach(function (pd) {
           var running = nowMs >= pd.start.getTime() && nowMs < pd.end.getTime();
-          h += '<tr><td>' + md.name + ' – ' + ad.name + ' – ' + pd.name +
-            '</td><td class="num">' + jkFmtShort(pd.start.getTime()) + '</td></tr>';
-          // sookshma rows, listed only under the running pratyantar
           if (running && pd.subs) {
+            /* నడుస్తున్న ప్రత్యంతర దశ కూడా మిగిలిన దశల్లాగే డ్రాప్‌డౌన్ */
+            runBlock = '<details class="now" open><summary>' +
+              '<span class="nm">' + md.name + ' – ' + ad.name + ' – ' + pd.name + '</span>' +
+              '<span class="dt">' + jkFmtShort(pd.start.getTime()) + '</span></summary>' +
+              '<div class="in"><table><tbody>';
             pd.subs.forEach(function (sd) {
               var sdNow = nowMs >= sd.start.getTime() && nowMs < sd.end.getTime();
-              h += '<tr class="sd-row' + (sdNow ? ' sd-now' : '') + '">' +
+              runBlock += '<tr class="sd-row' + (sdNow ? ' sd-now' : '') + '">' +
                 '<td>' + md.name + ' – ' + ad.name + ' – ' + pd.name + ' – ' + sd.name +
                 (sdNow ? ' <span class="dot">● ప్రస్తుతం</span>' : '') +
                 '</td><td class="num">' + jkFmtShort(sd.start.getTime()) + '</td></tr>';
             });
+            runBlock += '</tbody></table></div></details>';
+          } else {
+            pdRows += '<tr><td>' + md.name + ' – ' + ad.name + ' – ' + pd.name +
+              '</td><td class="num">' + jkFmtShort(pd.start.getTime()) + '</td></tr>';
           }
         });
-        h += '</tbody></table></div></details>';
+        if (pdRows) h += '<table><tbody>' + pdRows + '</tbody></table>';
+        h += runBlock;
+        h += '</div></details>';
       });
       h += '</div></details>';
     });
@@ -3404,7 +3413,7 @@ function openKundliPage(cust, name){
   overlay.innerHTML = '<div class="jk-page">'
     + '<div class="jk-head">'
     +   '<button type="button" class="jk-back" id="btn-jkback">←</button>'
-    +   '<div><div class="jk-t">' + esc(nm) + '</div><div class="jk-s">నా జాతకం · కుండలి</div></div>'
+    +   '<div><div class="jk-t">' + esc(nm) + ' జాతకం</div><div class="jk-s">కుండలి · జాతక వివరాలు</div></div>'
     + '</div>'
     + '<div class="jk-body" id="jkBody"></div>'
     + '</div>';
@@ -3514,7 +3523,7 @@ function openChatPanel(id, name, channel, cust){
     +   '<button class="wa-x" id="btn-chatclose" aria-label="Close">✕</button>'
     + '</div>'
     + '<div class="wa-menu" id="waJatMenu">'
-    +   '<button type="button" data-jkmenu="full">నా జాతకం (కుండలి)</button>'
+    +   '<button type="button" data-jkmenu="full">' + esc(name || 'క్లయింట్') + ' జాతకం</button>'
     +   '<button type="button" data-jkmenu="det">జాతకం వివరాలు</button>'
     +   '<button type="button" data-jkmenu="sum">సారాంశం చూపు / దాచు</button>'
     + '</div>'
@@ -3629,12 +3638,16 @@ function logChatOrder(customerName, msgCount){
   const amount = mins * (Number(S.astro.fee) || 0);
   const commission = Math.round(amount * ((Number(S.astro.commission) || 30) / 100));
   const share = amount - commission;
+  var cc1 = chatCustObj || {};
   S.orders.push({
     id: 'ch_' + Date.now(),
-    customerId: 'v_' + Date.now(),
-    customerName: customerName || 'కస్టమర్',
-    mobile: chatCustMobile || '',
-    customer: { name: customerName || '', mobile: chatCustMobile || '' },
+    customerId: cc1.id || ('v_' + Date.now()),
+    customerName: customerName || cc1.name || 'కస్టమర్',
+    mobile: chatCustMobile || cc1.mobile || '',
+    customer: {
+      id: cc1.id || '', name: customerName || cc1.name || '', mobile: chatCustMobile || cc1.mobile || '',
+      gender: cc1.gender || '', dob: cc1.dob || '', tob: cc1.tob || '', place: cc1.place || ''
+    },
     astrologerId: S.astro.id,
     type: 'chat',
     start: new Date().toISOString(),
@@ -3718,8 +3731,17 @@ var callTimer = null, callStartAt = 0;
 function showCallScreen(){
   if(!S.call) return;
   var cc = S.call.customer || {};
+  var callNm = (cc.name || 'క్లయింట్');
   overlay.innerHTML = '<div class="full"><div class="callscr">'
-    + '<div style="font-size:15px;color:var(--wheat)">కాల్‌లో ఉంది</div>'
+    + '<div class="row" style="align-items:center;width:100%">'
+    +   '<div class="grow" style="font-size:15px;color:var(--wheat)">కాల్‌లో ఉంది</div>'
+    +   '<button type="button" class="wa-readbtn" id="btn-calljat">' + esc(callNm) + ' జాతకం ▾</button>'
+    + '</div>'
+    + '<div class="wa-menu" id="callJatMenu" style="top:52px;right:12px">'
+    +   '<button type="button" data-calljk="full">' + esc(callNm) + ' జాతకం</button>'
+    +   '<button type="button" data-calljk="det">జాతకం వివరాలు</button>'
+    +   '<button type="button" data-calljk="sum">సారాంశం</button>'
+    + '</div>'
     + (cc.dob || cc.tob || cc.place
         ? '<div style="color:var(--wheat);font-size:13px;margin-top:6px;text-align:center;line-height:1.5">'
           + [cc.dob ? ('జ. ' + esc(cc.dob)) : '', cc.tob ? ('స. ' + esc(cc.tob)) : '', cc.place ? esc(cc.place) : '']
@@ -3735,6 +3757,7 @@ function showCallScreen(){
     + '<div style="color:var(--wheat);font-size:14px;margin-top:4px">'+rupee(S.astro.fee)+' / నిమిషం</div>'
     + '<div class="callbtns">'
     +   '<button class="cbtn" id="btn-callback" aria-label="ఆర్డర్లకు">← ఆర్డర్లు</button>'
+    +   '<button class="cbtn' + (S.call.speaker === false ? '' : ' on') + '" id="btn-speaker">స్పీకర్</button>'
     +   '<button class="cbtn mute" id="btn-mute">మ్యూట్</button>'
     +   '<button class="cbtn" id="btn-callvideo">వీడియో</button>'
     +   '<button class="cbtn" id="btn-callchat">చాట్</button>'
@@ -3825,7 +3848,7 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('.pp-style-tab,[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],[data-reopen],[data-jkmenu],[data-kundli],[data-cassist],[data-copytext],#btn-jkback,#btn-callback,#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
+  var el = ev.target.closest ? ev.target.closest('.pp-style-tab,[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],[data-reopen],[data-jkmenu],[data-calljk],[data-kundli],[data-cassist],[data-copytext],#btn-jkback,#btn-callback,#btn-calljat,#btn-speaker,#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
@@ -3926,6 +3949,34 @@ document.addEventListener('click', function(ev){
   if(el.id === 'btn-accept'){ acceptCall(); return; }
   if(el.id === 'btn-reject'){ finishCall('cancelled'); return; }
   if(el.id === 'btn-end'){ finishCall('done'); return; }
+  if(el.id === 'btn-calljat'){
+    var cm1 = document.getElementById('callJatMenu');
+    if(cm1) cm1.classList.toggle('on');
+    return;
+  }
+  if(el.hasAttribute('data-calljk')){
+    var cw = el.getAttribute('data-calljk');
+    var cm2 = document.getElementById('callJatMenu');
+    if(cm2) cm2.classList.remove('on');
+    var ccj = (S.call && S.call.customer) ? S.call.customer : {};
+    if(cw === 'full'){ openKundliPage(ccj, (ccj.name || 'క్లయింట్')); return; }
+    if(cw === 'det'){ showCallScreen(); return; }
+    if(cw === 'sum'){ showCallScreen(); return; }
+    return;
+  }
+  if(el.id === 'btn-speaker'){
+    if(!S.call) return;
+    S.call.speaker = (S.call.speaker === false);
+    el.classList.toggle('on', S.call.speaker !== false);
+    try {
+      if(agoraClient && agoraClient.remoteUsers){
+        agoraClient.remoteUsers.forEach(function(u){
+          if(u.audioTrack) u.audioTrack.setVolume(S.call.speaker === false ? 0 : 100);
+        });
+      }
+    } catch(e){}
+    return;
+  }
   if(el.id === 'btn-mute'){
     if(!S.call) return;
     S.call.muted = !S.call.muted;
