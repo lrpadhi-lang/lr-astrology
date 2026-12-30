@@ -46,15 +46,15 @@ h1{font-size:23px} h2{font-size:20px} h3{font-size:18px}
 .muted{color:var(--sand2);font-size:15px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
-  padding:9px 18px;min-height:40px;background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);
-  color:var(--sand);font-size:15.5px;font-weight:700;text-decoration:none;
+  padding:6px 16px;min-height:34px;background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);
+  color:var(--sand);font-size:14.5px;font-weight:700;text-decoration:none;
   transition:background .25s ease,transform .12s ease}
 .btn:active{background:linear-gradient(90deg,var(--wheat) 0%,var(--cream) 100%)}
 .btn.block{display:flex;width:100%}
 .btn.dark{background:linear-gradient(90deg,var(--sand2) 0%,var(--sand) 100%);color:var(--cream)}
 .btn.kum{background:linear-gradient(90deg,var(--kumkum) 0%,#8f1a17 100%);color:var(--cream)}
 .btn.green{background:linear-gradient(90deg,#2a8b57 0%,var(--green) 100%);color:var(--cream)}
-.btn.sm{padding:9px 18px;min-height:40px;font-size:15.5px;border-radius:999px}
+.btn.sm{padding:6px 16px;min-height:34px;font-size:14.5px;border-radius:999px}
 .btn.ghost{background:var(--tint);color:var(--sand)}
 .btn-row{display:flex;gap:10px;margin-top:14px}
 .btn-row .btn{flex:1 1 0}
@@ -237,8 +237,8 @@ var SEED = [
 
 /* the four departments — one role holds each one */
 var SECTIONS = [
-  {id:'home',   role:'CEO',        n:'Summary',      desc:'Totals, commission income'},
-  {id:'astro',  role:'Manager',    n:'Astrologers',  desc:'Names, IDs, fee, commission'},
+  {id:'astro',  role:'CEO',        n:'Astrologers',  desc:'Department list, astrologer list, IDs, fee, commission'},
+  {id:'home',   role:'Manager',    n:'Summary',      desc:'Totals, commission income'},
   {id:'tx',     role:'Accountant', n:'Transactions', desc:'Customer and astrologer ledgers'},
   {id:'visitors', role:'Employee', n:'Visitors',     desc:'Visitor list, messages, transactions'}
 ];
@@ -391,8 +391,20 @@ function openVisitorTx(mobile, name){
       } else {
         html += '<div class="card">' + log.map(function(x){
           var pos = (Number(x.delta) || 0) > 0;
+          var det = [];
+          if(x.note) det.push(esc(x.note));
+          if(x.gateway) det.push(esc(x.gateway));
+          if(x.paymentId) det.push('Payment ID: ' + esc(x.paymentId));
+          if(x.utr) det.push('UTR: ' + esc(x.utr));
+          if(x.astrologerName) det.push(esc(x.astrologerName));
+          if(Number(x.seconds) > 0){
+            var sc = Number(x.seconds);
+            det.push('సమయం: ' + Math.floor(sc / 60) + ' ని ' + (sc % 60) + ' సె');
+          }
           return '<div class="stat"><span class="k">' + (pos ? 'క్రెడిట్' : 'డెబిట్') + '<br>'
-            + '<span style="font-size:13px;opacity:.8">' + esc(fmtDT(x.at)) + '</span></span>'
+            + '<span style="font-size:13px;opacity:.8">' + esc(fmtDT(x.at)) + '</span>'
+            + (det.length ? '<br><span style="font-size:13px">' + det.join(' · ') + '</span>' : '')
+            + '</span>'
             + '<span class="v" style="color:' + (pos ? 'var(--green)' : 'var(--kumkum)') + '">'
             + (pos ? '+' : '−') + rupee(Math.abs(Number(x.delta) || 0)) + '</span></div>';
         }).join('') + '</div>';
@@ -664,25 +676,30 @@ function renderGate(){
   }
 
   var has = !!S.ownerSet;
+  if(has){
+    /* డిపార్ట్‌మెంట్లు మాత్రమే — ఇక్కడ PIN అడగకూడదు; లాగిన్ బటన్ నొక్కితే ఆ విభాగం PIN */
+    el.innerHTML = head
+      + '<div class="card" style="margin-top:12px"><div class="muted" style="font-size:14px">Departments</div>'
+      + SECTIONS.map(function(sec){
+          var m = managerFor(sec.id);
+          return '<div class="stat"><span class="k"><b style="color:var(--sand)">' + esc(sec.role) + '</b>'
+            + '<br><span style="font-size:13px">' + esc(sec.n) + '</span><br>'
+            + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
+            + (m ? esc(m.name) : 'Vacant') + '</span></span>'
+            + '<button class="btn sm ghost" data-deptlogin="' + sec.id + '">లాగిన్</button></div>';
+        }).join('')
+      + '</div>';
+    showOnly('gate');
+    return;
+  }
+
   el.innerHTML = head
-    + '<h1>' + (has ? 'Enter your PIN' : 'Set the owner PIN') + '</h1>'
-    + (has
-        ? '<p class="muted">Enter your department PIN. The owner PIN opens all four departments.</p>'
-          + '<div class="card" style="margin-top:12px"><div class="muted" style="font-size:14px">Departments</div>'
-          + SECTIONS.map(function(sec){
-              var m = managerFor(sec.id);
-              return '<div class="stat"><span class="k"><b style="color:var(--sand)">' + esc(sec.role) + '</b>'
-                + '<br><span style="font-size:13px">' + esc(sec.n) + '</span><br>'
-                + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
-                + (m ? esc(m.name) : 'Vacant') + '</span></span>'
-                + '<button class="btn sm ghost" data-deptlogin="' + sec.id + '">లాగిన్</button></div>';
-            }).join('')
-          + '</div>'
-        : '<p class="muted">First time — set a 4-digit owner PIN. It is kept on the call server, not on this phone.</p>')
+    + '<h1>Set the owner PIN</h1>'
+    + '<p class="muted">First time — set a 4-digit owner PIN. It is kept on the call server, not on this phone.</p>'
     + '<label class="f" for="g-pin">PIN</label>'
     + '<input class="i" id="g-pin" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">'
-    + (has ? '' : '<label class="f" for="g-pin2">PIN again</label>'
-        + '<input class="i" id="g-pin2" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">')
+    + '<label class="f" for="g-pin2">PIN again</label>'
+    + '<input class="i" id="g-pin2" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">'
     + '<div class="btn-row"><button class="btn block" id="g-go">Open</button></div>'
     + '<p class="stamp">The PIN is checked by the call server. If the owner PIN is lost, reset it with the worker secret.</p>';
   showOnly('gate');
@@ -879,6 +896,18 @@ function renderAstro(){
     + '<div class="grow"></div>'
     + '<button class="btn sm ' + (ak === 'astro' ? '' : 'ghost') + '" data-akind="astro">జ్యోతిష్కులు</button>'
     + '<button class="btn sm ' + (ak === 'expert' ? '' : 'ghost') + '" data-akind="expert">నిపుణులు</button></div>';
+
+  /* CEO: డిపార్ట్‌మెంట్ల జాబితా + మేనేజ్ ఆప్షన్ */
+  html += '<div class="card" style="margin-bottom:12px"><div class="muted" style="font-size:14px;margin-bottom:4px">Departments</div>'
+    + SECTIONS.map(function(sec){
+        var m = managerFor(sec.id);
+        return '<div class="stat"><span class="k"><b style="color:var(--sand)">' + esc(sec.role) + '</b>'
+          + '<br><span style="font-size:13px">' + esc(sec.n) + '</span><br>'
+          + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
+          + (m ? esc(m.name) : 'Vacant') + '</span></span>'
+          + '<button class="btn sm ghost" data-mgr="' + sec.id + '">మేనేజ్</button></div>';
+      }).join('')
+    + '</div>';
 
   html += '<div class="card ' + (last ? 'pub' : '') + '" style="padding:12px">'
     + '<div class="muted" style="font-size:14px">' + (last

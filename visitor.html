@@ -10074,6 +10074,19 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
 
 
+ /* లావాదేవీలు: రీచార్జ్ / కాల్-చాట్ ఖర్చు వర్కర్ లాగ్‌లోకి (ఎంప్లాయ్ పేజీ లావాదేవీలు) */
+ function logVisitorTx(obj) {
+ try {
+ const base = (typeof callUrlBase === 'function') ? callUrlBase() : '';
+ if (!base || !obj || !obj.amount) return;
+ fetch(base + '/visitor/tx', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify(obj)
+ }).catch(function () { });
+ } catch (e) { }
+ }
+
  function creditWallet(amount, meta) {
  const amt = Number(amount) || 0;
  if (amt <= 0) return 0;
@@ -10226,6 +10239,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  /* during a call the ✕ just returns to the call screen — the call keeps running */
  if (callId) { closeChat(); return; }
  stopChatCharging();
+ if (chatCharged > 0) {
+ const chatSecs = Math.max(0, Math.floor((Date.now() - (chatClockStart || Date.now())) / 1000));
+ logVisitorTx({
+ kind: 'debit', amount: chatCharged, seconds: chatSecs,
+ astrologerName: (ASTROLOGERS[chatIdx] || {}).name || '',
+ note: 'చాట్ · ' + Math.floor(chatSecs / 60) + ' ని ' + (chatSecs % 60) + ' సె'
+ });
+ }
  if (chatIdx >= 0 && (chatMinutes > 0 || chatCharged > 0)) finishSession('chat', chatIdx);
  closeChat();
  }
@@ -11139,6 +11160,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  clearInterval(callChargeTimer);
  callTimer = null;
  callChargeTimer = null;
+ if (callCharged > 0 || callSeconds > 0) {
+ logVisitorTx({
+ kind: 'debit', amount: callCharged || 0, seconds: callSeconds || 0,
+ astrologerName: (ASTROLOGERS[callIdx] || {}).name || '',
+ note: 'కాల్ · ' + Math.floor((callSeconds || 0) / 60) + ' ని ' + ((callSeconds || 0) % 60) + ' సె'
+ });
+ }
  if (callIdx >= 0 && (callMinutes > 0 || callCharged > 0)) finishSession('call', callIdx);
  closeCall();
  }
@@ -11512,12 +11540,18 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  function finishPayment(amount, resp, isTest) {
  const verifyUrl = payVerifyUrl();
  const credit = function (verified) {
- creditWallet((rechargeBill && rechargeBill.amount) ? rechargeBill.amount : amount, {
+ const credited = (rechargeBill && rechargeBill.amount) ? rechargeBill.amount : amount;
+ creditWallet(credited, {
  gateway: 'razorpay',
  paymentId: resp.razorpay_payment_id,
  orderId: resp.razorpay_order_id || '',
  verified: !!verified,
  test: isTest
+ });
+ logVisitorTx({
+ kind: 'credit', amount: credited, gateway: 'razorpay',
+ paymentId: resp.razorpay_payment_id || '', orderId: resp.razorpay_order_id || '',
+ note: 'రీచార్జ్ · రజోర్‌పే' + (isTest ? ' (టెస్ట్)' : '')
  });
  closeRecharge();
  alert((isTest ? 'Test Mode: ' : '') + '₹' + ((rechargeBill && rechargeBill.amount) ? rechargeBill.amount : amount) + ' Walletwas credited in. Current balance ₹' + (astroState.wallet || 0) + '. Payment ID: ' + resp.razorpay_payment_id);
