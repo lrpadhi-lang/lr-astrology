@@ -1856,9 +1856,22 @@ function loadAgoraSdk(){
     document.head.appendChild(sc);
   });
 }
+/* Agora App ID: the admin saves it on the call worker; the app reads it from /health */
+var workerAppId = '';
+function refreshWorkerAppId(){
+  var base = callBase();
+  if(!base) return Promise.resolve('');
+  return fetch(base + '/health', {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(h){ if(h && h.agoraAppId) workerAppId = String(h.agoraAppId).trim(); return workerAppId; })
+    .catch(function(){ return workerAppId; });
+}
+try { refreshWorkerAppId(); } catch(e){}
+
 function joinAgora(channel){
   var shared = sharedSettings();
-  var appId = (S.settings && S.settings.appId) ? String(S.settings.appId).trim() : String(shared.agoraId || '7f4dc900a68d4b769cf31d7f664a6678').trim();
+  var appId = (S.settings && S.settings.appId) ? String(S.settings.appId).trim()
+    : String(shared.agoraId || workerAppId || '7f4dc900a68d4b769cf31d7f664a6678').trim();
   if(!appId || !channel) return;
   loadAgoraSdk().then(function(AgoraRTC){
     var uid = Math.floor(Math.random()*100000)+1;

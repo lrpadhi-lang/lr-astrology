@@ -601,7 +601,7 @@ function renderTabs(){
   if(!S.unlocked){ tabsEl.classList.remove('on'); tabsEl.innerHTML = ''; return; }
   tabsEl.classList.add('on');
   var allowed = TABS.filter(function(tb){
-    if(tb.ownerOnly) return S.role === 'owner';
+    if(S.role === 'owner') return tb.id === 'home';   /* యజమాని హోమ్ (డిపార్ట్‌మెంట్లు) మాత్రమే — సెక్షన్లు లాగిన్ తర్వాతే */
     return S.sections.indexOf(tb.id) >= 0;
   });
   tabsEl.innerHTML = allowed.map(function(tb){
@@ -618,7 +618,8 @@ function render(){
 
   if(!S.unlocked){ renderGate(); }
   else {
-    if(S.sections.indexOf(S.screen) < 0 && S.role !== 'owner'){
+    if(S.role === 'owner'){ S.screen = 'home'; }
+    else if(S.sections.indexOf(S.screen) < 0){
       S.screen = S.sections[0] || 'home';
     }
     renderHome(); renderAstro(); renderTx(); renderOrders(); renderVisitors();
@@ -706,30 +707,86 @@ function totals(){
 
 function renderHome(){
   var el = document.getElementById('scr-home');
-  var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Departments</h1>'
+
+  /* యజమాని: డిపార్ట్‌మెంట్లు మాత్రమే (లాగిన్ బటన్లు) */
+  if(S.role === 'owner'){
+    var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Departments</h1></div>';
+    var filled = SECTIONS.filter(function(sec){ return managerFor(sec.id); }).length;
+    html += '<div class="card"><div class="muted" style="font-size:14px;margin-bottom:6px">'
+      + filled + ' of ' + SECTIONS.length + ' departments have a person. '
+      + 'CEO, Manager, Accountant, Employee — one department each.</div>';
+    html += SECTIONS.map(function(sec){
+      var m = managerFor(sec.id);
+      return '<div class="stat"><span class="k">'
+        + '<b style="color:var(--sand)">' + esc(sec.role) + ' · ' + esc(sec.n) + '</b><br>'
+        + '<span style="font-size:13px">' + esc(sec.desc) + '</span><br>'
+        + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
+        + (m ? esc(m.name) : 'Vacant') + '</span></span>'
+        + '<button class="btn sm ghost" data-deptlogin="' + sec.id + '">లాగిన్</button>'
+        + '</div>';
+    }).join('');
+    html += '</div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  /* CEO విభాగం: సారాంశం, కమిషన్ ఆదాయం — CEO కి సంబంధించిన పనులు మాత్రమే */
+  var s = totals();
+  var last = getSettings().publishedAt;
+  var h = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Summary</h1>'
     + roleChip('home') + '</div>';
 
-  var filled = SECTIONS.filter(function(sec){ return managerFor(sec.id); }).length;
-  html += '<div class="card"><div class="muted" style="font-size:14px;margin-bottom:6px">'
-    + filled + ' of ' + SECTIONS.length + ' departments have a person. '
-    + 'CEO, Manager, Accountant, Employee — one department each.</div>';
-  html += SECTIONS.map(function(sec){
-    var m = managerFor(sec.id);
-    return '<div class="stat"><span class="k">'
-      + '<b style="color:var(--sand)">' + esc(sec.role) + ' · ' + esc(sec.n) + '</b><br>'
-      + '<span style="font-size:13px">' + esc(sec.desc) + '</span><br>'
-      + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
-      + (m ? esc(m.name) : 'Vacant') + '</span></span>'
-      + (S.role === 'owner' ? '<button class="btn sm ghost" data-mgr="' + sec.id + '">' + (m ? 'Change' : 'Assign') + '</button>' : '')
-      + '</div>';
-  }).join('');
-  html += '</div>';
-  el.innerHTML = html;
+  h += '<div class="panel"><div class="muted" style="font-size:14px">Total commission earned</div>'
+    + '<div class="big-num">' + rupee(s.commission) + '</div>'
+    + '<div class="muted" style="margin-top:6px;font-size:14px">Completed calls ' + s.done
+    + ' · billed ' + rupee(s.spend) + '</div></div>';
+
+  h += '<div class="grid2">'
+    + '<div class="mini"><div class="lab">Astrologers</div><div class="num">' + s.astros + '</div></div>'
+    + '<div class="mini"><div class="lab">Online</div><div class="num">' + s.online + '</div></div>'
+    + '<div class="mini"><div class="lab">IDs assigned</div><div class="num">' + s.assigned + '/' + s.astros + '</div></div>'
+    + '<div class="mini"><div class="lab">Consult requests</div><div class="num">' + s.consults + '</div></div>'
+    + '</div>';
+
+  h += '<div class="card"><h3>Ledger summary</h3>'
+    + '<div class="stat"><span class="k">Customers recharged</span><span class="v" style="color:var(--green)">' + rupee(s.custCredit) + '</span></div>'
+    + '<div class="stat"><span class="k">Customers spent</span><span class="v" style="color:var(--kumkum)">' + rupee(s.custDebit) + '</span></div>'
+    + '<div class="stat"><span class="k">Credited to astrologers</span><span class="v">' + rupee(s.astroCredit) + '</span></div>'
+    + '</div>';
+
+  h += '<div class="card ' + (last ? 'pub' : '') + '">'
+    + '<h3>' + (last ? 'Published' : 'Not published yet') + '</h3>'
+    + '<p class="muted" style="margin:0">' + (last
+        ? 'Last sent to the astrologer app on ' + fmtDT(last) + '.'
+        : 'Assign an ID, then tap Publish — only then do the names and IDs reach the astrologer app.') + '</p>'
+    + '</div>';
+
+  el.innerHTML = h;
 }
 
 /* =====================================================================
    Department manager
    ===================================================================== */
+/* ఒక విభాగంలోకి లాగిన్ — ఆ విభాగం PIN ఇస్తే ఆ సెక్షన్ మాత్రమే తెరుచుకుంటుంది */
+function deptLoginSheet(section){
+  var m = managerFor(section);
+  var sec = sectionById(section);
+  if(!m){
+    /* ఇంకా వ్యక్తి లేరు — పేరు, PIN సెట్ చేయాలి */
+    managerSheet(section);
+    return;
+  }
+  overlay.innerHTML = '<div class="sheet">'
+    + '<h2>' + esc(sec ? (sec.role + ' · ' + sec.n) : section) + '</h2>'
+    + '<div class="muted">' + esc(m.name) + ' — PIN ఇచ్చి లాగిన్ అవ్వండి.</div>'
+    + '<label class="f" for="d-pin">PIN</label>'
+    + '<input class="i" id="d-pin" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">'
+    + '<div class="btn-row"><button class="btn ghost" data-close="1">Cancel</button>'
+    + '<button class="btn block" id="d-go" data-sec="' + esc(section) + '">లాగిన్</button></div>'
+    + '</div>';
+  overlay.classList.add('on');
+}
+
 function managerSheet(section){
   var m = managerFor(section);
   overlay.innerHTML = '<div class="sheet">'
@@ -811,6 +868,17 @@ function renderAstro(){
         + '</div>';
     }).join('');
   }
+
+  var cs = getSettings();
+  html += '<h2 style="margin-top:18px">Call setup</h2>'
+    + '<div class="card"><div class="muted" style="font-size:14px;margin-bottom:6px">'
+    + 'Agora App ID — the visitor app and the astrologer app read this from the call worker.'
+    + '</div>'
+    + '<label class="f" for="cs-appid">Agora App ID</label>'
+    + '<input class="i" id="cs-appid" type="text" placeholder="32 characters" value="' + esc(cs.agoraId || '') + '">'
+    + '<div class="btn-row" style="margin-top:10px"><button class="btn block green" data-act="savecall">Save call setup</button></div>'
+    + '<p class="muted" style="margin:8px 0 0;font-size:13px">Call worker: ' + esc(workerBase()) + '</p>'
+    + '</div>';
   el.innerHTML = html;
 }
 
@@ -995,7 +1063,7 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
+    '[data-mgr],[data-mgr-del],[data-deptlogin],#d-go,#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
   if(!el) return;
 
   if(el.id === 'lockBtn'){
@@ -1090,12 +1158,18 @@ document.addEventListener('click', function(ev){
 
   if(el.getAttribute('data-act') === 'savecall'){
     var appId = ((document.getElementById('cs-appid')||{}).value || '').trim();
-    var callUrl = ((document.getElementById('cs-callurl')||{}).value || '').trim().replace(/\/+$/, '');
     if(appId && (appId.length !== 32 || !/^[0-9a-f]+$/i.test(appId))){ toast('Agora App ID must be 32 hex characters'); return; }
-    if(callUrl && !/^https?:\/\//i.test(callUrl)){ toast('Call worker URL must start with https://'); return; }
-    saveSettings({ agoraId: appId, callUrl: callUrl });
-    toast('Call setup saved — the apps pick it up');
-    render();
+    el.disabled = true;
+    authFetch('/settings', { method:'POST', body: JSON.stringify({ agoraAppId: appId }) })
+      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(x){
+        el.disabled = false;
+        if(x.s !== 200){ toast((x.d && x.d.error) || 'సేవ్ కాలేదు'); return; }
+        saveSettings({ agoraId: appId });
+        toast('Agora App ID సేవ్ అయింది — రెండు యాప్‌లు /health నుంచి తీసుకుంటాయి');
+        render();
+      })
+      .catch(function(){ el.disabled = false; toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
     return;
   }
   if(el.hasAttribute('data-close')){ overlay.classList.remove('on'); overlay.innerHTML=''; return; }
@@ -1134,6 +1208,25 @@ document.addEventListener('click', function(ev){
   }
 
   if(el.id === 'v-refresh'){ S.visitors = null; render(); return; }
+  if(el.hasAttribute('data-deptlogin')){ deptLoginSheet(el.getAttribute('data-deptlogin')); return; }
+  if(el.id === 'd-go'){
+    var dsec = el.getAttribute('data-sec');
+    var dpin = ((document.getElementById('d-pin')||{}).value || '').trim();
+    if(!/^\d{4,8}$/.test(dpin)){ toast('PIN 4 నుంచి 8 అంకెలు ఇవ్వండి'); return; }
+    el.disabled = true;
+    authFetch('/auth/login', { method:'POST', body: JSON.stringify({ kind: 'pin', pin: dpin }) })
+      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+      .then(function(x){
+        el.disabled = false;
+        if(x.s !== 200){ toast((x.d && x.d.error) || 'PIN తప్పు'); return; }
+        overlay.classList.remove('on'); overlay.innerHTML = '';
+        applySession(x.d);
+        if(S.sections && S.sections.length){ S.screen = S.sections[0]; render(); }
+        else if(dsec) { S.screen = dsec; render(); }
+      })
+      .catch(function(){ el.disabled = false; toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+    return;
+  }
   if(el.hasAttribute('data-mgr')){ managerSheet(el.getAttribute('data-mgr')); return; }
   if(el.hasAttribute('data-mgr-del')){
     var delSec = el.getAttribute('data-mgr-del');

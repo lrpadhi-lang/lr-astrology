@@ -10773,9 +10773,25 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }).join('');
  }
 
+ /* Agora App ID: the admin saves it on the call worker, both apps read it from /health */
+ let workerAppId = '';
+ function refreshWorkerAppId() {
+ const base = callUrlBase();
+ if (!base) return Promise.resolve('');
+ return fetch(base + '/health', { cache: 'no-store' })
+ .then(function (r) { return r.ok ? r.json() : null; })
+ .then(function (h) { if (h && h.agoraAppId) workerAppId = cleanAppId(h.agoraAppId); return workerAppId; })
+ .catch(function () { return workerAppId; });
+ }
+ function agoraAppIdNow() {
+ const s = getSettings();
+ return cleanAppId(s.agoraId || workerAppId || '7f4dc900a68d4b769cf31d7f664a6678');
+ }
+
  async function joinAstroPanel() {
  const s = getSettings();
- const appId = cleanAppId(s.agoraId || '7f4dc900a68d4b769cf31d7f664a6678');
+ await refreshWorkerAppId();
+ const appId = agoraAppIdNow();
  const problem = appIdProblem(appId);
  if (problem) { panelMsg(problem, false); return; }
  const sel = document.getElementById('panelAstro');
@@ -10885,7 +10901,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  async function startAgoraCall(astro, idx) {
  const s = getSettings();
- const appId = cleanAppId(s.agoraId);
+ await refreshWorkerAppId();
+ const appId = agoraAppIdNow();
  const problem = appIdProblem(appId);
  if (problem) { setCallStatus(problem, false); return false; }
  try {
@@ -12507,6 +12524,7 @@ console.info('LR Jyothishkulu build v2026.12.28-3 visitor — visitor ID shown i
 (function(){
   const CALL_WORKER = 'https://lr-call.lrpadhi.workers.dev';
   const AGORA_APP_ID = '7f4dc900a68d4b769cf31d7f664a6678';
+  try { fetch(CALL_WORKER + '/health', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(h){ if (h && h.agoraAppId) window.__workerAgoraId = h.agoraAppId; }).catch(function(){}); } catch (e) { }
   let activeCallId = '';
   let activeChannel = '';
   let statusTimer = null;
