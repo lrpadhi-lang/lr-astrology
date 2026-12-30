@@ -854,9 +854,15 @@ function deptLoginSheet(section){
 
 function managerSheet(section){
   var m = managerFor(section);
+  var tok = getToken();
+  var tokOk = !!(tok && tok.claims && tok.claims.exp && tok.claims.exp * 1000 > Date.now());
   overlay.innerHTML = '<div class="sheet">'
     + '<h2>' + esc(sectionRole(section)) + ' — ' + esc(sectionName(section)) + '</h2>'
     + '<div class="muted">Name and PIN of the person who runs this department.</div>'
+    + (tokOk ? '' :
+        '<label class="f" for="m-ownerpin">యజమాని PIN</label>'
+      + '<input class="i" id="m-ownerpin" type="tel" inputmode="numeric" maxlength="8" placeholder="0000">'
+      + '<div class="muted" style="font-size:13px;margin-bottom:8px">డిపార్ట్‌మెంట్ సెట్ చేయడానికి యజమాని PIN కావాలి.</div>')
     + '<label class="f" for="m-name">Person\u2019s name</label>'
     + '<input class="i" id="m-name" value="' + esc(m ? m.name : '') + '" placeholder="Name">'
     + '<label class="f" for="m-pin">PIN (4 digits)</label>'
@@ -1365,13 +1371,35 @@ document.addEventListener('click', function(ev){
     var secId = el.getAttribute('data-sec');
     var mName = ((document.getElementById('m-name')||{}).value || '').trim();
     var mPin  = ((document.getElementById('m-pin')||{}).value || '').trim();
+    var ownerPinEl = document.getElementById('m-ownerpin');
+    var ownerPin = ownerPinEl ? String(ownerPinEl.value || '').trim() : '';
     var existing = managerFor(secId);
     if(mName.length < 2){ toast('Enter a name'); return; }
     if(!mPin && !existing){ toast('Enter a 4-digit PIN'); return; }
     if(mPin && !/^\d{4,8}$/.test(mPin)){ toast('PIN must be 4 to 8 digits'); return; }
+    if(ownerPinEl && !/^\d{4,8}$/.test(ownerPin)){ toast('యజమాని PIN ఇవ్వండి'); return; }
     el.disabled = true;
-    authFetch('/accounts', { method:'POST', body: JSON.stringify({ section: secId, name: mName, pin: mPin }) })
-      .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+    var saveAccount = function(){
+      return authFetch('/accounts', { method:'POST', body: JSON.stringify({ section: secId, name: mName, pin: mPin }) });
+    };
+    var p = Promise.resolve();
+    if(ownerPinEl){
+      /* not logged in — sign in with the owner PIN first, then save */
+      p = authFetch('/auth/login', { method:'POST', body: JSON.stringify({ kind: 'pin', pin: ownerPin }) })
+        .then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
+        .then(function(x){
+          if(x.s !== 200 || !x.d || !x.d.token){
+            toast((x.d && x.d.error) || 'యజమాని PIN తప్పు');
+            el.disabled = false;
+            throw new Error('login failed');
+          }
+          setToken(x.d.token, { role: x.d.role, name: x.d.name, sections: x.d.sections, exp: x.d.exp });
+          return saveAccount();
+        });
+    } else {
+      p = saveAccount();
+    }
+    p.then(function(r){ return r.json().then(function(d){ return { s: r.status, d: d }; }); })
       .then(function(x){
         el.disabled = false;
         if(x.s !== 200){ toast((x.d && x.d.error) || 'Could not save'); return; }
@@ -1380,7 +1408,7 @@ document.addEventListener('click', function(ev){
         overlay.classList.remove('on'); overlay.innerHTML='';
         render(); toast(mName + ' — ' + sectionRole(secId));
       })
-      .catch(function(){ el.disabled = false; toast('Could not reach the call server'); });
+      .catch(function(){ el.disabled = false; });
     return;
   }
 
