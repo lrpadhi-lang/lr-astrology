@@ -45,15 +45,16 @@ h1,h2,h3{font-weight:700;color:var(--sand);margin:0 0 10px;line-height:1.35}
 h1{font-size:23px} h2{font-size:20px} h3{font-size:18px}
 .muted{color:var(--sand2);font-size:15px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;
-  padding:13px 20px;background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);
-  color:var(--sand);font-size:18px;font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
+  padding:9px 18px;min-height:40px;background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);
+  color:var(--sand);font-size:15.5px;font-weight:700;text-decoration:none;
+  transition:background .25s ease,transform .12s ease}
 .btn:active{background:linear-gradient(90deg,var(--wheat) 0%,var(--cream) 100%)}
 .btn.block{display:flex;width:100%}
 .btn.dark{background:linear-gradient(90deg,var(--sand2) 0%,var(--sand) 100%);color:var(--cream)}
 .btn.kum{background:linear-gradient(90deg,var(--kumkum) 0%,#8f1a17 100%);color:var(--cream)}
 .btn.green{background:linear-gradient(90deg,#2a8b57 0%,var(--green) 100%);color:var(--cream)}
-.btn.sm{padding:9px 14px;font-size:16px;border-radius:10px}
+.btn.sm{padding:9px 18px;min-height:40px;font-size:15.5px;border-radius:999px}
 .btn.ghost{background:var(--tint);color:var(--sand)}
 .btn-row{display:flex;gap:10px;margin-top:14px}
 .btn-row .btn{flex:1 1 0}
@@ -295,7 +296,9 @@ function applySession(d){
   S.screen = S.sections[0] || 'home';
   if(d.role === 'owner') S.ownerSet = true;
   S.visitors = null;
+  S.screen = (d.role === 'owner') ? 'gate' : (S.sections[0] || 'gate');
   render();
+  loadRegistryFromWorker();
   if(S.role === 'owner') refreshAccounts();
 }
 
@@ -347,13 +350,13 @@ function renderVisitors(){
         +   (v.createdAt ? 'Joined ' + fmtDT(v.createdAt) : '')
         + '</div>'
         + '<div class="row" style="gap:8px;margin-top:8px;align-items:center">'
-        +   '<span class="muted" style="font-size:13px">వాలెట్ క్రెడిట్: <b>₹' + (Number(v.credit || 0)).toLocaleString('en-IN') + '</b></span>'
-        +   '<button class="btn sm sup' + (v.support === 'open' ? ' sup-red' : (v.support === 'replied' ? ' sup-green' : '')) + '"'
+        +   '<span class="muted" style="font-size:13px">బ్యాలెన్స్: <b>₹' + (Number(v.credit || 0)).toLocaleString('en-IN') + '</b></span>'
+        +   '<button class="btn sm sup' + (v.support === 'open' ? ' sup-red' : ((v.support === 'replied' || v.support === 'closed') ? ' sup-green' : '')) + '"'
         +     ' style="margin-left:auto" data-support="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '"'
-        +     ' title="' + (v.support === 'open' ? 'విజిటర్ సందేశం పంపారు — రిప్లై ఇవ్వాలి' : (v.support === 'replied' ? 'రిప్లై ఇచ్చారు' : 'సందేశాలు లేవు')) + '">'
-        +     '<span class="sup-dot"></span>సందేశాలు' + (v.supportCount ? ' (' + v.supportCount + ')' : '')
+        +     ' title="' + (v.support === 'open' ? 'విజిటర్ సందేశం పంపారు — రిప్లై ఇవ్వాలి' : ((v.support === 'replied' || v.support === 'closed') ? 'సందేశం చూశారు' : 'సందేశం లేదు')) + '">'
+        +     '<span class="sup-dot"></span>సందేశం'
         +   '</button>'
-        +   '<button class="btn sm" data-credit="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">₹ డబ్బు జోడించు</button>'
+        +   '<button class="btn sm" data-credit="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">రీఫండ్</button>'
         + '</div>'
         + '<div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">'
         +   '<button class="btn sm ghost" data-vtx="' + esc(v.mobile || '') + '" data-name="' + esc(v.name || '') + '">లావాదేవీలు</button>'
@@ -498,9 +501,10 @@ function boot(){
           if(m && m.claims && m.claims.exp * 1000 > Date.now()){
             S.role = m.claims.role; S.who = m.claims.name;
             S.sections = m.claims.sec || [];
-            S.unlocked = true; S.screen = S.sections[0] || 'home';
+            S.unlocked = true; S.screen = (S.role === 'owner') ? 'gate' : (S.sections[0] || 'gate');
           }
           render();
+          if(S.unlocked) loadRegistryFromWorker();
           if(S.unlocked && S.role === 'owner') refreshAccounts();
         });
     })
@@ -546,6 +550,16 @@ function ensureRegistry(){
 ensureRegistry();
 
 function registry(){ return getRegistry() || []; }
+function loadRegistryFromWorker(){
+  try{
+    authFetch('/registry').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d || !Array.isArray(d.list)) return;
+      if(!d.list.length && registry().length) return;   /* do not wipe a local list */
+      setRegistry(d.list);
+      render();
+    }).catch(function(){});
+  }catch(e){}
+}
 function pushRegistry(){
   try{
     authFetch('/registry', {
@@ -600,7 +614,7 @@ function showOnly(id){
   });
 }
 function renderTabs(){
-  if(!S.unlocked){ tabsEl.classList.remove('on'); tabsEl.innerHTML = ''; return; }
+  if(!S.unlocked || S.role === 'owner'){ tabsEl.classList.remove('on'); tabsEl.innerHTML = ''; return; }
   tabsEl.classList.add('on');
   var allowed = TABS.filter(function(tb){
     if(S.role === 'owner') return tb.id === 'home';   /* యజమాని హోమ్ (డిపార్ట్‌మెంట్లు) మాత్రమే — సెక్షన్లు లాగిన్ తర్వాతే */
@@ -619,10 +633,10 @@ function render(){
     : 'Admin app';
 
   if(!S.unlocked){ renderGate(); }
+  else if(S.screen === 'gate' || S.role === 'owner'){ renderGate(); }
   else {
-    if(S.role === 'owner'){ S.screen = 'home'; }
-    else if(S.sections.indexOf(S.screen) < 0){
-      S.screen = S.sections[0] || 'home';
+    if(S.sections.indexOf(S.screen) < 0){
+      S.screen = S.sections[0] || 'gate';
     }
     renderHome(); renderAstro(); renderTx(); renderOrders(); renderVisitors();
     showOnly(S.screen);
@@ -658,10 +672,10 @@ function renderGate(){
           + SECTIONS.map(function(sec){
               var m = managerFor(sec.id);
               return '<div class="stat"><span class="k"><b style="color:var(--sand)">' + esc(sec.role) + '</b>'
-                + '<br><span style="font-size:13px">' + esc(sec.n) + '</span></span>'
-                + '<span class="v" style="font-size:14px">'
-                + (m ? esc(m.name) : '<span style="color:var(--sand2);font-weight:400">Vacant</span>')
-                + '</span></div>';
+                + '<br><span style="font-size:13px">' + esc(sec.n) + '</span><br>'
+                + '<span style="font-size:13px;color:' + (m ? 'var(--green)' : 'var(--kumkum)') + '">'
+                + (m ? esc(m.name) : 'Vacant') + '</span></span>'
+                + '<button class="btn sm ghost" data-deptlogin="' + sec.id + '">లాగిన్</button></div>';
             }).join('')
           + '</div>'
         : '<p class="muted">First time — set a 4-digit owner PIN. It is kept on the call server, not on this phone.</p>')
@@ -1115,9 +1129,16 @@ document.addEventListener('click', function(ev){
     renderAstro();
     return;
   }
-  if(el.hasAttribute('data-back') || el.id === 'lockBtn'){
+  if(el.hasAttribute('data-back')){
+    /* one page back — the login page (home) */
     clearToken();
-    S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'home';
+    S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'gate';
+    overlay.classList.remove('on'); overlay.innerHTML = '';
+    render(); return;
+  }
+  if(el.id === 'lockBtn'){
+    clearToken();
+    S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'gate';
     overlay.classList.remove('on'); overlay.innerHTML = '';
     render(); return;
   }
