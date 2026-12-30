@@ -42,7 +42,7 @@ h1,h2,h3{font-weight:700;color:var(--sand);margin:0 0 10px;line-height:1.35}
 h1{font-size:23px} h2{font-size:20px} h3{font-size:18px}
 .muted{color:var(--sand2);font-size:15px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
   padding:13px 20px;background:linear-gradient(90deg,var(--cream) 0%,var(--wheat) 100%);
   color:var(--sand);font-size:18px;font-weight:700;text-decoration:none}
 .btn:active{background:linear-gradient(90deg,var(--wheat) 0%,var(--cream) 100%)}
@@ -50,7 +50,7 @@ h1{font-size:23px} h2{font-size:20px} h3{font-size:18px}
 .btn.dark{background:linear-gradient(90deg,var(--sand2) 0%,var(--sand) 100%);color:var(--cream)}
 .btn.kum{background:linear-gradient(90deg,var(--kumkum) 0%,#8f1a17 100%);color:var(--cream)}
 .btn.green{background:linear-gradient(90deg,#2a8b57 0%,var(--green) 100%);color:var(--cream)}
-.btn.sm{padding:9px 14px;font-size:16px;border-radius:10px}
+.btn.sm{padding:6px 16px;min-height:34px;font-size:14.5px;border-radius:999px}
 .btn.ghost{background:var(--tint);color:var(--sand)}
 .btn-row{display:flex;gap:10px;margin-top:14px}
 .btn-row .btn{flex:1 1 0}
@@ -1264,37 +1264,35 @@ function todayStats(){
 
 function renderHome(){
   var el = document.getElementById('scr-home');
+  var fee = rupee(S.astro && S.astro.fee ? S.astro.fee : 0);
   var html = '';
 
-  html += '<button class="switchbar '+(S.online?'on':'')+'" data-act="toggle">'
-    + '<span class="track"><span class="knob"></span></span>'
-    + '<span class="grow"><span class="lbl">'+(S.online?'ఆన్‌లైన్':'ఆఫ్‌లైన్')+'</span>'
-    + '<span class="muted" style="display:block;font-size:14px">'
-    + (S.online ? 'కాల్స్ అందుకుంటున్నారు' : 'కాల్స్ రావు') + '</span></span></button>';
-
-  html += '<button class="switchbar '+(S.chatOnline?'on':'')+'" data-act="togglechat" style="margin-top:10px">'
-    + '<span class="track"><span class="knob"></span></span>'
-    + '<span class="grow"><span class="lbl">'+(S.chatOnline?'చాట్ ఆన్‌లైన్':'చాట్ ఆఫ్‌లైన్')+'</span>'
-    + '<span class="muted" style="display:block;font-size:14px">'
-    + (S.chatOnline ? 'చాట్‌లు అందుకుంటున్నారు' : 'చాట్‌లు రావు') + '</span></span></button>';
-
-  html += '<button class="switchbar '+(S.live?'on':'')+'" data-act="togglelive" style="margin-top:10px">'
-    + '<span class="track"><span class="knob"></span></span>'
-    + '<span class="grow"><span class="lbl">'+(S.live?'లైవ్‌లో ఉన్నారు':'లైవ్ ఆఫ్')+'</span>'
-    + '<span class="muted" style="display:block;font-size:14px">'
-    + (S.live ? 'విజిటర్లు మీ లైవ్ సెషన్ చూడగలరు' : 'లైవ్ సెషన్ మొదలుపెట్టండి') + '</span></span></button>';
-  if(S.live){
-    html += '<div class="card" style="margin-top:10px">'
-      + '<div class="muted" style="font-size:14px">లైవ్ సందేశం (అందరు విజిటర్లకు కనిపిస్తుంది)</div>'
-      + '<input class="i" id="liveMsg" type="text" placeholder="సందేశం రాయండి…">'
-      + '<div class="btn-row"><button class="btn block" data-act="livesend">పంపు</button></div></div>';
-  }
+  html += '<div class="card" style="border:2px solid #cfe6d5;border-radius:20px;padding:6px 14px">';
+  html += '<div class="row" style="align-items:center;gap:12px;padding:10px 0">'
+    + '<div class="grow"><div style="font-size:19px;font-weight:800;color:var(--sand)">Chat</div>'
+    + '<div class="muted" style="font-size:14px">' + fee + '/min</div></div>'
+    + '<button type="button" class="track' + (S.chatOnline ? ' on' : '') + '" data-act="togglechat" '
+    +   'style="width:54px;height:30px;border-radius:999px;border:0;background:' + (S.chatOnline ? 'var(--green)' : 'rgba(111,74,46,.25)') + ';position:relative;flex:0 0 54px">'
+    +   '<span style="position:absolute;top:3px;left:' + (S.chatOnline ? '27px' : '3px') + ';width:24px;height:24px;border-radius:50%;background:#fffaf1;transition:left .2s"></span>'
+    + '</button>'
+    + '<span class="chip ' + (S.chatOnline ? 'green' : '') + '">' + (S.chatOnline ? 'Online' : 'Offline') + '</span>'
+    + '</div>';
+  html += '<div class="row" style="align-items:center;gap:12px;padding:10px 0;border-top:1px dashed rgba(233,209,168,.9)">'
+    + '<div class="grow"><div style="font-size:19px;font-weight:800;color:var(--sand)">Call</div>'
+    + '<div class="muted" style="font-size:14px">' + fee + '/min</div></div>'
+    + '<button type="button" class="track' + (S.online ? ' on' : '') + '" data-act="toggle" '
+    +   'style="width:54px;height:30px;border-radius:999px;border:0;background:' + (S.online ? 'var(--green)' : 'rgba(111,74,46,.25)') + ';position:relative;flex:0 0 54px">'
+    +   '<span style="position:absolute;top:3px;left:' + (S.online ? '27px' : '3px') + ';width:24px;height:24px;border-radius:50%;background:#fffaf1;transition:left .2s"></span>'
+    + '</button>'
+    + '<span class="chip ' + (S.online ? 'green' : '') + '">' + (S.online ? 'Online' : 'Offline') + '</span>'
+    + '</div>';
+  html += '</div>';
 
   var st2 = pollStatus;
   var stateTxt = !callBase() ? 'వర్కర్ చిరునామా లేదు'
     : (st2.ok ? 'కనెక్ట్ అయింది · ఇప్పుడు ' + st2.count + ' అభ్యర్థనలు'
               : (st2.error ? 'కనెక్ట్ కాలేదు (' + st2.error + ')' : 'కనెక్ట్ అవుతోంది…'));
-  html += '<div class="muted" style="font-size:13px;margin-top:6px;text-align:center">'
+  html += '<div class="muted" style="font-size:13px;margin-top:8px;text-align:center">'
     + 'కాల్ సర్వర్: ' + esc(String(callBase() || '—')) + ' · ' + esc(stateTxt) + '</div>';
 
   el.innerHTML = html;
@@ -1319,18 +1317,18 @@ function orderRow(o){
    ========================================================= */
 function renderOrders(){
   var el = document.getElementById('scr-orders');
-  var tab = S.orderTab || 'chat';
-  var tabs = [['wait','వెయిట్‌లిస్ట్'],['chat','చాట్'],['call','కాల్']];
+  var tab = (S.orderTab === 'call') ? 'call' : 'chat';
+  var tabs = [['chat','చాట్'],['call','కాల్']];
   var period = S.orderPeriod || 'all';
   var ptab = [['all','అన్నీ'],['today','నేడు'],['upcoming','రాబోయేవి'],['old','పాతవి']];
 
   var html = '<div class="row" style="gap:8px;margin-bottom:10px">'
     + tabs.map(function(t){
-        return '<button class="btn sm ' + (tab===t[0]?'':'ghost') + '" data-ordertab="' + t[0] + '">' + t[1] + '</button>';
+        return '<button class="btn sm ' + (tab===t[0]?'':'ghost') + '" style="flex:1 1 0" data-ordertab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   html += '<div class="row" style="gap:6px;margin-bottom:10px">'
     + ptab.map(function(t){
-        return '<button class="btn sm ' + (period===t[0]?'':'ghost') + '" data-orderperiod="' + t[0] + '">' + t[1] + '</button>';
+        return '<button class="btn sm ' + (period===t[0]?'':'ghost') + '" style="flex:1 1 0" data-orderperiod="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
 
   var now = new Date();
@@ -1348,28 +1346,36 @@ function renderOrders(){
     return false;
   }).slice().reverse();
 
-  if(tab === 'wait'){
-    html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">వెయిట్‌లిస్ట్‌లో ఎవరూ లేరు.</p></div>';
-  } else if(!list.length){
+  if(!list.length){
     html += '<div class="card"><p class="muted" style="margin:0;text-align:center;padding:24px 0">గత 3 రోజుల్లో ఆర్డర్లు లేవు.</p></div>';
   } else {
     html += '<div class="card">' + list.map(function(o){
       var cust = (o.customerName || (CUSTOMERS.filter(function(x){return x.id===o.customerId;})[0]||{}).name || 'కస్టమర్');
       var cd = o.customer || {};
+      var mins = Math.max(1, Math.round((Number(o.seconds) || 0) / 60));
       var det = [];
-      if(cd.mobile || o.mobile) det.push('📞 ' + esc(cd.mobile || o.mobile));
       if(cd.gender) det.push('లింగం: ' + esc(cd.gender));
       if(cd.dob || o.dob) det.push('జన్మ తేదీ: ' + esc(cd.dob || o.dob));
       if(cd.tob || o.tob) det.push('సమయం: ' + esc(cd.tob || o.tob));
       if(cd.place || o.place) det.push('స్థలం: ' + esc(cd.place || o.place));
-      return '<div class="stat"><span class="k">'
-        + '<b style="color:var(--sand)">'+esc(cust)+'</b>'
-        + '<span style="font-size:13px">'+esc(fmtDT(o.start))+' · నిడివి '+mmss(o.seconds)+'</span><br>'
-        + '<span style="font-size:13px">మొత్తం '+rupee(o.amount)+' · కమిషన్ '+rupee(o.commission)+'</span>'
-        + (det.length ? '<br><span style="font-size:12.5px;opacity:.85">' + det.join(' · ') + '</span>' : '')
-        + (o.mobile || cd.mobile ? '<br><button class="btn sm ghost" data-remedy="'+esc(cd.mobile || o.mobile)+'">రెమెడీ సూచించండి</button>' : '')
-        + '</span>'
-        + '<span class="v">'+rupee(o.astrologerShare)+'<br>'+statusChip(o.status)+'</span></div>';
+      if(cd.mobile || o.mobile) det.push('📞 ' + esc(cd.mobile || o.mobile));
+      return '<div style="padding:10px 0;border-bottom:1px dashed rgba(233,209,168,.9)">'
+        + '<div class="row" style="align-items:center">'
+        +   '<b class="grow" style="color:var(--sand);font-size:17px">' + esc(cust) + '</b>'
+        +   '<span style="font-weight:800">' + rupee(o.astrologerShare) + '</span>'
+        + '</div>'
+        + '<div class="muted" style="font-size:13.5px">' + esc(fmtDT(o.start)) + '</div>'
+        + '<div style="font-size:14px;margin-top:4px">'
+        +   '<div>నిడివి : ' + mins + ' నిమిషాలు</div>'
+        +   '<div>రేటు : ' + rupee(S.astro && S.astro.fee ? S.astro.fee : 0) + '/min</div>'
+        +   (det.length ? '<div>' + det.join(' · ') + '</div>' : '')
+        + '</div>'
+        + '<div class="row" style="gap:8px;margin-top:8px;align-items:center">'
+        +   statusChip(o.status)
+        +   '<span style="font-size:13px" class="muted">మొత్తం ' + rupee(o.amount) + '</span>'
+        +   (o.mobile || cd.mobile ? '<button class="btn sm ghost" style="margin-left:auto" data-remedy="' + esc(cd.mobile || o.mobile) + '">రెమెడీ సూచించండి</button>' : '')
+        + '</div>'
+        + '</div>';
     }).join('') + '</div>';
   }
 
