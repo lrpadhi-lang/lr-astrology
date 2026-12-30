@@ -194,6 +194,23 @@ input.i::placeholder{color:#a08a72}
 .wa-det{flex:0 0 auto; background:#fff; border-bottom:1px solid #d9d2c8; padding:6px 10px;}
 .wa-det-toggle{display:flex; align-items:center; justify-content:center; gap:6px; width:100%; border:1px solid #cfe0d5; background:#f4fbf6; color:#0f5132; font-weight:800; font-size:14px; padding:9px 12px; border-radius:10px; cursor:pointer}
 .wa-det-body{max-height:52vh; overflow-y:auto; margin-top:8px; padding-right:2px}
+.wa-menu{position:absolute; top:58px; right:12px; z-index:70; background:#fff; border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.22); padding:6px; min-width:190px; display:none}
+.wa-menu.on{display:block}
+.wa-menu button{display:block; width:100%; text-align:left; border:0; background:#fff; color:#111b21;
+  font-size:14px; font-weight:700; padding:10px 12px; border-radius:8px; cursor:pointer}
+.wa-menu button:active{background:#eef7f1}
+.jk-page{position:fixed; inset:0; z-index:70; background:#fffaf1; overflow-y:auto; display:flex; flex-direction:column}
+.jk-head{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; padding:12px 14px;
+  background:#075e54; color:#fff}
+.jk-head .jk-t{font-weight:800; font-size:16px}
+.jk-head .jk-s{font-size:11px; color:#cfe9e4}
+.jk-back{border:0; border-radius:50%; width:36px; height:36px; background:rgba(255,255,255,.16); color:#fff;
+  font-size:17px; cursor:pointer}
+.jk-body{padding:12px 14px 40px}
+.jk-name{background:#fff; border:1px solid #cfe0d5; border-radius:14px; padding:10px 12px; margin-bottom:10px}
+.jk-name .n{font-size:18px; font-weight:800; color:#0f5132}
+.jk-name .d{font-size:13px; color:#4b5563; margin-top:3px}
 .wa-jsec{margin:10px 0 4px; font-weight:800; color:#0f5132; font-size:13.5px; border-bottom:1px solid #cfe0d5; padding-bottom:3px}
 .wa-jtab{width:100%; border-collapse:collapse; font-size:12.5px}
 .wa-jtab th{text-align:left; color:#667781; font-weight:600; padding:3px 4px; border-bottom:1px solid #e3e8e4}
@@ -1370,6 +1387,9 @@ function clearActiveSession(){
   if(S.active){ S.active = null; try { save(); } catch(e){} }
 }
 
+function attrJson(o){
+  return String(JSON.stringify(o || {})).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 function renderOrders(){
   var el = document.getElementById('scr-orders');
   var tab = (S.orderTab === 'call') ? 'call' : 'chat';
@@ -1412,16 +1432,13 @@ function renderOrders(){
       var endMs = st.getTime() + (Number(o.seconds) || 0) * 1000;
       var durTxt = mins + ' minutes (' + fmtClock12(st.getTime()) + '-' + fmtClock12(endMs) + ')';
       var cid = cd.id || o.customerId || '';
-      var prior = myOrders().filter(function(x){
-        return (x.customerName === o.customerName) && x.id !== o.id && new Date(x.start).getTime() <= st.getTime();
-      }).length;
       function row(k, v){
         return '<div class="od-row"><span class="od-k">' + k + '</span><span class="od-c">:</span>'
           + '<span class="od-v">' + v + '</span></div>';
       }
+      var odCust = Object.assign({ name: cust, dob: cd.dob || o.dob || '', tob: cd.tob || o.tob || '', place: cd.place || o.place || '' }, cd);
       return '<div style="padding:10px 0;border-bottom:1px dashed rgba(233,209,168,.9)">'
         + '<div class="row" style="gap:8px;align-items:center">'
-        +   '<span class="chip">' + (prior ? 'Repeat' : 'New') + '</span>'
         +   statusChip(o.status)
         +   '<span class="grow" style="text-align:right;font-weight:800;font-size:17px">' + rupeeDec(o.amount) + '</span>'
         + '</div>'
@@ -1429,9 +1446,13 @@ function renderOrders(){
         + '<div class="odet">'
         +   row('Name', '<b>' + esc(cust) + '</b>' + (cid ? ' <span class="muted" style="font-weight:400">(' + esc(cid) + ')</span>' : ''))
         +   (cd.dob || o.dob ? row('DOB', esc(fmtDobLong(cd.dob || o.dob, cd.tob || o.tob))) : '')
+        +   (cd.place || o.place ? row('POB', esc(cd.place || o.place)) : '')
         +   row('Duration', esc(durTxt))
         +   row('Rate', rupeeDec(S.astro && S.astro.fee ? S.astro.fee : 0) + '/min')
-        +   (cd.place || o.place ? row('POB', esc(cd.place || o.place)) : '')
+        + '</div>'
+        + '<div class="row" style="gap:8px;margin-top:8px">'
+        +   '<button class="btn sm ghost" style="flex:1 1 0" data-kundli="' + attrJson(odCust) + '" data-kname="' + esc(cust) + '">Open Kundli</button>'
+        +   '<button class="btn sm" style="flex:1 1 0" data-cassist="' + attrJson(odCust) + '" data-kname="' + esc(cust) + '">Chat Assistant</button>'
         + '</div>'
         + '</div>';
     }).join('') + '</div>';
@@ -2169,6 +2190,77 @@ window.collapseWaDetails = collapseWaDetails;
 
 var chatCustMobile = '';
 var chatCustObj = null, chatIntroSent = false;
+/* పూర్తి జాతకం — విజిటర్ యాప్‌లోని నా జాతకం లాంటిదే */
+var jkReturn = null;
+function openKundliPage(cust, name){
+  cust = cust || {};
+  jkReturn = chatId ? { id: chatId, name: chatName, cust: chatCustObj } : null;
+  var nm = name || cust.name || 'జాతకం';
+  overlay.innerHTML = '<div class="jk-page">'
+    + '<div class="jk-head">'
+    +   '<button type="button" class="jk-back" id="btn-jkback">←</button>'
+    +   '<div><div class="jk-t">' + esc(nm) + '</div><div class="jk-s">నా జాతకం · కుండలి</div></div>'
+    + '</div>'
+    + '<div class="jk-body">'
+    +   '<div class="jk-name"><div class="n">' + esc(nm) + '</div><div class="d">'
+    +     [cust.dob ? fmtDobLong(cust.dob, cust.tob) : (cust.tob ? fmtTob12(cust.tob) : ''), cust.place || '']
+          .filter(Boolean).map(esc).join(' · ')
+    +   '</div></div>'
+    +   waKundliHtml(cust)
+    +   waJatakaFullHtml(cust)
+    + '</div></div>';
+  overlay.classList.add('on');
+}
+
+/* చాట్ అసిస్టెంట్ — క్లయింట్ జాతకం ఆధారంగా మాట్లాడే పాయింట్లు */
+function openChatAssistant(cust, name){
+  cust = cust || {};
+  var nm = name || cust.name || 'క్లయింట్';
+  var body = '';
+  var e = null;
+  try {
+    var dm = String(cust.dob || '').match(/^(\d{4})[\-\/.](\d{1,2})[\-\/.](\d{1,2})/);
+    var tm = String(cust.tob || '').match(/^(\d{1,2})[:.](\d{1,2})/);
+    if(dm){
+      e = calculateEphemeris(+dm[1], +dm[2], +dm[3], tm ? +tm[1] : 12, tm ? +tm[2] : 0,
+        Number(cust.lat) || 18.59, Number(cust.lon) || 83.99, Number(cust.tz) || 5.5);
+    }
+  } catch (err) { e = null; }
+  if(e && e.planets){
+    var moon = e.planets[1];
+    var pts = [
+      ['లగ్నం', RASI_FULL[e.lagnaRasi]],
+      ['చంద్ర రాశి', RASI_FULL[Math.floor(moon.lon / 30)]],
+      ['జన్మ నక్షత్రం', moon.nak + ' (' + moon.pada + ')'],
+      ['సూర్య రాశి', RASI_FULL[Math.floor(e.planets[0].lon / 30)]],
+      ['తిథి', e.tithi]
+    ];
+    body += '<div class="wa-jsec">క్లయింట్ జాతకం</div>';
+    body += pts.map(function(p){
+      return '<div class="wa-jat-row"><span>' + p[0] + '</span><b>' + esc(String(p[1])) + '</b></div>';
+    }).join('');
+    var lines = [
+      'నమస్కారం ' + nm + ' గారు, మీ జాతకం చూశాను. మీ లగ్నం ' + RASI_FULL[e.lagnaRasi] + ', జన్మ నక్షత్రం ' + moon.nak + '.',
+      'మీ చంద్ర రాశి ' + RASI_FULL[Math.floor(moon.lon / 30)] + ' — దీని ప్రకారం ఈ కాలంలో ' + moon.nak + ' నక్షత్ర ఫలితాలు ముఖ్యం.',
+      'మీకు ఏ విషయంలో సలహా కావాలి — ఉద్యోగం, వివాహం, ఆరోగ్యం లేదా వ్యాపారం?'
+    ];
+    body += '<div class="wa-jsec">సూచించిన మాటలు (తట్టి కాపీ చేయండి)</div>';
+    body += lines.map(function(t){
+      return '<button type="button" class="btn sm ghost" style="display:block;width:100%;text-align:left;margin:6px 0" data-copytext="'
+        + esc(t.replace(/"/g, '&quot;')) + '">' + esc(t) + '</button>';
+    }).join('');
+  } else {
+    body += '<p class="muted" style="margin:0">జన్మ వివరాలు లేకపోవడంతో జాతకం లెక్కించలేకపోయాం.</p>';
+  }
+  overlay.innerHTML = '<div class="jk-page">'
+    + '<div class="jk-head">'
+    +   '<button type="button" class="jk-back" id="btn-jkback">←</button>'
+    +   '<div><div class="jk-t">చాట్ అసిస్టెంట్</div><div class="jk-s">' + esc(nm) + '</div></div>'
+    + '</div>'
+    + '<div class="jk-body">' + body + '</div></div>';
+  overlay.classList.add('on');
+}
+
 function openChatPanel(id, name, channel, cust){
   chatId = id; chatName = name; chatMsgCount = 0;
   cust = cust || {};
@@ -2190,9 +2282,14 @@ function openChatPanel(id, name, channel, cust){
     +     '<div class="wa-sub">' + (sub || 'ఆన్‌లైన్') + '</div></div>'
     +   '<div class="wa-topright">'
     +     '<span id="waClock" class="wa-clock">⏱ 00:00</span>'
-    +     '<button type="button" class="wa-readbtn" id="btn-wajataka">జాతకం</button>'
+    +     '<button type="button" class="wa-readbtn" id="btn-wajataka">జాతకం ▾</button>'
     +   '</div>'
     +   '<button class="wa-x" id="btn-chatclose" aria-label="Close">✕</button>'
+    + '</div>'
+    + '<div class="wa-menu" id="waJatMenu">'
+    +   '<button type="button" data-jkmenu="full">నా జాతకం (కుండలి)</button>'
+    +   '<button type="button" data-jkmenu="det">జాతకం వివరాలు</button>'
+    +   '<button type="button" data-jkmenu="sum">సారాంశం చూపు / దాచు</button>'
     + '</div>'
     + '<div id="waJataka" class="wa-jat">' + waJatakaHtml(cust) + '</div>'
     + waDetailsHtml(cust)
@@ -2501,7 +2598,7 @@ function finishCall(status){
    events
    ========================================================= */
 document.addEventListener('click', function(ev){
-  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],[data-reopen],#btn-callback,#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
+  var el = ev.target.closest ? ev.target.closest('[data-tab],[data-act],[data-ordertab],[data-orderperiod],[data-remedy],[data-reopen],[data-jkmenu],[data-kundli],[data-cassist],[data-copytext],#btn-jkback,#btn-callback,#x-next,#x-next2,#x-back,#x-back2,#x-finish,#p-go,#pf-save,#pf-save2,#btn-accept,#btn-reject,#btn-mute,#btn-end,#btn-callvideo,#btn-chatsend,#btn-chatclose,#btn-wajataka,#btn-callchat') : null;
   if(!el) return;
 
   if(el.hasAttribute('data-tab')){ go(el.getAttribute('data-tab')); return; }
@@ -2548,7 +2645,43 @@ document.addEventListener('click', function(ev){
   }
   if(el.id === 'btn-chatsend'){ chatSend(); return; }
   if(el.id === 'btn-chatclose'){ closeChatPanel(); return; }
-  if(el.id === 'btn-wajataka'){ toggleWaJataka(); return; }
+  if(el.id === 'btn-wajataka'){
+    var mnu = document.getElementById('waJatMenu');
+    if(mnu) mnu.classList.toggle('on');
+    return;
+  }
+  if(el.hasAttribute('data-jkmenu')){
+    var what = el.getAttribute('data-jkmenu');
+    var mnu2 = document.getElementById('waJatMenu');
+    if(mnu2) mnu2.classList.remove('on');
+    if(what === 'full'){ openKundliPage(chatCustObj || {}, chatName || 'జాతకం'); return; }
+    if(what === 'det'){ toggleWaDetails(); return; }
+    if(what === 'sum'){ toggleWaJataka(); return; }
+    return;
+  }
+  if(el.hasAttribute('data-kundli')){
+    var kc = {};
+    try { kc = JSON.parse(el.getAttribute('data-kundli') || '{}'); } catch(e){}
+    openKundliPage(kc, el.getAttribute('data-kname') || '');
+    return;
+  }
+  if(el.hasAttribute('data-cassist')){
+    var ac = {};
+    try { ac = JSON.parse(el.getAttribute('data-cassist') || '{}'); } catch(e){}
+    openChatAssistant(ac, el.getAttribute('data-kname') || '');
+    return;
+  }
+  if(el.id === 'btn-jkback'){
+    var ret = jkReturn; jkReturn = null;
+    if(ret && ret.id){ openChatPanel(ret.id, ret.name, '', ret.cust || {}); }
+    else { overlay.classList.remove('on'); overlay.innerHTML = ''; render(); }
+    return;
+  }
+  if(el.hasAttribute('data-copytext')){
+    var ct = el.getAttribute('data-copytext') || '';
+    try { navigator.clipboard.writeText(ct); toast('కాపీ అయింది'); } catch(e){ toast(ct); }
+    return;
+  }
   if(el.id === 'btn-callvideo'){ toggleAstroVideo(); return; }
   if(el.id === 'btn-callchat'){
     var cc = (S.call && S.call.customer) ? S.call.customer : {};
