@@ -321,7 +321,9 @@ function purgeLegacySecrets(){
 function renderVisitors(){
   var el = document.getElementById('scr-visitors');
   if(!el) return;
-  var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Visitors</h1>'
+  var html = '<div class="row" style="margin-bottom:6px">'
+    + '<button class="btn sm ghost" data-back="1" aria-label="వెనుకకు">←</button>'
+    + '<h1 class="grow" style="margin:0">Visitors</h1>'
     + '<button class="btn sm ghost" id="v-refresh">Refresh</button></div>';
 
   if(!S.visitors){
@@ -733,7 +735,9 @@ function renderHome(){
   /* CEO విభాగం: సారాంశం, కమిషన్ ఆదాయం — CEO కి సంబంధించిన పనులు మాత్రమే */
   var s = totals();
   var last = getSettings().publishedAt;
-  var h = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Summary</h1>'
+  var h = '<div class="row" style="margin-bottom:6px">'
+    + '<button class="btn sm ghost" data-back="1" aria-label="వెనుకకు">←</button>'
+    + '<h1 class="grow" style="margin:0">Summary</h1>'
     + roleChip('home') + '</div>';
 
   h += '<div class="panel"><div class="muted" style="font-size:14px">Total commission earned</div>'
@@ -761,7 +765,37 @@ function renderHome(){
         : 'Assign an ID, then tap Publish — only then do the names and IDs reach the astrologer app.') + '</p>'
     + '</div>';
 
+  h += '<h2 style="margin-top:18px">పేఅవుట్ రిక్వెస్ట్‌లు</h2>'
+    + '<div class="card" id="ceoPayouts"><p class="muted" style="margin:0">Loading…</p></div>';
+
   el.innerHTML = h;
+  try { loadCeoPayouts(); } catch (e) { }
+}
+
+/* CEO: జ్యోతిష్కుల రిడీమ్ (పేఅవుట్) రిక్వెస్ట్‌లు — ఆమోదించడం / తిరస్కరించడం */
+function loadCeoPayouts(){
+  var box = document.getElementById('ceoPayouts');
+  if(!box) return;
+  authFetch('/payout')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      var box2 = document.getElementById('ceoPayouts');
+      if(!box2) return;
+      var list = (d && d.payouts) || [];
+      if(!list.length){ box2.innerHTML = '<p class="muted" style="margin:0">ఇంకా పేఅవుట్ రిక్వెస్ట్‌లు లేవు.</p>'; return; }
+      box2.innerHTML = list.slice(0, 30).map(function(x){
+        var st = x.status === 'paid' ? ['చెల్లించాం','green'] : (x.status === 'rejected' ? ['తిరస్కరించాం','kum'] : ['పెండింగ్','gold']);
+        return '<div class="stat"><span class="k"><b style="color:var(--sand)">' + esc(x.name || x.astrologerId || '') + '</b><br>'
+          + '<span style="font-size:13px">' + esc(fmtDT(x.at)) + '</span></span>'
+          + '<span class="v">' + rupee(x.amount) + '<br><span class="chip ' + st[1] + '">' + st[0] + '</span>'
+          + (x.status === 'pending'
+              ? '<br><button class="btn sm" data-payout="' + esc(x.id) + '" data-ok="1">ఆమోదించు</button>'
+                + '<button class="btn sm ghost" data-payout="' + esc(x.id) + '" data-ok="0">తిరస్కరించు</button>'
+              : '')
+          + '</span></div>';
+      }).join('');
+    })
+    .catch(function(){ var b = document.getElementById('ceoPayouts'); if(b) b.innerHTML = '<p class="muted" style="margin:0">సర్వర్‌కు కనెక్ట్ కాలేదు.</p>'; });
 }
 
 /* =====================================================================
@@ -826,6 +860,7 @@ function renderAstro(){
   var last = getSettings().publishedAt;
 
   var html = '<div class="row" style="margin-bottom:10px">'
+    + '<button class="btn sm ghost" data-back="1" aria-label="వెనుకకు">←</button>'
     + '<h1 class="grow" style="margin:0">Astrologers</h1>' + roleChip('astro')
     + '<button class="btn sm" data-act="add">+ జ్యోతిష్కుడు</button>'
     + '<button class="btn sm ghost" data-act="addexpert">+ నిపుణుడు</button></div>';
@@ -998,7 +1033,9 @@ function renderTx(){
     if(t.type === 'credit' || (t.type == null && t.amount > 0)) credit += a; else debit += a;
   });
 
-  var html = '<div class="row" style="margin-bottom:6px"><h1 class="grow" style="margin:0">Transactions</h1>'
+  var html = '<div class="row" style="margin-bottom:6px">'
+    + '<button class="btn sm ghost" data-back="1" aria-label="వెనుకకు">←</button>'
+    + '<h1 class="grow" style="margin:0">Transactions</h1>'
     + roleChip('tx') + '</div>';
   html += '<div class="chips wrap">'
     + '<button class="chip ' + (S.txFilter==='customer'?'sel':'') + '" data-txf="customer">Customer transactions</button>'
@@ -1063,9 +1100,29 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],[data-deptlogin],#d-go,#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
+    '[data-mgr],[data-mgr-del],[data-deptlogin],[data-back],[data-payout],#d-go,#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
   if(!el) return;
 
+  if(el.hasAttribute('data-back') || el.id === 'lockBtn'){
+    clearToken();
+    S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'home';
+    overlay.classList.remove('on'); overlay.innerHTML = '';
+    render(); return;
+  }
+  if(el.hasAttribute('data-payout')){
+    var pid = el.getAttribute('data-payout');
+    var ok = el.getAttribute('data-ok') === '1';
+    el.disabled = true;
+    authFetch('/payout/decide', { method:'POST', body: JSON.stringify({ id: pid, approve: ok }) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        el.disabled = false;
+        toast(d && d.ok ? (ok ? 'పేఅవుట్ ఆమోదించాం' : 'తిరస్కరించాం') : 'మార్చలేకపోయాం');
+        loadCeoPayouts();
+      })
+      .catch(function(){ el.disabled = false; toast('సర్వర్‌కు కనెక్ట్ కాలేదు'); });
+    return;
+  }
   if(el.id === 'lockBtn'){
     clearToken();
     S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'home';
