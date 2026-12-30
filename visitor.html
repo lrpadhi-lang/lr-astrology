@@ -8917,14 +8917,20 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  .then(function (r) { return r.ok ? r.json() : null; })
  .then(function (d) {
  if (d && Array.isArray(d.list) && d.list.length) {
+ const before = ASTROLOGERS.map(function (a) { return a.id + ':' + (a.kind || ''); }).join(',');
  try { localStorage.setItem('lrAstrologerRegistry', JSON.stringify(d.list)); } catch (e) { }
  refreshAstrologers();
- if (typeof renderAstroGrid === 'function') renderAstroGrid();
+ const after = ASTROLOGERS.map(function (a) { return a.id + ':' + (a.kind || ''); }).join(',');
+ if (typeof renderAstroGrid === 'function' && (before !== after || window.__lrtMode)) renderAstroGrid();
  }
  }).catch(function () { });
  }
- try { if (!astroFromRegistry()) fetchRegistryFromWorker(); } catch (e) { }
+ try { fetchRegistryFromWorker(); } catch (e) { }
  try { fetchWorkerStatus(); } catch (e) { }
+ setInterval(function () { try { fetchRegistryFromWorker(); } catch (e) { } }, 60000);
+ document.addEventListener('visibilitychange', function () {
+   if (!document.hidden) { try { fetchRegistryFromWorker(); } catch (e) { } try { fetchWorkerStatus(); } catch (e) { } }
+ });
  setInterval(function () {
  try {
  const before = ASTROLOGERS.map(function (a) { return a.id; }).join(',');
@@ -9549,7 +9555,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  return;
  }
  if (!list.length) {
- grid.innerHTML = '<div class="astro-empty">This filterNo astrologers match — change search or filter.</div>';
+ grid.innerHTML = '<div class="astro-empty">No astrologers match — change search or filter.</div>';
  return;
  }
  grid.innerHTML = list.map(function (a) {
