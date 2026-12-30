@@ -859,11 +859,12 @@ function renderAstro(){
   var reg = registry();
   var last = getSettings().publishedAt;
 
+  var ak = S.astroKind || 'astro';
   var html = '<div class="row" style="margin-bottom:10px">'
     + '<button class="btn sm ghost" data-back="1" aria-label="వెనుకకు">←</button>'
-    + '<h1 class="grow" style="margin:0">Astrologers</h1>' + roleChip('astro')
-    + '<button class="btn sm" data-act="add">+ జ్యోతిష్కుడు</button>'
-    + '<button class="btn sm ghost" data-act="addexpert">+ నిపుణుడు</button></div>';
+    + '<div class="grow"></div>'
+    + '<button class="btn sm ' + (ak === 'astro' ? '' : 'ghost') + '" data-akind="astro">జ్యోతిష్కులు</button>'
+    + '<button class="btn sm ' + (ak === 'expert' ? '' : 'ghost') + '" data-akind="expert">నిపుణులు</button></div>';
 
   html += '<div class="card ' + (last ? 'pub' : '') + '" style="padding:12px">'
     + '<div class="muted" style="font-size:14px">' + (last
@@ -872,10 +873,17 @@ function renderAstro(){
     + '<div class="btn-row" style="margin-top:10px"><button class="btn block green" data-act="publish">Publish</button></div>'
     + '</div>';
 
-  if(!reg.length){
-    html += '<div class="card"><p class="muted" style="margin:0">The list is empty.</p></div>';
+  var list = reg.filter(function(a){ return kindOf(a) === ak; });
+
+  html += '<div class="row" style="margin-bottom:10px"><div class="grow"></div>'
+    + '<button class="btn sm" data-act="' + (ak === 'expert' ? 'addexpert' : 'add') + '">+ '
+    + (ak === 'expert' ? 'నిపుణుడు' : 'జ్యోతిష్కుడు') + '</button></div>';
+
+  if(!list.length){
+    html += '<div class="card"><p class="muted" style="margin:0">'
+      + (ak === 'expert' ? 'నిపుణుల జాబితా ఖాళీగా ఉంది.' : 'జ్యోతిష్కుల జాబితా ఖాళీగా ఉంది.') + '</p></div>';
   } else {
-    html += reg.map(function(a){
+    html += list.map(function(a){
       return '<div class="card">'
         + '<div class="row" style="align-items:flex-start">'
         +   '<div class="avatar">' + esc(a.name.trim().charAt(0)) + '</div>'
@@ -887,8 +895,7 @@ function renderAstro(){
         +       '<span class="chip ' + (a.active ? 'green' : '') + '">' + (a.active ? 'Active' : 'Inactive') + '</span>'
         +       ((pres[a.id] && pres[a.id].online) ? '<span class="chip green">Logged in</span>' : '<span class="chip">Not logged in</span>')
         +     '</div>'
-        +     '<div class="muted" style="font-size:14px;margin-top:4px">' + (kindOf(a) === 'expert' ? 'నిపుణుడు' : 'జ్యోతిష్కుడు')
-        +       ' · ' + esc(a.languages.join(' · '))
+        +     '<div class="muted" style="font-size:14px;margin-top:4px">' + esc(a.languages.join(' · '))
         +       ' · ' + (kindOf(a) === 'expert'
                     ? ('1 గంట ' + rupee(a.fee1h || 504) + ' · 3 గంటలు ' + rupee(a.fee3h || 1008))
                     : (rupee(a.fee) + '/min'))
@@ -1100,9 +1107,14 @@ function renderOrders(){
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest(
     '[data-tab],[data-act],[data-edit],[data-assign],[data-del],[data-close],[data-txf],' +
-    '[data-mgr],[data-mgr-del],[data-deptlogin],[data-back],[data-payout],#d-go,#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
+    '[data-mgr],[data-mgr-del],[data-deptlogin],[data-back],[data-payout],[data-akind],#d-go,#v-refresh,#g-go,#g-retry,#e-save,#m-save,#lockBtn,[data-credit],[data-support],[data-vdel],[data-vtx],[data-vchat],#supSend,#supClose,[data-kind]') : null;
   if(!el) return;
 
+  if(el.hasAttribute('data-akind')){
+    S.astroKind = el.getAttribute('data-akind');
+    renderAstro();
+    return;
+  }
   if(el.hasAttribute('data-back') || el.id === 'lockBtn'){
     clearToken();
     S.unlocked = false; S.role = null; S.sections = []; S.who = ''; S.screen = 'home';
@@ -1404,6 +1416,7 @@ document.addEventListener('click', function(ev){
         });
       });
     }
+    S.astroKind = kind;
     setRegistry(list); pushRegistry();
     overlay.classList.remove('on'); overlay.innerHTML='';
     render();
