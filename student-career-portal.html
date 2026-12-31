@@ -160,9 +160,19 @@
   .examLayout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
   .palHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .palHead .palTitle{margin-bottom:0}
+  .bottomActions{display:flex;gap:10px;margin-top:16px}
+  .topBarRow{margin-bottom:10px}
+  @media(min-width:1100px){ .wrap{max-width:1100px} }
+  @media(min-width:980px){ .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px} }
   @media(min-width:840px){
-    .examLayout{grid-template-columns:1fr 256px;align-items:start}
+    .examLayout{grid-template-columns:1fr 280px;align-items:start}
     .palettePanel{position:sticky;top:78px}
+    .qTe{font-size:1.15rem}
+    .qEn{font-size:1rem}
+    .qNavWrap{display:none}
+  }
+  @media(max-width:839px){
+    .palettePanel .palette{display:none}
   }
   .qMeta{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:.85rem;color:var(--muted)}
   .qMeta .marks{font-weight:600;color:var(--ok)}
@@ -265,6 +275,7 @@
     .psQ .bad{color:#a51d15}
     .psFoot{margin-top:14px;font-size:9.5pt;color:#444;text-align:center}
   }
+  @media(min-width:980px){ #qBox .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px} }
 </style>
 </head>
 <body>
@@ -323,6 +334,11 @@
       <div class="note">
         ప్రతి అంశంలో 10 ప్రశ్నలు, 15 నిమిషాలు. ప్రశ్నలు తెలుగు మరియు English లో ఒకేసారి ఉంటాయి.
         మొదట సూచనల పేజీ వస్తుంది — తర్వాత పరీక్ష, చివరిలో ఫలితం మరియు సొల్యూషన్స్.
+      </div>
+
+      <div class="bottomActions">
+        <button class="btn" id="subHomeBtn" type="button">హోమ్ · Home</button>
+        <button class="btn" id="subSignOutBtn" type="button">సైన్ అవుట్ · Sign out</button>
       </div>
     </section>
 
@@ -459,6 +475,7 @@
 
     <!-- ============ INSTRUCTIONS ============ -->
     <section class="screen" id="screen-instructions" hidden>
+      <div class="topBarRow"><button class="btn small" id="insHomeBtn" type="button">← హోమ్ · Home</button></div>
       <div class="insHead">
         <h2 id="insTitle"></h2>
         <div class="insInfo" id="insInfo"></div>
@@ -510,6 +527,7 @@
       <div class="examBar">
         <div class="row">
           <div class="examSubj" id="examSubject"></div>
+          <button class="btn small" id="examHomeBtn" type="button">హోమ్</button>
           <div class="timer" id="timer" aria-label="మిగిలిన సమయం">15:00</div>
           <button class="btn small primary" id="submitBtn" type="button">Submit</button>
         </div>
@@ -551,6 +569,7 @@
           <div class="palHead">
             <div class="palTitle">Questions</div>
           </div>
+          <div class="palette qNav" id="paletteSide" aria-label="ప్రశ్నల సూచిక"></div>
           <div class="legend" id="legend"></div>
         </aside>
       </div>
@@ -596,7 +615,12 @@
         <div id="review"></div>
       </div>
 
-      <div class="stamp">v2.14 · 31-12-2026</div>
+      <div class="bottomActions">
+        <button class="btn" id="resHomeBtn" type="button">హోమ్ · Home</button>
+        <button class="btn" id="resSignOutBtn" type="button">సైన్ అవుట్ · Sign out</button>
+      </div>
+
+      <div class="stamp">v2.15 · 31-12-2026</div>
     </section>
 
   </div>
@@ -981,6 +1005,13 @@ function signIn() {
   enterPortal(c);
 }
 
+function signOut() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  state.candidate = null;
+  state.subj = null;
+  showScreen("entry");
+}
+
 function enterPortal(c) {
   state.candidate = c;
   state.candidateId = c.id;
@@ -1085,13 +1116,16 @@ function renderPalette() {
     counts[st]++;
     ph += '<button class="pal ' + st + (i === state.idx ? " cur" : "") + '" type="button" data-p="' + i + '">' + (i + 1) + "</button>";
   }
-  $("palette").className = "palette qNav" + (n > 30 ? " many" : "");
-  $("palette").innerHTML = ph;
-  Array.prototype.forEach.call($("palette").querySelectorAll(".pal"), function (b) {
-    b.addEventListener("click", function () {
-      state.idx = parseInt(b.getAttribute("data-p"), 10);
-      renderQuestion();
-      window.scrollTo(0, 0);
+  [$("palette"), $("paletteSide")].forEach(function (box) {
+    if (!box) return;
+    box.className = "palette qNav" + (n > 30 ? " many" : "");
+    box.innerHTML = ph;
+    Array.prototype.forEach.call(box.querySelectorAll(".pal"), function (b) {
+      b.addEventListener("click", function () {
+        state.idx = parseInt(b.getAttribute("data-p"), 10);
+        renderQuestion();
+        window.scrollTo(0, 0);
+      });
     });
   });
 
@@ -1254,7 +1288,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.14 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.15 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1350,6 +1384,17 @@ $("fgFind").addEventListener("click", findIdCode);
 $("fgBack").addEventListener("click", function () { showScreen("login"); });
 $("fgMobile").addEventListener("keydown", function (e) { if (e.key === "Enter") findIdCode(); });
 $("entryLogin").addEventListener("click", function () { showScreen("login"); });
+$("subHomeBtn").addEventListener("click", function () { showScreen("entry"); });
+$("subSignOutBtn").addEventListener("click", signOut);
+$("resHomeBtn").addEventListener("click", function () { showScreen("home"); });
+$("resSignOutBtn").addEventListener("click", signOut);
+$("insHomeBtn").addEventListener("click", function () { showScreen("home"); });
+$("examHomeBtn").addEventListener("click", function () {
+  if (window.confirm("పరీక్షను వదిలి హోమ్‌కు వెళ్లాలా? / Leave the exam and go home?")) {
+    clearInterval(state.timer);
+    showScreen("home");
+  }
+});
 $("apPhoto").addEventListener("change", function () {
   var f = this.files && this.files[0];
   if (!f) { pendingPhoto = ""; $("apPhotoPrev").style.display = "none"; return; }
