@@ -68,6 +68,21 @@
   .entryLogin:active{transform:scale(.98)}
   @media(max-width:420px){ .entryTitle{font-size:1.6rem} .entryLogin{padding:11px 22px;font-size:.95rem} }
 
+  /* ---------- QUIZ ---------- */
+  .quizCard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px;text-align:left;min-height:112px;width:100%;cursor:pointer}
+  .quizLv{font-size:.72rem;font-weight:700;color:var(--kumkum);letter-spacing:.4px}
+  .quizName{font-size:1.02rem;font-weight:700}
+  .quizEn{font-size:.8rem;color:var(--muted)}
+  .quizMeta{margin-top:auto;padding-top:8px;font-size:.74rem;color:var(--muted)}
+  .quizScore{font-size:.8rem;font-weight:700;color:var(--ok)}
+  .winCard{background:var(--card);border:1.5px solid var(--tan);border-radius:20px;padding:22px 16px;text-align:center}
+  .winTrophy{font-size:3rem;line-height:1}
+  .winTitle{font-size:1.5rem;margin:8px 0 4px;color:var(--kumkum)}
+  .winScore{font-size:2rem;font-weight:800}
+  .winSub{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+  .winLevels{display:grid;gap:6px;margin-bottom:14px;text-align:left}
+  .winLevels div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--tan);padding:6px 0;font-size:.88rem}
+
   /* ---------- HOME CAROUSEL ---------- */
   .carousel{position:relative;border-radius:18px;overflow:hidden;border:1.5px solid var(--tan);background:#fff;margin:0 0 16px}
   .slides{display:flex;transition:transform .45s ease}
@@ -289,7 +304,7 @@
         <h1 class="entryTitle">Student Career Portal</h1>
         <div class="entryMenu">
           <div class="emItem">ఆన్‌లైన్ పరీక్షలు · Online Exams</div>
-          <div class="emItem">క్విజ్ పోటీలు · Online Quiz</div>
+          <button class="emItem" id="quizMenuBtn" type="button">క్విజ్ పోటీలు · Online Quiz</button>
           <button class="entryLogin" id="entryLogin" type="button">లాగిన్ · Login</button>
           <div class="emItem">కెరీర్ మార్గదర్శనం · Career Guidance</div>
         </div>
@@ -473,6 +488,32 @@
       <div id="fgResult"></div>
     </section>
 
+    <!-- ============ QUIZ HOME ============ -->
+    <section class="screen" id="screen-quiz" hidden>
+      <div class="head">
+        <h1>క్విజ్ పోటీలు · Online Quiz</h1>
+        <p>4 లెవెల్స్ · ప్రతి లెవెల్‌లో 25 ప్రశ్నలు · మొత్తం 100 మార్కులు</p>
+      </div>
+      <div class="grid" id="quizGrid"></div>
+      <div class="note">ఒక లెవెల్ పూర్తి చేసి సమర్పించిన తర్వాత తిరిగి ఈ పేజీకి వస్తారు — తదుపరి లెవెల్ ఎంచుకోండి. నాలుగు లెవెల్స్ పూర్తయ్యాక విజేత ప్రకటించబడుతుంది.</div>
+      <div class="bottomActions">
+        <button class="btn primary" id="quizWinBtn" type="button" hidden>🏆 విజేత ఫలితం చూడండి</button>
+        <button class="btn" id="quizHomeBtn" type="button">హోమ్ · Home</button>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ WINNER ============ -->
+    <section class="screen" id="screen-quizwin" hidden>
+      <div class="winCard">
+        <div class="winTrophy">🏆</div>
+        <h1 class="winTitle" id="winTitle"></h1>
+        <div class="winScore" id="winScore"></div>
+        <div class="winSub" id="winSub"></div>
+        <div class="winLevels" id="winLevels"></div>
+        <button class="btn primary" id="winBack" type="button">క్విజ్ హోమ్‌కు వెళ్లండి →</button>
+      </div>
+    </section>
+
     <!-- ============ INSTRUCTIONS ============ -->
     <section class="screen" id="screen-instructions" hidden>
       <div class="topBarRow"><button class="btn small" id="insHomeBtn" type="button">← హోమ్ · Home</button></div>
@@ -595,6 +636,7 @@
         <button class="btn wa" id="waBtn" type="button">ఫలితాన్ని వాట్సాప్‌లో షేర్ చేయండి</button>
         <button class="btn" id="retryBtn" type="button">ఇదే అంశం మళ్లీ ప్రయత్నించండి</button>
         <button class="btn" id="homeBtn" type="button">వేరే అంశం ఎంచుకోండి</button>
+        <button class="btn primary" id="quizNextBtn" type="button" hidden>క్విజ్ హోమ్‌కు వెళ్లండి →</button>
       </div>
 
       <div class="tabs">
@@ -620,7 +662,7 @@
         <button class="btn" id="resSignOutBtn" type="button">సైన్ అవుట్ · Sign out</button>
       </div>
 
-      <div class="stamp">v2.15 · 31-12-2026</div>
+      <div class="stamp">v2.16 · 31-12-2026</div>
     </section>
 
   </div>
@@ -781,13 +823,14 @@ var LETTERS = ["A", "B", "C", "D"];
 /* ================= STATE ================= */
 var state = {
   subj: null, paper: null, candidate: null, candidateId: "", idx: 0, answers: [], marked: [], visited: [],
-  left: 0, timer: null, startedAt: null, finishedAt: null
+  left: 0, timer: null, startedAt: null, finishedAt: null,
+  quizLevel: null, quizToken: null, quizPool: null
 };
 
 function $(id) { return document.getElementById(id); }
 
 function showScreen(name) {
-  ["entry", "home", "login", "register", "terms", "forgot", "idcode", "instructions", "exam", "result"].forEach(function (k) {
+  ["entry", "home", "login", "register", "terms", "forgot", "idcode", "quiz", "quizwin", "instructions", "exam", "result"].forEach(function (k) {
     $("screen-" + k).hidden = (k !== name);
   });
   window.scrollTo(0, 0);
@@ -1028,6 +1071,7 @@ function enterPortal(c) {
 
 
 function beginExam() {
+  state.quizLevel = null;
   state.paper = buildPaper(state.subj.qs);
   state.startedAt = new Date();
   state.left = state.subj.minutes * 60;
@@ -1174,6 +1218,7 @@ function submitExam(auto) {
   clearInterval(state.timer);
   state.finishedAt = new Date();
   renderResult();
+  afterResult();
   showScreen("result");
 }
 
@@ -1288,7 +1333,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.15 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.16 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1348,6 +1393,130 @@ function carInit() {
   carStart();
 }
 carInit();
+
+/* ================= QUIZ: 4 levels x 25 questions ================= */
+var QUIZ_LEVELS = [
+  { te: "సాధారణ జ్ఞానం & కరెంట్ అఫైర్స్", en: "General Knowledge & Current Affairs" },
+  { te: "సాధారణ విజ్ఞానం & సాంఘికశాస్త్రం", en: "General Science & Social Studies" },
+  { te: "గణితం & రీజనింగ్", en: "Mathematics & Reasoning" },
+  { te: "ఆంగ్లం & తెలుగు", en: "English & Telugu" }
+];
+var QUIZ_PER_LEVEL = 25;
+var QUIZ_MINUTES = 25;
+var QUIZ_PASS_PCT = 60;
+var QUIZ_KEY = "lre_quiz_v1";
+
+function quizAllScores() {
+  try { return JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+function quizMyScores() {
+  var all = quizAllScores();
+  var id = (state.candidate && state.candidate.id) ? state.candidate.id : "guest";
+  if (!all[id]) all[id] = [null, null, null, null];
+  return all[id];
+}
+function quizSaveScore(level, score) {
+  var all = quizAllScores();
+  var id = (state.candidate && state.candidate.id) ? state.candidate.id : "guest";
+  if (!all[id]) all[id] = [null, null, null, null];
+  all[id][level] = score;
+  try { localStorage.setItem(QUIZ_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function quizDone() {
+  return quizMyScores().every(function (v) { return v !== null; });
+}
+
+function renderQuizHome() {
+  var sc = quizMyScores();
+  $("quizGrid").innerHTML = QUIZ_LEVELS.map(function (lv, i) {
+    var done = sc[i] !== null;
+    return '<button class="quizCard" type="button" data-lv="' + i + '">' +
+             '<span class="quizLv">LEVEL ' + (i + 1) + (done ? " · పూర్తయింది" : "") + '</span>' +
+             '<span class="quizName">' + lv.te + '</span>' +
+             '<span class="quizEn">' + lv.en + '</span>' +
+             '<span class="quizMeta">' + QUIZ_PER_LEVEL + ' ప్రశ్నలు · ' + QUIZ_MINUTES + ' నిమిషాలు</span>' +
+             (done ? '<span class="quizScore">స్కోరు: ' + sc[i] + ' / ' + QUIZ_PER_LEVEL + '</span>' : '') +
+           '</button>';
+  }).join("");
+  Array.prototype.forEach.call($("quizGrid").querySelectorAll(".quizCard"), function (b) {
+    b.addEventListener("click", function () { quizStart(parseInt(b.getAttribute("data-lv"), 10)); });
+  });
+  $("quizWinBtn").hidden = !quizDone();
+}
+
+function quizBegin(level, paper) {
+  state.quizLevel = level;
+  state.subj = { id: "quiz" + level, te: "క్విజ్ లెవెల్ " + (level + 1), en: QUIZ_LEVELS[level].en,
+                 minutes: QUIZ_MINUTES, partNames: null, partMarks: null, total: paper.length };
+  state.paper = paper;
+  state.idx = 0;
+  state.answers = new Array(paper.length).fill(-1);
+  state.marked = new Array(paper.length).fill(false);
+  state.visited = new Array(paper.length).fill(false);
+  state.left = QUIZ_MINUTES * 60;
+  state.startedAt = new Date();
+  state.finishedAt = null;
+  $("examSubject").textContent = "క్విజ్ లెవెల్ " + (level + 1) + " · " + QUIZ_LEVELS[level].te;
+  showScreen("exam");
+  paintTimer();
+  renderQuestion();
+  clearInterval(state.timer);
+  state.timer = setInterval(function () {
+    state.left -= 1;
+    if (state.left <= 0) { state.left = 0; paintTimer(); clearInterval(state.timer); submitExam(true); return; }
+    paintTimer();
+  }, 1000);
+}
+
+function afterResult() {
+  if (state.quizLevel !== null) {
+    quizSaveScore(state.quizLevel, scoreNow());
+    $("quizNextBtn").hidden = false;
+    $("quizNextBtn").textContent = quizDone() ? "🏆 విజేత ఫలితం చూడండి" : "క్విజ్ హోమ్‌కు వెళ్లండి →";
+  } else {
+    $("quizNextBtn").hidden = true;
+  }
+}
+
+function quizShowWinner() {
+  var sc = quizMyScores();
+  var total = 0;
+  sc.forEach(function (v) { total += (v || 0); });
+  var max = QUIZ_LEVELS.length * QUIZ_PER_LEVEL;
+  var pct = Math.round(total / max * 100);
+  var win = pct >= QUIZ_PASS_PCT;
+  $("winTitle").textContent = win ? "విజేత! మీరు గెలిచారు" : "ఈసారి గెలవలేదు";
+  $("winScore").textContent = total + " / " + max;
+  $("winSub").textContent = pct + "% మార్కులు · " + (win ? "అభినందనలు!" : "మళ్లీ ప్రయత్నించండి — " + QUIZ_PASS_PCT + "% కావాలి");
+  $("winLevels").innerHTML = QUIZ_LEVELS.map(function (lv, i) {
+    return "<div><span>Level " + (i + 1) + " · " + lv.te + "</span><b>" + (sc[i] === null ? "—" : sc[i] + " / " + QUIZ_PER_LEVEL) + "</b></div>";
+  }).join("");
+  showScreen("quizwin");
+}
+
+function quizBind() {
+  $("quizMenuBtn").addEventListener("click", function () {
+    if (!state.candidate) { $("loginMsg").textContent = "క్విజ్ పోటీలకు ముందు లాగిన్ అవ్వండి."; showScreen("login"); return; }
+    renderQuizHome();
+    showScreen("quiz");
+  });
+  $("quizHomeBtn").addEventListener("click", function () { showScreen("entry"); });
+  $("quizWinBtn").addEventListener("click", quizShowWinner);
+  $("winBack").addEventListener("click", function () { renderQuizHome(); showScreen("quiz"); });
+  $("quizNextBtn").addEventListener("click", function () {
+    if (quizDone()) quizShowWinner();
+    else { renderQuizHome(); showScreen("quiz"); }
+  });
+}
+quizBind();
+
+function quizStart(level) {
+  var comp = null;
+  for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === "competitive") comp = SUBJECTS[i];
+  if (!comp) return;
+  var qs = comp.qs.filter(function (q) { return q.part === level; });
+  quizBegin(level, buildPaper(qs));
+}
 
 /* ================= EVENTS ================= */
 $("insStart").addEventListener("click", beginExam);
@@ -1417,8 +1586,14 @@ $("apPhoto").addEventListener("change", function () {
 });
 $("pdfBtn").addEventListener("click", function () { window.print(); });
 $("waBtn").addEventListener("click", shareWhatsApp);
-$("retryBtn").addEventListener("click", function () { chooseSubject(state.subj.id); });
-$("homeBtn").addEventListener("click", function () { showScreen("home"); });
+$("retryBtn").addEventListener("click", function () {
+  if (state.quizLevel !== null) quizStart(state.quizLevel);
+  else chooseSubject(state.subj.id);
+});
+$("homeBtn").addEventListener("click", function () {
+  if (state.quizLevel !== null) { renderQuizHome(); showScreen("quiz"); }
+  else showScreen("home");
+});
 $("tabSum").addEventListener("click", function () { setTab("sum"); });
 $("tabSol").addEventListener("click", function () { setTab("sol"); });
 $("candId").addEventListener("keydown", function (e) { if (e.key === "Enter") signIn(); });
