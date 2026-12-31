@@ -68,6 +68,13 @@
   .entryLogin:active{transform:scale(.98)}
   @media(max-width:420px){ .entryTitle{font-size:1.6rem} .entryLogin{padding:11px 22px;font-size:.95rem} }
 
+  .pwWrap{position:relative}
+  .pwWrap .lin{padding-right:46px}
+  .pwEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .pwEye .slash{display:none}
+  .pwEye.on{color:var(--kumkum)}
+  .pwEye.on .slash{display:block}
+
   /* ---------- QUIZ ---------- */
   .quizCard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px;text-align:left;min-height:112px;width:100%;cursor:pointer}
   .quizLv{font-size:.72rem;font-weight:700;color:var(--kumkum);letter-spacing:.4px}
@@ -387,7 +394,10 @@
           <div class="fitem"><label class="fld" for="apState">రాష్ట్రం / State</label>
             <select class="lin" id="apState"><option>Andhra Pradesh</option><option>Telangana</option><option>Odisha</option><option>Other</option></select></div>
           <div class="fitem"><label class="fld" for="apPass">పాస్‌వర్డ్ / Password *</label>
-            <input class="lin" id="apPass" type="password" maxlength="30"></div>
+            <div class="pwWrap">
+              <input class="lin" id="apPass" type="password" maxlength="30">
+              <button class="pwEye" id="apPassEye" type="button" aria-label="పాస్‌వర్డ్ చూపించు / దాచు"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg></button>
+            </div></div>
           <div class="fitem"><label class="fld" for="apPhoto">ఫోటో / Photo (optional)</label>
             <input class="lin" id="apPhoto" type="file" accept="image/*">
             <div class="photoPrev" id="apPhotoPrev"></div></div>
@@ -461,7 +471,10 @@
         <label class="fld" for="candId">Candidate ID Code</label>
         <input class="lin" id="candId" type="text" maxlength="20" placeholder="e.g. LRS26-AB12" autocomplete="off">
         <label class="fld" for="candPass">Password</label>
-        <input class="lin" id="candPass" type="password" maxlength="30" placeholder="••••••">
+        <div class="pwWrap">
+          <input class="lin" id="candPass" type="password" maxlength="30" placeholder="••••••">
+          <button class="pwEye" id="candPassEye" type="button" aria-label="పాస్‌వర్డ్ చూపించు / దాచు"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg></button>
+        </div>
         <div class="loginMsg" id="loginMsg"></div>
         <button class="btn primary" id="signInBtn" type="button">Sign In · లాగిన్</button>
         <button class="btn" id="newAppBtn" type="button">కొత్త విద్యార్థి? సైన్ అప్ · New student? Sign up</button>
@@ -662,7 +675,7 @@
         <button class="btn" id="resSignOutBtn" type="button">సైన్ అవుట్ · Sign out</button>
       </div>
 
-      <div class="stamp">v2.16 · 31-12-2026</div>
+      <div class="stamp">v2.17 · 31-12-2026</div>
     </section>
 
   </div>
@@ -1333,7 +1346,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.16 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.17 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1553,6 +1566,17 @@ $("fgFind").addEventListener("click", findIdCode);
 $("fgBack").addEventListener("click", function () { showScreen("login"); });
 $("fgMobile").addEventListener("keydown", function (e) { if (e.key === "Enter") findIdCode(); });
 $("entryLogin").addEventListener("click", function () { showScreen("login"); });
+function bindPwEye(btnId, inputId) {
+  var b = $(btnId), inp = $(inputId);
+  if (!b || !inp) return;
+  b.addEventListener("click", function () {
+    var show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    b.classList.toggle("on", show);
+  });
+}
+bindPwEye("candPassEye", "candPass");
+bindPwEye("apPassEye", "apPass");
 $("subHomeBtn").addEventListener("click", function () { showScreen("entry"); });
 $("subSignOutBtn").addEventListener("click", signOut);
 $("resHomeBtn").addEventListener("click", function () { showScreen("home"); });
