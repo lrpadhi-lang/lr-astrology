@@ -363,8 +363,8 @@
       <div class="grid" id="subjectGrid"></div>
 
       <div class="note">
-        ప్రతి అంశంలో 10 ప్రశ్నలు, 15 నిమిషాలు. ప్రశ్నలు తెలుగు మరియు English లో ఒకేసారి ఉంటాయి.
-        మొదట సూచనల పేజీ వస్తుంది — తర్వాత పరీక్ష, చివరిలో ఫలితం మరియు సొల్యూషన్స్.
+        గణితం, విజ్ఞానశాస్త్రం, సాంఘికశాస్త్రం, ఆంగ్లం — ప్రతి సబ్జెక్టుకు 25 ప్రశ్నలు, 25 నిమిషాలు.
+        సబ్జెక్ట్ పూర్తయ్యాక ఫలితం వస్తుంది — తిరిగి ఇదే పేజీకి వచ్చి పూర్తయిన సబ్జెక్ట్ ఆకుపచ్చ రంగులో కనిపిస్తుంది.
       </div>
 
       <div class="bottomActions">
@@ -689,7 +689,7 @@
         <button class="btn" id="resSignOutBtn" type="button">సైన్ అవుట్ · Sign out</button>
       </div>
 
-      <div class="stamp">v2.20 · 31-12-2026</div>
+      <div class="stamp">v2.21 · 31-12-2026</div>
     </section>
 
   </div>
@@ -900,11 +900,11 @@ function renderHome() {
     return '<button class="subj-card' + (s.partNames ? " wide" : "") + '" type="button" data-id="' + s.id + '">' +
              '<span class="subj-te">' + s.te + '</span>' +
              '<span class="subj-en">' + s.en + '</span>' +
-             '<span class="subj-meta">' + s.qs.length + ' ప్రశ్నలు · ' + s.minutes + ' నిమిషాలు</span>' +
+             '<span class="subj-meta">' + subjectMetaText(s) + '</span>' +
            '</button>';
   }).join("");
   Array.prototype.forEach.call(grid.querySelectorAll(".subj-card"), function (b) {
-    b.addEventListener("click", function () { chooseSubject(b.getAttribute("data-id")); });
+    b.addEventListener("click", function () { openSubjectCard(b.getAttribute("data-id")); });
   });
 }
 
@@ -1361,7 +1361,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.20 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.21 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1515,6 +1515,23 @@ function quizDecorateHome() {
   });
 }
 
+function quizLevelOf(id) {
+  for (var i = 0; i < QUIZ_SUBJECTS.length; i++) if (QUIZ_SUBJECTS[i].id === id) return i;
+  return -1;
+}
+
+function openSubjectCard(id) {
+  var lv = quizLevelOf(id);
+  if (lv >= 0) quizStart(lv);
+  else chooseSubject(id);
+}
+
+function subjectMetaText(s) {
+  var lv = quizLevelOf(s.id);
+  if (lv >= 0) return QUIZ_PER_LEVEL + ' ప్రశ్నలు · ' + QUIZ_MINUTES + ' నిమిషాలు';
+  return (s.total !== undefined ? s.total : s.qs.length) + ' ప్రశ్నలు · ' + s.minutes + ' నిమిషాలు';
+}
+
 function quizStart(level) {
   quizBegin(level, quizPaperFor(QUIZ_SUBJECTS[level].id));
 }
@@ -1547,8 +1564,8 @@ function afterResult() {
   if (state.quizLevel !== null) {
     quizSaveScore(state.quizLevel, scoreNow());
     $("quizNextBtn").hidden = false;
-    $("quizNextBtn").textContent = quizDone() ? "🏆 విజేత ఫలితం చూడండి" : "క్విజ్ హోమ్‌కు వెళ్లండి →";
-    $("homeBtn").textContent = "క్విజ్ హోమ్ · Levels";
+    $("quizNextBtn").textContent = quizDone() ? "🏆 విజేత ఫలితం చూడండి" : "సబ్జెక్ట్‌లకు వెళ్లండి →";
+    $("homeBtn").textContent = "సబ్జెక్ట్‌లు · Subjects";
     $("retryBtn").textContent = "ఇదే లెవెల్ మళ్లీ ప్రయత్నించండి";
     quizDecorateHome();
   } else {
@@ -1585,7 +1602,7 @@ function quizBind() {
   $("winBack").addEventListener("click", function () { renderQuizHome(); showScreen("quiz"); });
   $("quizNextBtn").addEventListener("click", function () {
     if (quizDone()) quizShowWinner();
-    else { renderQuizHome(); showScreen("quiz"); }
+    else showScreen("home");
   });
 }
 quizBind();
@@ -1673,10 +1690,7 @@ $("retryBtn").addEventListener("click", function () {
   if (state.quizLevel !== null) quizStart(state.quizLevel);
   else chooseSubject(state.subj.id);
 });
-$("homeBtn").addEventListener("click", function () {
-  if (state.quizLevel !== null) { renderQuizHome(); showScreen("quiz"); }
-  else showScreen("home");
-});
+$("homeBtn").addEventListener("click", function () { showScreen("home"); });
 $("tabSum").addEventListener("click", function () { setTab("sum"); });
 $("tabSol").addEventListener("click", function () { setTab("sol"); });
 $("candId").addEventListener("keydown", function (e) { if (e.key === "Enter") signIn(); });
