@@ -404,10 +404,24 @@
         <input class="lin" id="candId" type="text" maxlength="20" placeholder="e.g. LRS26-AB12" autocomplete="off">
         <div class="loginMsg" id="loginMsg"></div>
         <button class="btn primary" id="signInBtn" type="button">Sign In</button>
+        <button class="btn" id="forgotBtn" type="button">ఐడి కోడ్ మర్చిపోయారా? · Forgot ID code</button>
         <button class="btn" id="newAppBtn" type="button">కొత్త దరఖాస్తు ఫారం · New application</button>
       </div>
 
       <div class="note">Kindly contact the invigilator if there are any discrepancies in the Name and Photograph displayed on the screen, or if the photograph is not yours.</div>
+    </section>
+
+    <!-- ============ FORGOT ID CODE ============ -->
+    <section class="screen" id="screen-forgot" hidden>
+      <div class="loginBox">
+        <div class="loginTitle">ఐడి కోడ్ మర్చిపోయారా? · Forgot ID code</div>
+        <label class="fld" for="fgMobile">నమోదు చేసిన మొబైల్ నంబర్ · Registered mobile number</label>
+        <input class="lin" id="fgMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+        <div class="loginMsg" id="fgMsg"></div>
+        <button class="btn primary" id="fgFind" type="button">ఐడి కోడ్ చూపించు · Show my ID code</button>
+        <button class="btn" id="fgBack" type="button">← లాగిన్‌కు తిరిగి వెళ్లండి</button>
+      </div>
+      <div id="fgResult"></div>
     </section>
 
     <!-- ============ INSTRUCTIONS ============ -->
@@ -549,7 +563,7 @@
         <div id="review"></div>
       </div>
 
-      <div class="stamp">v2.11 · 31-12-2026</div>
+      <div class="stamp">v2.12 · 31-12-2026</div>
     </section>
 
   </div>
@@ -716,7 +730,7 @@ var state = {
 function $(id) { return document.getElementById(id); }
 
 function showScreen(name) {
-  ["entry", "home", "login", "register", "idcode", "instructions", "exam", "result"].forEach(function (k) {
+  ["entry", "home", "login", "register", "forgot", "idcode", "instructions", "exam", "result"].forEach(function (k) {
     $("screen-" + k).hidden = (k !== name);
   });
   window.scrollTo(0, 0);
@@ -861,6 +875,33 @@ function registerStudent() {
   $("idCodeName").textContent = name;
   state.candidate = cands[code];
   showScreen("idcode");
+}
+
+function findIdCode() {
+  var m = ($("fgMobile").value || "").trim();
+  var msg = $("fgMsg");
+  var box = $("fgResult");
+  box.innerHTML = "";
+  if (!/^[0-9]{10}$/.test(m)) { msg.textContent = "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి."; return; }
+  msg.textContent = "";
+  var cs = loadCands();
+  var hits = [];
+  for (var k in cs) if (cs[k] && cs[k].mobile === m) hits.push(cs[k]);
+  if (!hits.length) { msg.textContent = "ఈ నంబర్‌తో ఏ దరఖాస్తు కనిపించలేదు. మొబైల్ నంబర్ సరిచూసుకోండి."; return; }
+  box.innerHTML = hits.map(function (c) {
+    return '<div class="idCard" style="margin-top:12px">' +
+             '<div class="idLabel">' + c.name + '</div>' +
+             '<div class="idCode">' + c.id + '</div>' +
+             '<button class="btn primary" type="button" data-use="' + c.id + '">ఈ కోడ్‌తో లాగిన్ · Login with this code</button>' +
+           '</div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button[data-use]"), function (b) {
+    b.addEventListener("click", function () {
+      $("candId").value = b.getAttribute("data-use");
+      $("loginMsg").textContent = "";
+      showScreen("login");
+    });
+  });
 }
 
 function signIn() {
@@ -1147,7 +1188,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.11 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.12 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1225,6 +1266,15 @@ $("idContinue").addEventListener("click", function () {
   showScreen("login");
 });
 $("newAppBtn").addEventListener("click", function () { showScreen("register"); });
+$("forgotBtn").addEventListener("click", function () {
+  $("fgMobile").value = "";
+  $("fgMsg").textContent = "";
+  $("fgResult").innerHTML = "";
+  showScreen("forgot");
+});
+$("fgFind").addEventListener("click", findIdCode);
+$("fgBack").addEventListener("click", function () { showScreen("login"); });
+$("fgMobile").addEventListener("keydown", function (e) { if (e.key === "Enter") findIdCode(); });
 $("entryLogin").addEventListener("click", function () { showScreen("login"); });
 $("apPhoto").addEventListener("change", function () {
   var f = this.files && this.files[0];
