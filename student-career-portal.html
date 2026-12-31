@@ -75,6 +75,15 @@
   .pwEye.on{color:var(--kumkum)}
   .pwEye.on .slash{display:block}
 
+  .quizBig{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--kumkum-soft);border:1.5px solid var(--tan);border-radius:18px;padding:14px 12px;margin:0 0 14px}
+  .quizBigNum{font-size:2.6rem;font-weight:800;color:var(--kumkum);line-height:1}
+  .quizBigLbl{font-size:.95rem;font-weight:700;line-height:1.3}
+  .quizBigLbl span{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+
+  .subj-card.done{border-color:var(--ok);background:#e7f6ee;box-shadow:0 0 0 2px rgba(31,122,77,.18)}
+  .subj-card.done .subj-meta{color:var(--ok)}
+  .quizDone{display:block;margin-top:4px;font-size:.78rem;font-weight:700;color:var(--ok)}
+
   /* ---------- QUIZ ---------- */
   .quizCard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px;text-align:left;min-height:112px;width:100%;cursor:pointer}
   .quizLv{font-size:.72rem;font-weight:700;color:var(--kumkum);letter-spacing:.4px}
@@ -505,8 +514,13 @@
     <section class="screen" id="screen-quiz" hidden>
       <div class="head">
         <h1>క్విజ్ పోటీలు · Online Quiz</h1>
-        <p>4 లెవెల్స్ · ప్రతి లెవెల్‌లో 25 ప్రశ్నలు · మొత్తం 100 మార్కులు</p>
+        <p>4 సబ్జెక్టులు · ప్రతి సబ్జెక్టుకు 25 ప్రశ్నలు · మొత్తం 100 మార్కులు</p>
       </div>
+      <div class="quizBig">
+        <div class="quizBigNum">25</div>
+        <div class="quizBigLbl">ప్రశ్నలు · ప్రతి సబ్జెక్టుకు<span>25 questions per subject</span></div>
+      </div>
+      <div class="sectionTitle">అంశం ఎంచుకోండి</div>
       <div class="grid" id="quizGrid"></div>
       <div class="note">ఒక లెవెల్ పూర్తి చేసి సమర్పించిన తర్వాత తిరిగి ఈ పేజీకి వస్తారు — తదుపరి లెవెల్ ఎంచుకోండి. నాలుగు లెవెల్స్ పూర్తయ్యాక విజేత ప్రకటించబడుతుంది.</div>
       <div class="bottomActions">
@@ -675,7 +689,7 @@
         <button class="btn" id="resSignOutBtn" type="button">సైన్ అవుట్ · Sign out</button>
       </div>
 
-      <div class="stamp">v2.17 · 31-12-2026</div>
+      <div class="stamp">v2.20 · 31-12-2026</div>
     </section>
 
   </div>
@@ -846,6 +860,7 @@ function showScreen(name) {
   ["entry", "home", "login", "register", "terms", "forgot", "idcode", "quiz", "quizwin", "instructions", "exam", "result"].forEach(function (k) {
     $("screen-" + k).hidden = (k !== name);
   });
+  if (name === "home") quizDecorateHome();
   window.scrollTo(0, 0);
 }
 
@@ -1346,7 +1361,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.17 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.20 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1407,17 +1422,18 @@ function carInit() {
 }
 carInit();
 
-/* ================= QUIZ: 4 levels x 25 questions ================= */
-var QUIZ_LEVELS = [
-  { te: "సాధారణ జ్ఞానం & కరెంట్ అఫైర్స్", en: "General Knowledge & Current Affairs" },
-  { te: "సాధారణ విజ్ఞానం & సాంఘికశాస్త్రం", en: "General Science & Social Studies" },
-  { te: "గణితం & రీజనింగ్", en: "Mathematics & Reasoning" },
-  { te: "ఆంగ్లం & తెలుగు", en: "English & Telugu" }
+/* ================= QUIZ: 4 subjects x 25 questions ================= */
+var QUIZ_SUBJECTS = [
+  { id: "maths", te: "గణితం", en: "Mathematics" },
+  { id: "science", te: "విజ్ఞానశాస్త్రం", en: "Science" },
+  { id: "social", te: "సాంఘికశాస్త్రం", en: "Social Studies" },
+  { id: "english", te: "ఆంగ్లం", en: "English" }
 ];
 var QUIZ_PER_LEVEL = 25;
 var QUIZ_MINUTES = 25;
 var QUIZ_PASS_PCT = 60;
 var QUIZ_KEY = "lre_quiz_v1";
+var QUIZ_BANK = {"maths": [{"te": "2 మరియు 3 శూన్యాలుగా ఉన్న వర్గ బహుపది ఏది?", "en": "Which quadratic polynomial has 2 and 3 as its zeroes?", "opts": ["x² + 5x + 6", "x² − 5x + 6", "x² − 5x − 6", "x² + 5x − 6"], "ans": 1, "why": "(x − 2)(x − 3) = x² − 5x + 6"}, {"te": "sin θ = 3/5 అయితే cos θ విలువ ఎంత?", "en": "If sin θ = 3/5, then cos θ is", "opts": ["3/4", "4/5", "5/4", "5/3"], "ans": 1, "why": "cos²θ = 1 − sin²θ = 1 − 9/25 = 16/25"}, {"te": "12 మరియు 18 ల గ.సా.భా. (HCF) ఎంత?", "en": "The HCF of 12 and 18 is", "opts": ["2", "3", "6", "36"], "ans": 2, "why": "12 = 2² × 3, 18 = 2 × 3² → ఉమ్మడి కారణాంకాలు 2 × 3 = 6"}, {"te": "మొదటి 10 సహజ సంఖ్యల మొత్తం ఎంత?", "en": "The sum of the first 10 natural numbers is", "opts": ["45", "50", "55", "100"], "ans": 2, "why": "n(n + 1)/2 = 10 × 11 / 2 = 55"}, {"te": "బిందువులు (0, 0) మరియు (3, 4) ల మధ్య దూరం ఎంత?", "en": "The distance between the points (0, 0) and (3, 4) is", "opts": [{"te": "5 యూనిట్లు", "en": "5 units"}, {"te": "7 యూనిట్లు", "en": "7 units"}, {"te": "12 యూనిట్లు", "en": "12 units"}, {"te": "25 యూనిట్లు", "en": "25 units"}], "ans": 0, "why": "√(3² + 4²) = √25 = 5"}, {"te": "x² − 4x + 4 = 0 సమీకరణం యొక్క వివేచకం (discriminant) ఎంత?", "en": "The discriminant of x² − 4x + 4 = 0 is", "opts": ["0", "4", "8", "16"], "ans": 0, "why": "b² − 4ac = 16 − 16 = 0 → సమాన మూలాలు"}, {"te": "వ్యాసార్థం 7 సెం.మీ. ఉన్న గోళం ఉపరితల వైశాల్యం ఎంత? (π = 22/7)", "en": "The surface area of a sphere of radius 7 cm is (π = 22/7)", "opts": [{"te": "616 చ.సెం.మీ.", "en": "616 cm²"}, {"te": "154 చ.సెం.మీ.", "en": "154 cm²"}, {"te": "308 చ.సెం.మీ.", "en": "308 cm²"}, {"te": "1232 చ.సెం.మీ.", "en": "1232 cm²"}], "ans": 0, "why": "4πr² = 4 × 22/7 × 49 = 616"}, {"te": "ఒక పాచికను ఒకసారి విసిరితే ప్రధాన సంఖ్య పడే సంభావ్యత ఎంత?", "en": "The probability of getting a prime number when a die is thrown once is", "opts": ["1/3", "1/2", "2/3", "1/6"], "ans": 1, "why": "ప్రధాన సంఖ్యలు 2, 3, 5 → 3/6 = 1/2"}, {"te": "2, 5, 8, ... అంకశ్రేఢి యొక్క 10వ పదం ఎంత?", "en": "The 10th term of the AP 2, 5, 8, ... is", "opts": ["26", "29", "32", "35"], "ans": 1, "why": "aₙ = a + (n − 1)d = 2 + 9 × 3 = 29"}, {"te": "x + y = 5 మరియు x − y = 1 సమీకరణాల జతకు సాధన ఏది?", "en": "The solution of the pair of equations x + y = 5 and x − y = 1 is", "opts": ["(3, 2)", "(2, 3)", "(4, 1)", "(1, 4)"], "ans": 0, "why": "రెండింటిని కూడితే 2x = 6 → x = 3, y = 2"}, {"te": "200 లో 15% ఎంత?", "en": "15% of 200 is", "opts": ["15", "25", "30", "35"], "ans": 2, "why": "200 × 15/100 = 30."}, {"te": "₹5,000 కి 10% వడ్డీ రేటుతో 2 సంవత్సరాలకు సాధారణ వడ్డీ ఎంత?", "en": "The simple interest on ₹5,000 at 10% per annum for 2 years is", "opts": ["₹500", "₹1,000", "₹1,500", "₹2,000"], "ans": 1, "why": "SI = PTR/100 = 5000 × 2 × 10 / 100 = ₹1,000."}, {"te": "10, 20, 30 ల సగటు ఎంత?", "en": "The average of 10, 20 and 30 is", "opts": ["15", "20", "25", "30"], "ans": 1, "why": "(10 + 20 + 30) / 3 = 20."}, {"te": "తర్వాతి సంఖ్య: 2, 6, 12, 20, 30, ?", "en": "Next number in the series: 2, 6, 12, 20, 30, ?", "opts": ["36", "40", "42", "44"], "ans": 2, "why": "తేడాలు 4, 6, 8, 10, 12 → 30 + 12 = 42."}, {"te": "కింది వాటిలో భిన్నమైన సంఖ్య ఏది?", "en": "Which is the odd one out?", "opts": ["3", "5", "7", "9"], "ans": 3, "why": "9 ప్రధాన సంఖ్య కాదు (3 × 3)."}, {"te": "A = 1, B = 2, C = 3 అయితే CAB కోడ్ ఎంత?", "en": "If A = 1, B = 2, C = 3, then the code for CAB is", "opts": ["312", "321", "123", "231"], "ans": 0, "why": "C = 3, A = 1, B = 2 → 312."}, {"te": "SOUTH ను TPVUI గా రాస్తే, EAST ను ఏమని రాస్తారు?", "en": "If SOUTH is coded as TPVUI, then EAST is coded as", "opts": ["FBTU", "DBTU", "FBSU", "GBTU"], "ans": 0, "why": "ప్రతి అక్షరానికి +1 → F B T U."}, {"te": "ఒక వ్యక్తి 5 కి.మీ. ఉత్తరంగా నడిచి, కుడివైపు తిరిగి 3 కి.మీ. నడిచాడు. అతను ఇప్పుడు ఏ దిశలో ఉన్నాడు?", "en": "A man walks 5 km north, turns right and walks 3 km. Which direction is he facing now?", "opts": [{"te": "తూర్పు", "en": "East"}, {"te": "పశ్చిమం", "en": "West"}, {"te": "దక్షిణం", "en": "South"}, {"te": "ఉత్తరం", "en": "North"}], "ans": 0, "why": "ఉత్తరానికి కుడివైపు తిరిగితే తూర్పు."}, {"te": "5 మంది ఒక గోడను 10 రోజుల్లో కడితే, 10 మంది ఎన్ని రోజుల్లో కడతారు?", "en": "If 5 workers build a wall in 10 days, how many days will 10 workers take?", "opts": ["2", "5", "10", "20"], "ans": 1, "why": "5 × 10 = 10 × x → x = 5 రోజులు."}, {"te": "a : b = 2 : 3 మరియు b = 12 అయితే a విలువ ఎంత?", "en": "If a : b = 2 : 3 and b = 12, then a =", "opts": ["6", "8", "9", "10"], "ans": 1, "why": "2/3 × 12 = 8."}, {"te": "4 మరియు 6 ల క.సా.గు. (LCM) ఎంత?", "en": "The LCM of 4 and 6 is", "opts": ["8", "10", "12", "24"], "ans": 2, "why": "4 = 2², 6 = 2 × 3 → LCM = 12."}, {"te": "ఒక రైలు 45 నిమిషాల్లో 60 కి.మీ. ప్రయాణిస్తుంది. దాని వేగం ఎంత?", "en": "A train covers 60 km in 45 minutes. Its speed is", "opts": [{"te": "60 కి.మీ./గం.", "en": "60 km/h"}, {"te": "75 కి.మీ./గం.", "en": "75 km/h"}, {"te": "80 కి.మీ./గం.", "en": "80 km/h"}, {"te": "90 కి.మీ./గం.", "en": "90 km/h"}], "ans": 2, "why": "45 ని. = 0.75 గం. → 60 / 0.75 = 80 కి.మీ./గం."}, {"te": "తర్వాతి అక్షరం: A, C, E, G, ?", "en": "Next letter: A, C, E, G, ?", "opts": ["H", "I", "J", "K"], "ans": 1, "why": "ప్రతిసారి 2 అక్షరాలు ముందుకు → I."}, {"te": "2x + 3 = 11 అయితే x విలువ ఎంత?", "en": "If 2x + 3 = 11, then x =", "opts": ["3", "4", "5", "6"], "ans": 1, "why": "2x = 8 → x = 4."}, {"te": "144 యొక్క వర్గమూలం ఎంత?", "en": "The square root of 144 is", "opts": ["11", "12", "13", "14"], "ans": 1, "why": "12 × 12 = 144."}, {"te": "24 మరియు 36 ల గ.సా.భా. (HCF) ఎంత?", "en": "The HCF of 24 and 36 is", "opts": ["6", "12", "18", "72"], "ans": 1, "why": "24 = 2³ × 3, 36 = 2² × 3² → HCF = 2² × 3 = 12."}, {"te": "వ్యాసార్థం 7 సెం.మీ. ఉన్న వృత్త వైశాల్యం ఎంత? (π = 22/7)", "en": "The area of a circle of radius 7 cm is (π = 22/7)", "opts": [{"te": "154 చ.సెం.మీ.", "en": "154 cm²"}, {"te": "44 చ.సెం.మీ.", "en": "44 cm²"}, {"te": "77 చ.సెం.మీ.", "en": "77 cm²"}, {"te": "308 చ.సెం.మీ.", "en": "308 cm²"}], "ans": 0, "why": "πr² = 22/7 × 7 × 7 = 154."}, {"te": "3x − 5 = 10 అయితే x విలువ ఎంత?", "en": "If 3x − 5 = 10, then x =", "opts": ["3", "4", "5", "6"], "ans": 2, "why": "3x = 15 → x = 5."}, {"te": "త్రిభుజంలోని మూడు కోణాల మొత్తం ఎంత?", "en": "The sum of the angles of a triangle is", "opts": ["90°", "180°", "270°", "360°"], "ans": 1, "why": "త్రిభుజ కోణాల మొత్తం 180°."}, {"te": "ఘనం (cube) కి ఎన్ని ముఖాలు ఉంటాయి?", "en": "How many faces does a cube have?", "opts": ["4", "6", "8", "12"], "ans": 1, "why": "ఘనానికి 6 ముఖాలు, 12 అంచులు, 8 శీర్షాలు."}], "english": [{"te": "“happy” అనే పదానికి పర్యాయపదం (synonym) ఎంచుకోండి.", "en": "Choose the correct synonym of “happy”.", "opts": ["sad", "glad", "angry", "tired"], "ans": 1, "why": "glad = సంతోషం"}, {"te": "“child” అనే పదానికి బహువచనం ఏది?", "en": "The plural form of “child” is", "opts": ["childs", "children", "childes", "childrens"], "ans": 1, "why": "child → children (అసాధారణ బహువచనం)"}, {"te": "“ancient” అనే పదానికి వ్యతిరేకపదం ఎంచుకోండి.", "en": "Choose the antonym of “ancient”.", "opts": ["old", "modern", "antique", "elder"], "ans": 1, "why": "ancient = పురాతనం; modern = ఆధునికం"}, {"te": "ఖాళీని పూరించండి: He ____ to school every day.", "en": "Fill in the blank: He ____ to school every day.", "opts": ["go", "goes", "going", "gone"], "ans": 1, "why": "ఏకవచన తృతీయ పురుషుడు (he) → goes"}, {"te": "“She ran quickly” వాక్యంలో “quickly” అనే పదం ఏ వ్యాకరణ భాగం?", "en": "In the sentence “She ran quickly”, the word “quickly” is a/an", "opts": [{"te": "నామవాచకం", "en": "noun"}, {"te": "క్రియ", "en": "verb"}, {"te": "క్రియా విశేషణం", "en": "adverb"}, {"te": "విశేషణం", "en": "adjective"}], "ans": 2, "why": "క్రియను (ran) ఎలా చేశారో చెప్తుంది → adverb"}, {"te": "ఖాళీని పూరించండి: I have been living here ____ 2010.", "en": "Fill in the blank: I have been living here ____ 2010.", "opts": ["for", "since", "from", "at"], "ans": 1, "why": "since + నిర్దిష్ట సమయ బిందువు (2010)"}, {"te": "“benevolent” అనే పదానికి అర్థం ఏది?", "en": "The word “benevolent” means", "opts": [{"te": "క్రూరమైన", "en": "cruel"}, {"te": "దయగల", "en": "kind"}, {"te": "సోమరి", "en": "lazy"}, {"te": "ధైర్యవంతమైన", "en": "brave"}], "ans": 1, "why": "benevolent = దయగల, కనికరంగల"}, {"te": "సరైన అక్షరక్రమంతో ఉన్న పదాన్ని ఎంచుకోండి.", "en": "Choose the correctly spelt word.", "opts": ["seperate", "separate", "separete", "seprate"], "ans": 1, "why": "separate"}, {"te": "“a piece of cake” అనే జాతీయానికి అర్థం ఏది?", "en": "The idiom “a piece of cake” means", "opts": [{"te": "చాలా కష్టం", "en": "very difficult"}, {"te": "చాలా సులభం", "en": "very easy"}, {"te": "చాలా రుచికరం", "en": "very tasty"}, {"te": "చాలా ఖరీదైనది", "en": "very costly"}], "ans": 1, "why": "a piece of cake = చాలా సులభమైన పని"}, {"te": "“The boy broke the window.” వాక్యాన్ని కర్మణి (passive) వాక్యంగా మార్చండి.", "en": "Change into passive voice: “The boy broke the window.”", "opts": ["The window was broken by the boy.", "The window is broken by the boy.", "The window has broken by the boy.", "The window broke by the boy."], "ans": 0, "why": "Past simple → was/were + past participle: was broken"}, {"te": "‘పుస్తకము’ అనే పదానికి బహువచనం ఏది?", "en": "The plural of “పుస్తకము” (book) is", "opts": ["పుస్తకములు", "పుస్తకము", "పుస్తకాల", "పుస్తకుడు"], "ans": 0, "why": "‘ము’ → ‘ములు’ కావడంతో పుస్తకములు."}, {"te": "‘పెద్ద’ అనే పదానికి వ్యతిరేకపదం ఏది?", "en": "The antonym of “పెద్ద” (big) is", "opts": ["చిన్న", "పొడవు", "లావు", "మంచి"], "ans": 0, "why": "పెద్ద × చిన్న."}, {"te": "‘తల్లి’ అనే పదానికి పర్యాయపదం ఏది?", "en": "The synonym of “తల్లి” (mother) is", "opts": ["జనని", "తండ్రి", "సోదరి", "కుమారుడు"], "ans": 0, "why": "జనని = తల్లి."}, {"te": "‘నీరు’ అనే పదానికి పర్యాయపదం ఏది?", "en": "The synonym of “నీరు” (water) is", "opts": ["జలము", "అగ్ని", "వాయువు", "భూమి"], "ans": 0, "why": "జలము = నీరు."}, {"te": "‘రాత్రి’ అనే పదానికి వ్యతిరేకపదం ఏది?", "en": "The antonym of “రాత్రి” (night) is", "opts": ["పగలు", "సాయంత్రం", "తెల్లవారుజాము", "మధ్యాహ్నం"], "ans": 0, "why": "రాత్రి × పగలు."}, {"te": "‘కన్ను’ అనే పదానికి పర్యాయపదం ఏది?", "en": "The synonym of “కన్ను” (eye) is", "opts": ["నేత్రం", "చెవి", "ముక్కు", "నోరు"], "ans": 0, "why": "నేత్రం = కన్ను."}, {"te": "‘అతడు’ అనే పదం ఏ వ్యాకరణ వర్గానికి చెందుతుంది?", "en": "The word “అతడు” (he) belongs to which grammar category?", "opts": [{"te": "సర్వనామం", "en": "pronoun"}, {"te": "నామవాచకం", "en": "noun"}, {"te": "క్రియ", "en": "verb"}, {"te": "విశేషణం", "en": "adjective"}], "ans": 0, "why": "‘అతడు’ సర్వనామం (pronoun)."}, {"te": "‘చెట్టు’ అనే పదం ఏ వ్యాకరణ వర్గానికి చెందుతుంది?", "en": "The word “చెట్టు” (tree) belongs to which grammar category?", "opts": [{"te": "నామవాచకం", "en": "noun"}, {"te": "సర్వనామం", "en": "pronoun"}, {"te": "క్రియ", "en": "verb"}, {"te": "అవ్యయం", "en": "indeclinable"}], "ans": 0, "why": "పేరును చెప్పేది నామవాచకం."}, {"te": "‘ఆకాశం’ అనే పదానికి పర్యాయపదం ఏది?", "en": "The synonym of “ఆకాశం” (sky) is", "opts": ["నభము", "భూమి", "సముద్రం", "పర్వతం"], "ans": 0, "why": "నభము = ఆకాశం."}, {"te": "‘తేనె’ అనే పదానికి పర్యాయపదం ఏది?", "en": "The synonym of “తేనె” (honey) is", "opts": ["మధువు", "పాలు", "నెయ్యి", "నీరు"], "ans": 0, "why": "మధువు = తేనె."}, {"te": "‘లాభం’ అనే పదానికి వ్యతిరేకపదం ఏది?", "en": "The antonym of “లాభం” (profit) is", "opts": ["నష్టం", "ఆదాయం", "పెట్టుబడి", "ధర"], "ans": 0, "why": "లాభం × నష్టం."}, {"te": "‘రామ + ఆలయము = రామాలయము’ — ఇది ఏ సంధి?", "en": "“రామ + ఆలయము = రామాలయము” is an example of which sandhi?", "opts": ["సవర్ణదీర్ఘ సంధి", "గుణ సంధి", "యణాదేశ సంధి", "త్రిక సంధి"], "ans": 0, "why": "అ + ఆ = ఆ కావడం సవర్ణదీర్ఘ సంధి."}, {"te": "‘హృదయం’ అనే పదానికి తెలుగు పదం ఏది?", "en": "The Telugu word for “హృదయం” (heart) is", "opts": ["గుండె", "తల", "చేయి", "కాలు"], "ans": 0, "why": "హృదయం = గుండె."}, {"te": "‘గురువు’ అనే పదానికి వ్యతిరేకపదం ఏది?", "en": "The antonym of “గురువు” (teacher) is", "opts": ["శిష్యుడు", "విద్యార్థి", "మిత్రుడు", "తండ్రి"], "ans": 0, "why": "గురువు × శిష్యుడు."}, {"te": "‘పూవు’ అనే పదానికి పర్యాయపదం ఏది?", "en": "The synonym of “పూవు” (flower) is", "opts": ["పుష్పం", "పండు", "ఆకు", "కాండం"], "ans": 0, "why": "పుష్పం = పూవు."}, {"te": "“big” అనే పదానికి పర్యాయపదం ఎంచుకోండి.", "en": "Choose the synonym of “big”.", "opts": ["small", "large", "tiny", "little"], "ans": 1, "why": "big = large (పెద్దది)."}, {"te": "“always” అనే పదానికి వ్యతిరేకపదం ఎంచుకోండి.", "en": "Choose the antonym of “always”.", "opts": ["often", "never", "sometimes", "usually"], "ans": 1, "why": "always × never."}, {"te": "ఖాళీని పూరించండి: She ____ a book now.", "en": "Fill in the blank: She ____ a book now.", "opts": ["read", "reads", "is reading", "has read"], "ans": 2, "why": "now → present continuous: is reading."}, {"te": "“box” అనే పదానికి బహువచనం ఏది?", "en": "The plural of “box” is", "opts": ["boxs", "boxes", "boxen", "boxies"], "ans": 1, "why": "s, x, ch, sh తో ముగిసే పదాలకు -es చేరుతుంది."}, {"te": "ఖాళీని పూరించండి: He is good ____ English.", "en": "Fill in the blank: He is good ____ English.", "opts": ["in", "on", "at", "for"], "ans": 2, "why": "good at + subject / skill."}], "science": [{"te": "తటస్థ ద్రావణం (neutral solution) pH విలువ ఎంత?", "en": "The pH of a neutral solution is", "opts": ["0", "7", "14", "1"], "ans": 1, "why": "pH 7 తటస్థం; 7 కంటే తక్కువ ఆమ్లం, ఎక్కువ క్షారం"}, {"te": "సాధారణ హైడ్రోక్లోరిక్ ఆమ్లంతో జింక్ చర్య జరిగితే ఏ వాయువు వెలువడుతుంది?", "en": "Which gas is released when dilute hydrochloric acid reacts with zinc?", "opts": [{"te": "హైడ్రోజన్", "en": "Hydrogen"}, {"te": "ఆక్సిజన్", "en": "Oxygen"}, {"te": "క్లోరిన్", "en": "Chlorine"}, {"te": "కార్బన్ డయాక్సైడ్", "en": "Carbon dioxide"}], "ans": 0, "why": "Zn + 2HCl → ZnCl₂ + H₂↑"}, {"te": "ఇథనాల్‌లో ఉండే క్రియాత్మక సమూహం (functional group) ఏది?", "en": "The functional group present in ethanol is", "opts": ["–COOH", "–OH", "–CHO", "–CO–"], "ans": 1, "why": "ఇథనాల్ = C₂H₅OH, ఇది ఆల్కహాల్"}, {"te": "కుంభాకార దర్పణం (convex mirror) ఎప్పుడూ ఏ రకమైన ప్రతిబింబాన్ని ఏర్పరుస్తుంది?", "en": "A convex mirror always forms an image that is", "opts": [{"te": "నిజం, తలకిందులుగా, పెద్దది", "en": "real, inverted, enlarged"}, {"te": "మిథ్య, నిటారుగా, చిన్నది", "en": "virtual, erect, diminished"}, {"te": "నిజం, నిటారుగా, అదే పరిమాణం", "en": "real, erect, same size"}, {"te": "మిథ్య, తలకిందులుగా, పెద్దది", "en": "virtual, inverted, enlarged"}], "ans": 1, "why": "కుంభాకార దర్పణం ద్వారా ఏర్పడేది ఎప్పుడూ మిథ్య ప్రతిబింబం"}, {"te": "విద్యుత్ ప్రవాహానికి SI ప్రమాణం ఏది?", "en": "The SI unit of electric current is", "opts": [{"te": "వోల్ట్", "en": "volt"}, {"te": "ఆంపియర్", "en": "ampere"}, {"te": "ఓమ్", "en": "ohm"}, {"te": "వాట్", "en": "watt"}], "ans": 1, "why": "ప్రవాహం I → ఆంపియర్ (A)"}, {"te": "నాభ్యంతరం 50 సెం.మీ. ఉన్న కటక సామర్థ్యం ఎంత?", "en": "The power of a lens of focal length 50 cm is", "opts": ["0.5 D", "2 D", "5 D", "50 D"], "ans": 1, "why": "P = 100/f (సెం.మీ.లో) = 100/50 = 2 D"}, {"te": "శరీర సమతౌల్యాన్ని (balance) నియంత్రించే మెదడు భాగం ఏది?", "en": "Which part of the brain controls balance and posture?", "opts": [{"te": "సెరిబ్రమ్", "en": "Cerebrum"}, {"te": "సెరిబెల్లమ్", "en": "Cerebellum"}, {"te": "మెడుల్లా", "en": "Medulla"}, {"te": "హైపోథాలమస్", "en": "Hypothalamus"}], "ans": 1, "why": "సెరిబెల్లమ్ శరీర సమతౌల్యాన్ని నియంత్రిస్తుంది"}, {"te": "మానవ శరీర కణంలో క్రోమోజోముల సంఖ్య ఎంత?", "en": "The number of chromosomes in a human body cell is", "opts": ["23", "44", "46", "48"], "ans": 2, "why": "23 జతలు = 46 క్రోమోజోములు"}, {"te": "కింది వాటిలో జీవ విఘటనం చెందే (biodegradable) వ్యర్థం ఏది?", "en": "Which of the following is a biodegradable waste?", "opts": [{"te": "ప్లాస్టిక్", "en": "Plastic"}, {"te": "పాలిథిన్", "en": "Polythene"}, {"te": "కూరగాయల తొక్కలు", "en": "Vegetable peels"}, {"te": "గాజు", "en": "Glass"}], "ans": 2, "why": "కూరగాయల తొక్కలు సూక్ష్మజీవుల చర్యతో విఘటనం చెందుతాయి"}, {"te": "ఆక్సిజన్ సమక్షంలో జరిగే శ్వాసక్రియను ఏమంటారు?", "en": "Respiration that takes place in the presence of oxygen is called", "opts": [{"te": "వాయురహిత శ్వాసక్రియ", "en": "anaerobic respiration"}, {"te": "వాయుసహిత శ్వాసక్రియ", "en": "aerobic respiration"}, {"te": "కిణ్వనం", "en": "fermentation"}, {"te": "ప్రకాశ సంశ్లేషణ", "en": "photosynthesis"}], "ans": 1, "why": "ఆక్సిజన్‌తో జరిగేది aerobic respiration"}, {"te": "ఎండలో చర్మంలో తయారయ్యే విటమిన్ ఏది?", "en": "Which vitamin is made in the skin in sunlight?", "opts": [{"te": "విటమిన్ A", "en": "Vitamin A"}, {"te": "విటమిన్ C", "en": "Vitamin C"}, {"te": "విటమిన్ D", "en": "Vitamin D"}, {"te": "విటమిన్ K", "en": "Vitamin K"}], "ans": 2, "why": "సూర్యకాంతి సహాయంతో చర్మంలో విటమిన్ D తయారవుతుంది."}, {"te": "బలం (force) యొక్క SI ప్రమాణం ఏది?", "en": "The SI unit of force is", "opts": [{"te": "న్యూటన్", "en": "newton"}, {"te": "జూల్", "en": "joule"}, {"te": "పాస్కల్", "en": "pascal"}, {"te": "వాట్", "en": "watt"}], "ans": 0, "why": "F = ma → న్యూటన్ (N)."}, {"te": "కాంతిసంశ్లేషణలో మొక్కలు గాలి నుండి తీసుకునే వాయువు ఏది?", "en": "Which gas do plants take from air for photosynthesis?", "opts": [{"te": "ఆక్సిజన్", "en": "Oxygen"}, {"te": "కార్బన్ డయాక్సైడ్", "en": "Carbon dioxide"}, {"te": "నైట్రోజన్", "en": "Nitrogen"}, {"te": "హైడ్రోజన్", "en": "Hydrogen"}], "ans": 1, "why": "6CO₂ + 6H₂O → గ్లూకోజ్ + 6O₂."}, {"te": "భూమి వాతావరణంలో అత్యధికంగా ఉండే వాయువు ఏది?", "en": "Which gas is most abundant in the Earth's atmosphere?", "opts": [{"te": "ఆక్సిజన్", "en": "Oxygen"}, {"te": "నైట్రోజన్", "en": "Nitrogen"}, {"te": "కార్బన్ డయాక్సైడ్", "en": "Carbon dioxide"}, {"te": "హైడ్రోజన్", "en": "Hydrogen"}], "ans": 1, "why": "వాతావరణంలో దాదాపు 78% నైట్రోజన్."}, {"te": "విద్యుత్ ఆవేశం (charge) యొక్క SI ప్రమాణం ఏది?", "en": "The SI unit of electric charge is", "opts": [{"te": "కూలంబ్", "en": "coulomb"}, {"te": "ఆంపియర్", "en": "ampere"}, {"te": "వోల్ట్", "en": "volt"}, {"te": "ఓమ్", "en": "ohm"}], "ans": 0, "why": "ఆవేశం Q → కూలంబ్ (C)."}, {"te": "మానవ శరీరంలో రక్తాన్ని పంప్ చేసే అవయవం ఏది?", "en": "Which organ pumps blood in the human body?", "opts": [{"te": "గుండె", "en": "Heart"}, {"te": "ఊపిరితిత్తులు", "en": "Lungs"}, {"te": "కాలేయం", "en": "Liver"}, {"te": "కిడ్నీ", "en": "Kidney"}], "ans": 0, "why": "గుండె రక్తాన్ని శరీరం అంతటా పంపుతుంది."}, {"te": "ఇనుము లోపం వల్ల వచ్చే వ్యాధి ఏది?", "en": "Deficiency of iron causes", "opts": [{"te": "రక్తహీనత", "en": "anaemia"}, {"te": "స్కర్వీ", "en": "scurvy"}, {"te": "రికెట్స్", "en": "rickets"}, {"te": "గాయిటర్", "en": "goitre"}], "ans": 0, "why": "ఇనుము హీమోగ్లోబిన్ తయారీకి కావాలి — లోపిస్తే రక్తహీనత."}, {"te": "నీటి రసాయన సూత్రం ఏది?", "en": "The chemical formula of water is", "opts": ["H₂O", "CO₂", "O₂", "H₂O₂"], "ans": 0, "why": "నీటి అణువులో 2 హైడ్రోజన్ + 1 ఆక్సిజన్."}, {"te": "కింది వాటిలో పునరుత్పాదకం కాని శక్తి వనరు ఏది?", "en": "Which of the following is a non-renewable source of energy?", "opts": [{"te": "సూర్యకాంతి", "en": "Solar energy"}, {"te": "గాలి", "en": "Wind"}, {"te": "బొగ్గు", "en": "Coal"}, {"te": "జలశక్తి", "en": "Hydro power"}], "ans": 2, "why": "బొగ్గు ఒకసారి అయిపోయే శిలాజ ఇంధనం."}, {"te": "శూన్యంలో కాంతి వేగం దాదాపు ఎంత?", "en": "The speed of light in vacuum is about", "opts": [{"te": "3 × 10⁸ మీ./సె.", "en": "3 × 10⁸ m/s"}, {"te": "3 × 10⁶ మీ./సె.", "en": "3 × 10⁶ m/s"}, {"te": "3 × 10⁵ మీ./సె.", "en": "3 × 10⁵ m/s"}, {"te": "3 × 10¹⁰ మీ./సె.", "en": "3 × 10¹⁰ m/s"}], "ans": 0, "why": "కాంతి వేగం ≈ 3 × 10⁸ మీ./సె."}, {"te": "విటమిన్ C లోపం వల్ల వచ్చే వ్యాధి ఏది?", "en": "Deficiency of vitamin C causes", "opts": [{"te": "స్కర్వీ", "en": "scurvy"}, {"te": "రికెట్స్", "en": "rickets"}, {"te": "బెరిబెరి", "en": "beriberi"}, {"te": "రాత్రి గుడ్డితనం", "en": "night blindness"}], "ans": 0, "why": "విటమిన్ C లోపిస్తే స్కర్వీ వస్తుంది."}, {"te": "మానవ శరీరంలో అత్యంత పెద్ద అవయవం ఏది?", "en": "The largest organ of the human body is", "opts": [{"te": "చర్మం", "en": "Skin"}, {"te": "కాలేయం", "en": "Liver"}, {"te": "మెదడు", "en": "Brain"}, {"te": "గుండె", "en": "Heart"}], "ans": 0, "why": "చర్మం శరీరంలో అత్యంత పెద్ద అవయవం."}, {"te": "మొక్కలో నీటిని మూలాల నుంచి పైకి తీసుకెళ్లే కణజాలం ఏది?", "en": "Which tissue carries water upward in a plant?", "opts": [{"te": "క్సైలెమ్", "en": "Xylem"}, {"te": "ఫ్లోయెమ్", "en": "Phloem"}, {"te": "పారెన్కైమా", "en": "Parenchyma"}, {"te": "కొలెన్కైమా", "en": "Collenchyma"}], "ans": 0, "why": "క్సైలెమ్ నీటిని, ఫ్లోయెమ్ ఆహారాన్ని రవాణా చేస్తాయి."}, {"te": "ధ్వని ఏ మాధ్యమంలో ప్రయాణించదు?", "en": "Sound cannot travel through", "opts": [{"te": "శూన్యం", "en": "Vacuum"}, {"te": "గాలి", "en": "Air"}, {"te": "నీరు", "en": "Water"}, {"te": "ఉక్కు", "en": "Steel"}], "ans": 0, "why": "ధ్వని ప్రయాణానికి మాధ్యమం కావాలి — శూన్యంలో వెళ్లదు."}, {"te": "పౌనఃపున్యం (frequency) యొక్క ప్రమాణం ఏది?", "en": "The unit of frequency is", "opts": [{"te": "హెర్ట్జ్", "en": "hertz"}, {"te": "డెసిబెల్", "en": "decibel"}, {"te": "వాట్", "en": "watt"}, {"te": "న్యూటన్", "en": "newton"}], "ans": 0, "why": "పౌనఃపున్యం → హెర్ట్జ్ (Hz)."}, {"te": "నిమ్మలో ఉండే ఆమ్లం ఏది?", "en": "Which acid is present in lemon?", "opts": [{"te": "సిట్రిక్ ఆమ్లం", "en": "Citric acid"}, {"te": "లాక్టిక్ ఆమ్లం", "en": "Lactic acid"}, {"te": "ఆక్సాలిక్ ఆమ్లం", "en": "Oxalic acid"}, {"te": "టార్టారిక్ ఆమ్లం", "en": "Tartaric acid"}], "ans": 0, "why": "నిమ్మలో సిట్రిక్ ఆమ్లం ఉంటుంది."}, {"te": "నీటి ఆవిరి నీటిగా మారే ప్రక్రియను ఏమంటారు?", "en": "The process of water vapour turning into water is called", "opts": [{"te": "ఘనీభవనం", "en": "condensation"}, {"te": "బాష్పీభవనం", "en": "evaporation"}, {"te": "హిమీకరణం", "en": "freezing"}, {"te": "ద్రవీభవనం", "en": "melting"}], "ans": 0, "why": "ఆవిరి → నీరు = ఘనీభవనం."}, {"te": "సూర్యునికి అత్యంత దగ్గరగా ఉన్న గ్రహం ఏది?", "en": "Which planet is nearest to the Sun?", "opts": [{"te": "బుధుడు", "en": "Mercury"}, {"te": "శుక్రుడు", "en": "Venus"}, {"te": "భూమి", "en": "Earth"}, {"te": "అంగారకుడు", "en": "Mars"}], "ans": 0, "why": "బుధుడు (Mercury) సూర్యునికి అత్యంత దగ్గరగా ఉంది."}, {"te": "మానవ శరీర సాధారణ ఉష్ణోగ్రత దాదాపు ఎంత?", "en": "The normal body temperature of a human is about", "opts": ["37 °C", "40 °C", "32 °C", "35 °C"], "ans": 0, "why": "సాధారణ శరీర ఉష్ణోగ్రత దాదాపు 37 °C (98.6 °F)."}, {"te": "కింది వాటిలో విద్యుత్తును ప్రసరించే పదార్థం ఏది?", "en": "Which of the following conducts electricity?", "opts": [{"te": "రబ్బరు", "en": "Rubber"}, {"te": "గాజు", "en": "Glass"}, {"te": "రాగి", "en": "Copper"}, {"te": "ప్లాస్టిక్", "en": "Plastic"}], "ans": 2, "why": "రాగి లోహం — విద్యుత్ వాహకం."}], "social": [{"te": "1885లో భారత జాతీయ కాంగ్రెస్‌ను స్థాపించినది ఎవరు?", "en": "Who founded the Indian National Congress in 1885?", "opts": [{"te": "ఎ. ఓ. హ్యూమ్", "en": "A. O. Hume"}, {"te": "డబ్ల్యు. సి. బెనర్జీ", "en": "W. C. Bonnerjee"}, {"te": "దాదాభాయ్ నౌరోజీ", "en": "Dadabhai Naoroji"}, {"te": "గోపాలకృష్ణ గోఖలే", "en": "G. K. Gokhale"}], "ans": 0, "why": "ఎ. ఓ. హ్యూమ్ 1885లో కాంగ్రెస్‌ను స్థాపించారు; మొదటి అధ్యక్షుడు డబ్ల్యు. సి. బెనర్జీ"}, {"te": "జలియన్‌వాలాబాగ్ హత్యాకాండ ఏ సంవత్సరంలో జరిగింది?", "en": "The Jallianwala Bagh massacre took place in", "opts": ["1918", "1919", "1920", "1922"], "ans": 1, "why": "13 ఏప్రిల్ 1919, అమృత్‌సర్"}, {"te": "భారతదేశంలో అత్యంత పొడవైన నది ఏది?", "en": "Which is the longest river in India?", "opts": [{"te": "గోదావరి", "en": "Godavari"}, {"te": "గంగా", "en": "Ganga"}, {"te": "బ్రహ్మపుత్ర", "en": "Brahmaputra"}, {"te": "కృష్ణా", "en": "Krishna"}], "ans": 1, "why": "గంగా దాదాపు 2,525 కి.మీ."}, {"te": "భారత రాజ్యాంగం ఏ తేదీ నుండి అమలులోకి వచ్చింది?", "en": "The Indian Constitution came into force on", "opts": [{"te": "26 జనవరి 1950", "en": "26 January 1950"}, {"te": "15 ఆగస్టు 1947", "en": "15 August 1947"}, {"te": "26 నవంబర్ 1949", "en": "26 November 1949"}, {"te": "2 అక్టోబర్ 1950", "en": "2 October 1950"}], "ans": 0, "why": "26 నవంబర్ 1949న ఆమోదించారు, 26 జనవరి 1950న అమలులోకి వచ్చింది"}, {"te": "విస్తీర్ణంలో భారతదేశంలో అతిపెద్ద రాష్ట్రం ఏది?", "en": "Which is the largest state of India by area?", "opts": [{"te": "మధ్యప్రదేశ్", "en": "Madhya Pradesh"}, {"te": "రాజస్థాన్", "en": "Rajasthan"}, {"te": "మహారాష్ట్ర", "en": "Maharashtra"}, {"te": "ఉత్తర ప్రదేశ్", "en": "Uttar Pradesh"}], "ans": 1, "why": "రాజస్థాన్ వైశాల్యం దాదాపు 3.42 లక్ష చ.కి.మీ."}, {"te": "కర్కట రేఖ (Tropic of Cancer) భారతదేశంలో ఎన్ని రాష్ట్రాల గుండా వెళుతుంది?", "en": "The Tropic of Cancer passes through how many Indian states?", "opts": ["6", "7", "8", "9"], "ans": 2, "why": "గుజరాత్, రాజస్థాన్, మధ్యప్రదేశ్, ఛత్తీస్‌గఢ్, జార్ఖండ్, పశ్చిమ బెంగాల్, త్రిపుర, మిజోరాం = 8"}, {"te": "క్విట్ ఇండియా ఉద్యమం ఏ సంవత్సరంలో ప్రారంభమైంది?", "en": "The Quit India Movement was launched in", "opts": ["1930", "1935", "1942", "1945"], "ans": 2, "why": "9 ఆగస్టు 1942, బొంబాయిలో"}, {"te": "స్వతంత్ర భారతదేశ మొదటి గవర్నర్ జనరల్ ఎవరు?", "en": "Who was the first Governor-General of independent India?", "opts": [{"te": "సి. రాజగోపాలాచారి", "en": "C. Rajagopalachari"}, {"te": "లార్డ్ మౌంట్‌బాటన్", "en": "Lord Mountbatten"}, {"te": "లార్డ్ వేవెల్", "en": "Lord Wavell"}, {"te": "రాజేంద్ర ప్రసాద్", "en": "Rajendra Prasad"}], "ans": 1, "why": "లార్డ్ మౌంట్‌బాటన్; తర్వాత సి. రాజగోపాలాచారి"}, {"te": "పత్తి సాగుకు అత్యంత అనుకూలమైన మట్టి ఏది?", "en": "Which soil is most suitable for cotton cultivation?", "opts": [{"te": "ఎర్ర మట్టి", "en": "Red soil"}, {"te": "నల్ల మట్టి", "en": "Black soil"}, {"te": "ఒండ్రు మట్టి", "en": "Alluvial soil"}, {"te": "లేటరైట్ మట్టి", "en": "Laterite soil"}], "ans": 1, "why": "నల్ల మట్టి (రేగడి మట్టి) తేమను ఎక్కువ కాలం ఉంచుతుంది"}, {"te": "ఐక్యరాజ్యసమితి (UN) ప్రధాన కార్యాలయం ఎక్కడ ఉంది?", "en": "The headquarters of the United Nations is in", "opts": [{"te": "జెనీవా", "en": "Geneva"}, {"te": "న్యూయార్క్", "en": "New York"}, {"te": "పారిస్", "en": "Paris"}, {"te": "వియన్నా", "en": "Vienna"}], "ans": 1, "why": "UN ప్రధాన కార్యాలయం న్యూయార్క్‌లో ఉంది"}, {"te": "మొహెంజోదారో ఏ నది తీరంలో ఉంది?", "en": "Mohenjo-daro is situated on the bank of which river?", "opts": [{"te": "సింధు", "en": "Indus"}, {"te": "గంగా", "en": "Ganga"}, {"te": "గోదావరి", "en": "Godavari"}, {"te": "కావేరి", "en": "Kaveri"}], "ans": 0, "why": "సింధు నది తీరంలో (ఇప్పటి పాకిస్తాన్)."}, {"te": "బెంగాల్‌కు మొదటి గవర్నర్ జనరల్ ఎవరు?", "en": "Who was the first Governor-General of Bengal?", "opts": [{"te": "వారెన్ హేస్టింగ్స్", "en": "Warren Hastings"}, {"te": "రాబర్ట్ క్లైవ్", "en": "Robert Clive"}, {"te": "లార్డ్ కార్న్‌వాలిస్", "en": "Lord Cornwallis"}, {"te": "విలియం బెంటింక్", "en": "William Bentinck"}], "ans": 0, "why": "1773లో వారెన్ హేస్టింగ్స్ మొదటి గవర్నర్ జనరల్."}, {"te": "భారత మొదటి ప్రధాని ఎవరు?", "en": "Who was the first Prime Minister of India?", "opts": [{"te": "జవహర్‌లాల్ నెహ్రూ", "en": "Jawaharlal Nehru"}, {"te": "సర్దార్ పటేల్", "en": "Sardar Patel"}, {"te": "రాజేంద్ర ప్రసాద్", "en": "Rajendra Prasad"}, {"te": "లాల్ బహదూర్ శాస్త్రి", "en": "Lal Bahadur Shastri"}], "ans": 0, "why": "నెహ్రూ 1947 నుంచి 1964 వరకు ప్రధాని."}, {"te": "దండి మార్చ్ (ఉప్పు సత్యాగ్రహం) ఏ సంవత్సరంలో జరిగింది?", "en": "The Dandi March (Salt Satyagraha) took place in", "opts": ["1920", "1930", "1942", "1919"], "ans": 1, "why": "12 మార్చి 1930న గాంధీ దండి యాత్ర ప్రారంభమైంది."}, {"te": "ప్రపంచంలో అతిపెద్ద మహాసముద్రం ఏది?", "en": "Which is the largest ocean in the world?", "opts": [{"te": "పసిఫిక్ మహాసముద్రం", "en": "Pacific Ocean"}, {"te": "అట్లాంటిక్ మహాసముద్రం", "en": "Atlantic Ocean"}, {"te": "హిందూ మహాసముద్రం", "en": "Indian Ocean"}, {"te": "ఆర్కిటిక్ మహాసముద్రం", "en": "Arctic Ocean"}], "ans": 0, "why": "పసిఫిక్ మహాసముద్రం అతిపెద్దది."}, {"te": "భారత జాతీయ వృక్షం ఏది?", "en": "Which is the national tree of India?", "opts": [{"te": "మర్రి", "en": "Banyan"}, {"te": "వేప", "en": "Neem"}, {"te": "తేదీ", "en": "Date palm"}, {"te": "దేవదారు", "en": "Deodar"}], "ans": 0, "why": "మర్రి (Banyan) భారత జాతీయ వృక్షం."}, {"te": "భారత పార్లమెంట్‌లోని దిగువ సభ ఏది?", "en": "Which is the lower house of the Indian Parliament?", "opts": [{"te": "లోక్‌సభ", "en": "Lok Sabha"}, {"te": "రాజ్యసభ", "en": "Rajya Sabha"}, {"te": "విధానసభ", "en": "Vidhan Sabha"}, {"te": "పంచాయతీ", "en": "Panchayat"}], "ans": 0, "why": "లోక్‌సభ = దిగువ సభ (ప్రజా ప్రతినిధుల సభ)."}, {"te": "అంతరిక్షానికి వెళ్లిన మొదటి భారతీయుడు ఎవరు?", "en": "Who was the first Indian to go to space?", "opts": [{"te": "రాకేష్ శర్మ", "en": "Rakesh Sharma"}, {"te": "కల్పనా చావ్లా", "en": "Kalpana Chawla"}, {"te": "సునీతా విలియమ్స్", "en": "Sunita Williams"}, {"te": "విక్రమ్ సారాభాయ్", "en": "Vikram Sarabhai"}], "ans": 0, "why": "1984లో రాకేష్ శర్మ సోయుజ్ T-11 లో వెళ్లారు."}, {"te": "‘భారత ఇనుప మనిషి’ అని ఎవరిని పిలుస్తారు?", "en": "Who is called the “Iron Man of India”?", "opts": [{"te": "సర్దార్ వల్లభ్‌భాయ్ పటేల్", "en": "Sardar Vallabhbhai Patel"}, {"te": "భగత్ సింగ్", "en": "Bhagat Singh"}, {"te": "సుభాష్ చంద్రబోస్", "en": "Subhas Chandra Bose"}, {"te": "బి. ఆర్. అంబేద్కర్", "en": "B. R. Ambedkar"}], "ans": 0, "why": "రాష్ట్రాల విలీనంలో పటేల్ పాత్ర కోసం ఈ పేరు."}, {"te": "భారత రాజ్యాంగాన్ని ఆమోదించిన తేదీ ఏది?", "en": "The Indian Constitution was adopted on", "opts": [{"te": "26 నవంబర్ 1949", "en": "26 November 1949"}, {"te": "26 జనవరి 1950", "en": "26 January 1950"}, {"te": "15 ఆగస్టు 1947", "en": "15 August 1947"}, {"te": "2 అక్టోబర్ 1950", "en": "2 October 1950"}], "ans": 0, "why": "26 నవంబర్ 1949న ఆమోదించారు; 26 జనవరి 1950న అమలులోకి వచ్చింది."}, {"te": "రిజర్వ్ బ్యాంక్ ఆఫ్ ఇండియా ప్రధాన కార్యాలయం ఎక్కడ ఉంది?", "en": "Where is the headquarters of the Reserve Bank of India?", "opts": [{"te": "ముంబై", "en": "Mumbai"}, {"te": "న్యూఢిల్లీ", "en": "New Delhi"}, {"te": "కోల్‌కతా", "en": "Kolkata"}, {"te": "చెన్నై", "en": "Chennai"}], "ans": 0, "why": "RBI ప్రధాన కార్యాలయం ముంబైలో ఉంది."}, {"te": "భారత జాతీయ కాంగ్రెస్ మొదటి అధ్యక్షుడు ఎవరు?", "en": "Who was the first president of the Indian National Congress?", "opts": [{"te": "డబ్ల్యు. సి. బెనర్జీ", "en": "W. C. Bonnerjee"}, {"te": "ఎ. ఓ. హ్యూమ్", "en": "A. O. Hume"}, {"te": "దాదాభాయ్ నౌరోజీ", "en": "Dadabhai Naoroji"}, {"te": "బద్రుద్దీన్ త్యాబ్జీ", "en": "Badruddin Tyabji"}], "ans": 0, "why": "1885లో బొంబాయి సమావేశంలో బెనర్జీ మొదటి అధ్యక్షుడు."}, {"te": "జనాభా ప్రకారం ప్రపంచంలో అతిపెద్ద ఖండం ఏది?", "en": "Which continent has the largest population?", "opts": [{"te": "ఆసియా", "en": "Asia"}, {"te": "ఆఫ్రికా", "en": "Africa"}, {"te": "ఐరోపా", "en": "Europe"}, {"te": "ఉత్తర అమెరికా", "en": "North America"}], "ans": 0, "why": "ఆసియా జనాభా ప్రపంచంలో అత్యధికం."}, {"te": "భారతదేశంలో రుతుపవనాలు సాధారణంగా ఏ నెలల్లో ఉంటాయి?", "en": "The monsoon season in India is usually from", "opts": [{"te": "జూన్ – సెప్టెంబర్", "en": "June – September"}, {"te": "మార్చి – మే", "en": "March – May"}, {"te": "అక్టోబర్ – డిసెంబర్", "en": "October – December"}, {"te": "జనవరి – ఫిబ్రవరి", "en": "January – February"}], "ans": 0, "why": "నైరుతి రుతుపవనాలు జూన్ నుంచి సెప్టెంబర్ వరకు."}, {"te": "కళింగ యుద్ధం ఎవరు చేశారు?", "en": "Who fought the Kalinga war?", "opts": [{"te": "అశోకుడు", "en": "Ashoka"}, {"te": "చంద్రగుప్త మౌర్యుడు", "en": "Chandragupta Maurya"}, {"te": "సముద్రగుప్తుడు", "en": "Samudragupta"}, {"te": "హర్షుడు", "en": "Harsha"}], "ans": 0, "why": "అశోకుడు క్రీ.పూ. 261లో కళింగ యుద్ధం చేశాడు."}, {"te": "భారత మొదటి మహిళా రాష్ట్రపతి ఎవరు?", "en": "Who was the first woman President of India?", "opts": [{"te": "ప్రతిభా పాటిల్", "en": "Pratibha Patil"}, {"te": "ఇందిరా గాంధీ", "en": "Indira Gandhi"}, {"te": "సరోజినీ నాయుడు", "en": "Sarojini Naidu"}, {"te": "ద్రౌపది ముర్ము", "en": "Droupadi Murmu"}], "ans": 0, "why": "ప్రతిభా పాటిల్ 2007లో రాష్ట్రపతి అయ్యారు."}, {"te": "73వ రాజ్యాంగ సవరణ ఏ వ్యవస్థకు సంబంధించింది?", "en": "The 73rd Constitutional Amendment is related to", "opts": [{"te": "పంచాయతీ రాజ్", "en": "Panchayati Raj"}, {"te": "మున్సిపాలిటీలు", "en": "Municipalities"}, {"te": "అధికారుల ఎంపిక", "en": "Civil services"}, {"te": "ఎన్నికలు", "en": "Elections"}], "ans": 0, "why": "73వ సవరణ గ్రామ పంచాయతీలకు రాజ్యాంగ హామీ ఇచ్చింది."}, {"te": "ప్రపంచంలో అత్యంత ఎత్తైన శిఖరం ఏది?", "en": "Which is the highest peak in the world?", "opts": [{"te": "ఎవరెస్ట్", "en": "Mount Everest"}, {"te": "K2", "en": "K2"}, {"te": "కంచెన్‌జంగా", "en": "Kanchenjunga"}, {"te": "మకాలూ", "en": "Makalu"}], "ans": 0, "why": "ఎవరెస్ట్ 8,848 మీ. — ప్రపంచంలో అత్యంత ఎత్తైన శిఖరం."}, {"te": "అతి చిన్న ఖండం ఏది?", "en": "Which is the smallest continent?", "opts": [{"te": "ఆస్ట్రేలియా", "en": "Australia"}, {"te": "ఐరోపా", "en": "Europe"}, {"te": "అంటార్కిటికా", "en": "Antarctica"}, {"te": "దక్షిణ అమెరికా", "en": "South America"}], "ans": 0, "why": "ఆస్ట్రేలియా అతి చిన్న ఖండం."}, {"te": "ఆంధ్రప్రదేశ్ రాజధాని ఏది?", "en": "What is the capital of Andhra Pradesh?", "opts": [{"te": "అమరావతి", "en": "Amaravati"}, {"te": "హైదరాబాద్", "en": "Hyderabad"}, {"te": "విశాఖపట్నం", "en": "Visakhapatnam"}, {"te": "కర్నూలు", "en": "Kurnool"}], "ans": 0, "why": "అమరావతి ఆంధ్రప్రదేశ్ రాజధాని."}]};
 
 function quizAllScores() {
   try { return JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}") || {}; } catch (e) { return {}; }
@@ -1439,16 +1455,41 @@ function quizDone() {
   return quizMyScores().every(function (v) { return v !== null; });
 }
 
+/* each student gets his own 25 questions out of the 30-question pool */
+function quizShuffle(arr, seed) {
+  var s = 2166136261;
+  for (var i = 0; i < seed.length; i++) { s ^= seed.charCodeAt(i); s = Math.imul(s, 16777619) >>> 0; }
+  var a = arr.slice();
+  for (var k = a.length - 1; k > 0; k--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    var j = s % (k + 1);
+    var t = a[k]; a[k] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function quizPaperFor(subjectId) {
+  var pool = QUIZ_BANK[subjectId] || [];
+  var sid = (state.candidate && state.candidate.id) ? state.candidate.id : "guest";
+  var seed = sid + "|" + subjectId;
+  var picked = quizShuffle(pool, seed).slice(0, QUIZ_PER_LEVEL);
+  return picked.map(function (q, qi) {
+    var oi = quizShuffle(q.opts.map(function (_, i) { return i; }), seed + "|o|" + qi);
+    return { te: q.te, en: q.en, why: q.why,
+             opts: oi.map(function (i) { return q.opts[i]; }),
+             ans: oi.indexOf(q.ans) };
+  });
+}
+
 function renderQuizHome() {
   var sc = quizMyScores();
-  $("quizGrid").innerHTML = QUIZ_LEVELS.map(function (lv, i) {
+  $("quizGrid").innerHTML = QUIZ_SUBJECTS.map(function (s, i) {
     var done = sc[i] !== null;
-    return '<button class="quizCard" type="button" data-lv="' + i + '">' +
-             '<span class="quizLv">LEVEL ' + (i + 1) + (done ? " · పూర్తయింది" : "") + '</span>' +
-             '<span class="quizName">' + lv.te + '</span>' +
-             '<span class="quizEn">' + lv.en + '</span>' +
-             '<span class="quizMeta">' + QUIZ_PER_LEVEL + ' ప్రశ్నలు · ' + QUIZ_MINUTES + ' నిమిషాలు</span>' +
-             (done ? '<span class="quizScore">స్కోరు: ' + sc[i] + ' / ' + QUIZ_PER_LEVEL + '</span>' : '') +
+    return '<button class="subj-card quizCard' + (done ? " done" : "") + '" type="button" data-lv="' + i + '">' +
+             '<span class="subj-te">' + s.te + '</span>' +
+             '<span class="subj-en">' + s.en + '</span>' +
+             '<span class="subj-meta">' + QUIZ_PER_LEVEL + ' ప్రశ్నలు · ' + QUIZ_MINUTES + ' నిమిషాలు</span>' +
+             (done ? '<span class="quizDone">✓ పూర్తయింది · స్కోరు ' + sc[i] + ' / ' + QUIZ_PER_LEVEL + '</span>' : '') +
            '</button>';
   }).join("");
   Array.prototype.forEach.call($("quizGrid").querySelectorAll(".quizCard"), function (b) {
@@ -1457,9 +1498,30 @@ function renderQuizHome() {
   $("quizWinBtn").hidden = !quizDone();
 }
 
+function quizDecorateHome() {
+  var sc = quizMyScores();
+  Array.prototype.forEach.call(document.querySelectorAll("#subjectGrid .subj-card"), function (b) {
+    var id = b.getAttribute("data-id");
+    var idx = -1;
+    for (var k = 0; k < QUIZ_SUBJECTS.length; k++) if (QUIZ_SUBJECTS[k].id === id) idx = k;
+    if (idx < 0 || sc[idx] === null) return;
+    b.classList.add("done");
+    if (!b.querySelector(".quizDone")) {
+      var tag = document.createElement("span");
+      tag.className = "quizDone";
+      tag.textContent = "✓ క్విజ్ పూర్తయింది · " + sc[idx] + " / " + QUIZ_PER_LEVEL;
+      b.appendChild(tag);
+    }
+  });
+}
+
+function quizStart(level) {
+  quizBegin(level, quizPaperFor(QUIZ_SUBJECTS[level].id));
+}
+
 function quizBegin(level, paper) {
   state.quizLevel = level;
-  state.subj = { id: "quiz" + level, te: "క్విజ్ లెవెల్ " + (level + 1), en: QUIZ_LEVELS[level].en,
+  state.subj = { id: "quiz" + level, te: "క్విజ్ · " + QUIZ_SUBJECTS[level].te, en: QUIZ_SUBJECTS[level].en,
                  minutes: QUIZ_MINUTES, partNames: null, partMarks: null, total: paper.length };
   state.paper = paper;
   state.idx = 0;
@@ -1469,7 +1531,7 @@ function quizBegin(level, paper) {
   state.left = QUIZ_MINUTES * 60;
   state.startedAt = new Date();
   state.finishedAt = null;
-  $("examSubject").textContent = "క్విజ్ లెవెల్ " + (level + 1) + " · " + QUIZ_LEVELS[level].te;
+  $("examSubject").textContent = "క్విజ్ · " + QUIZ_SUBJECTS[level].te;
   showScreen("exam");
   paintTimer();
   renderQuestion();
@@ -1486,8 +1548,13 @@ function afterResult() {
     quizSaveScore(state.quizLevel, scoreNow());
     $("quizNextBtn").hidden = false;
     $("quizNextBtn").textContent = quizDone() ? "🏆 విజేత ఫలితం చూడండి" : "క్విజ్ హోమ్‌కు వెళ్లండి →";
+    $("homeBtn").textContent = "క్విజ్ హోమ్ · Levels";
+    $("retryBtn").textContent = "ఇదే లెవెల్ మళ్లీ ప్రయత్నించండి";
+    quizDecorateHome();
   } else {
     $("quizNextBtn").hidden = true;
+    $("homeBtn").textContent = "వేరే అంశం ఎంచుకోండి";
+    $("retryBtn").textContent = "ఇదే అంశం మళ్లీ ప్రయత్నించండి";
   }
 }
 
@@ -1495,14 +1562,14 @@ function quizShowWinner() {
   var sc = quizMyScores();
   var total = 0;
   sc.forEach(function (v) { total += (v || 0); });
-  var max = QUIZ_LEVELS.length * QUIZ_PER_LEVEL;
+  var max = QUIZ_SUBJECTS.length * QUIZ_PER_LEVEL;
   var pct = Math.round(total / max * 100);
   var win = pct >= QUIZ_PASS_PCT;
   $("winTitle").textContent = win ? "విజేత! మీరు గెలిచారు" : "ఈసారి గెలవలేదు";
   $("winScore").textContent = total + " / " + max;
   $("winSub").textContent = pct + "% మార్కులు · " + (win ? "అభినందనలు!" : "మళ్లీ ప్రయత్నించండి — " + QUIZ_PASS_PCT + "% కావాలి");
-  $("winLevels").innerHTML = QUIZ_LEVELS.map(function (lv, i) {
-    return "<div><span>Level " + (i + 1) + " · " + lv.te + "</span><b>" + (sc[i] === null ? "—" : sc[i] + " / " + QUIZ_PER_LEVEL) + "</b></div>";
+  $("winLevels").innerHTML = QUIZ_SUBJECTS.map(function (s, i) {
+    return "<div><span>Level " + (i + 1) + " · " + s.te + "</span><b>" + (sc[i] === null ? "—" : sc[i] + " / " + QUIZ_PER_LEVEL) + "</b></div>";
   }).join("");
   showScreen("quizwin");
 }
@@ -1522,14 +1589,6 @@ function quizBind() {
   });
 }
 quizBind();
-
-function quizStart(level) {
-  var comp = null;
-  for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === "competitive") comp = SUBJECTS[i];
-  if (!comp) return;
-  var qs = comp.qs.filter(function (q) { return q.part === level; });
-  quizBegin(level, buildPaper(qs));
-}
 
 /* ================= EVENTS ================= */
 $("insStart").addEventListener("click", beginExam);
