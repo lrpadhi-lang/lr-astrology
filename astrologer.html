@@ -1871,7 +1871,7 @@ function doLogin(typed, mob){
     if(x.s === 200){
       applyAstroSession(x.d);
       if(x.d.hasPin){
-        S.unlocked = true; writePresence(); pushStatus();
+        S.unlocked = true; writePresence(); pushStatus(); try { ensurePush(); } catch(e){}
         S.screen = 'home'; render();
         toast('స్వాగతం, ' + S.astro.name);
       } else {
@@ -2190,6 +2190,13 @@ function renderHome(){
     + '<span class="chip ' + (S.online ? 'green' : '') + '">' + (S.online ? 'Online' : 'Offline') + '</span>'
     + '</div>';
   html += '</div>';
+
+  /* యాప్ మూసి ఉన్నా కాల్ రావాలంటే నోటిఫికేషన్ కావాలి */
+  if(pushSupported() && Notification.permission !== 'granted'){
+    html += '<div class="card" style="margin-top:10px;text-align:center">'
+      + '<div class="muted" style="font-size:13.5px;margin-bottom:8px">యాప్ మూసి ఉన్నప్పుడు కాల్ రావాలంటే నోటిఫికేషన్ ఆన్ చేయండి.</div>'
+      + '<button type="button" class="btn sm" data-act="enablepush">🔔 నోటిఫికేషన్ ఆన్ చేయండి</button></div>';
+  }
 
   var st2 = pollStatus;
   var stateTxt = !callBase() ? 'వర్కర్ చిరునామా లేదు'
@@ -2721,8 +2728,68 @@ document.addEventListener('visibilitychange', function(){
     if(S.unlocked && !callPoll) startCallPolling();
     if(S.astro && S.unlocked) pushStatus();
   }
+  /* యాప్ మూసినా ఆఫ్‌లైన్‌కి వెళ్లదు — Web Push తో కాల్ వచ్చినప్పుడు యాప్ మేల్కొంటుంది */
 });
 window.addEventListener('focus', function(){ if(S.astro && S.unlocked) pushStatus(); });
+
+/* ---------- Web Push: యాప్ మూసి ఉన్నా కాల్ రావాలంటే ---------- */
+var VAPID_PUBLIC_KEY = 'BDGTRz2U6AWkwsuLHmXayJ_v7Cy2_bve2PsctjdEkOL58Olnnrfd4uPU4BWQp5FL9aEEluQbIEXnyo8_JrBFDUI';
+var pushSubscribed = false;
+
+function urlB64ToU8(s){
+  var pad = '='.repeat((4 - (String(s).length % 4)) % 4);
+  var b = atob((String(s) + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  var out = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+  return out;
+}
+function pushSupported(){
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+}
+function pushSendSub(sub){
+  var j = (sub && sub.toJSON) ? sub.toJSON() : sub;
+  if(!j || !j.endpoint) return Promise.resolve(false);
+  return fetch(callBase() + '/push/subscribe', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      astrologerId: (S.astro && S.astro.id) || '',
+      subscription: { endpoint: j.endpoint, keys: j.keys }
+    })
+  }).then(function(r){ pushSubscribed = r.ok; try { render(); } catch(e){} return r.ok; })
+    .catch(function(){ return false; });
+}
+function ensurePush(){
+  if(!pushSupported() || !S.astro || !S.astro.id) return Promise.resolve(false);
+  return navigator.serviceWorker.register('/astrologer-sw.js', { scope: '/astrologer' })
+    .then(function(reg){
+      return reg.pushManager.getSubscription().then(function(sub){ return { reg: reg, sub: sub }; });
+    })
+    .then(function(x){
+      if(x.sub) return pushSendSub(x.sub);
+      if(Notification.permission !== 'granted') return false;
+      return x.reg.pushManager.subscribe({
+        userVisibleOnly: true, applicationServerKey: urlB64ToU8(VAPID_PUBLIC_KEY)
+      }).then(pushSendSub);
+    })
+    .catch(function(){ return false; });
+}
+window.enablePush = function(){
+  if(!pushSupported()){ toast('ఈ బ్రౌజర్‌లో నోటిఫికేషన్ లేదు'); return; }
+  Notification.requestPermission().then(function(p){
+    if(p === 'granted'){
+      ensurePush().then(function(ok){ toast(ok ? 'నోటిఫికేషన్ ఆన్ అయింది' : 'సబ్‌స్క్రైబ్ కాలేదు'); render(); });
+    } else { toast('నోటిఫికేషన్ అనుమతి ఇవ్వండి'); }
+  }).catch(function(){});
+};
+/* notification తట్టినప్పుడు SW నుంచి వచ్చే సందేశం — వెంటనే పోలింగ్ */
+try {
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message', function(ev){
+      var d = ev && ev.data && ev.data.call;
+      if(d && d.callId){ try { if(S.unlocked){ startCallPolling(); startChatPolling(); } } catch(e){} }
+    });
+  }
+} catch(e){}
 
 function askNotify(){
   try{
@@ -3856,6 +3923,7 @@ document.addEventListener('click', function(ev){
   if(el.hasAttribute('data-ordertab')){ S.orderTab = el.getAttribute('data-ordertab'); render(); return; }
   if(el.hasAttribute('data-orderperiod')){ S.orderPeriod = el.getAttribute('data-orderperiod'); render(); return; }
   if(el.hasAttribute('data-remedy')){ suggestRemedy(el.getAttribute('data-remedy')); return; }
+  if(el.getAttribute('data-act') === 'enablepush'){ try { window.enablePush(); } catch(e){} return; }
   if(el.getAttribute('data-act') === 'togglelive'){
     S.live = !S.live;
     if(S.live){
@@ -4122,6 +4190,16 @@ document.addEventListener('change', function(ev){
 /* start */
 initConsultCursor();
 render();
+/* notification తట్టినప్పుడు ?call=… తో యాప్ తెరుచుకుంటుంది — వెంటనే పోలింగ్ మొదలుపెట్టు */
+try {
+  var _q = new URLSearchParams(location.search);
+  if(_q.get('call')){
+    setTimeout(function(){
+      try { if(S.unlocked){ startCallPolling(); startChatPolling(); } } catch(e){}
+    }, 800);
+  }
+  if(S.unlocked) setTimeout(function(){ try { ensurePush(); } catch(e){} }, 1200);
+} catch(e){}
 })();
 console.info('LR Astrology build v2026.12.06-1 astrologer — worker auth');
 </script>
