@@ -51,6 +51,48 @@
   .subj-meta{margin-top:auto;padding-top:10px;font-size:.75rem;color:var(--kumkum);font-weight:600}
   .note{margin-top:14px;font-size:.82rem;color:var(--muted);background:var(--card);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;padding:10px 12px}
 
+  /* ---------- CANDIDATE LOGIN ---------- */
+  .candCard{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px}
+  .candText{flex:1;min-width:0}
+  .candLabel{font-size:.78rem;color:var(--muted)}
+  .candSub{font-size:.8rem;color:var(--muted)}
+  .candPhoto{flex:0 0 auto;width:76px;height:76px;border-radius:14px;border:1.5px solid var(--tan);background:var(--cream);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .loginBox{margin-top:14px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px}
+  .loginTitle{font-weight:700;margin-bottom:6px}
+  .fld{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+  .lin{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--tan);background:var(--cream);font-size:1rem;color:var(--ink);outline:none}
+  .lin:focus{border-color:var(--kumkum)}
+  .loginMsg{min-height:20px;font-size:.82rem;color:var(--kumkum);margin:6px 0}
+  .loginBox .btn{width:100%}
+  .declare{display:flex;gap:10px;align-items:flex-start;background:var(--cream);border:1.5px solid var(--tan);border-radius:14px;padding:12px;margin-top:12px;font-size:.84rem;line-height:1.45}
+  .declare input{flex:0 0 auto;width:20px;height:20px;margin-top:2px;accent-color:var(--kumkum)}
+
+  .candNameShow{font-size:1.05rem;font-weight:700;color:var(--kumkum);padding:2px 0}
+  .formBox{background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px}
+  .fgrid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:640px){ .fgrid{grid-template-columns:1fr 1fr} }
+  .fitem{display:flex;flex-direction:column;min-width:0}
+  .fitem .fld{margin:0 0 4px}
+  .photoPrev{margin-top:8px;width:74px;height:74px;border-radius:12px;border:1.5px solid var(--tan);overflow:hidden;display:none}
+  .photoPrev img{width:100%;height:100%;object-fit:cover}
+  .tcList{margin:0 0 10px;padding-left:20px;font-size:.85rem}
+  .tcList li{margin-bottom:6px}
+  .idCard{background:var(--card);border:1.5px solid var(--tan);border-radius:20px;padding:22px 16px;text-align:center}
+  .idLabel{font-size:.85rem;color:var(--muted)}
+  .idCode{font-size:1.9rem;font-weight:800;letter-spacing:2px;color:var(--kumkum);margin:8px 0 4px;word-break:break-all}
+  .idName{font-size:.9rem;color:var(--muted);margin-bottom:12px}
+  .idNote{font-size:.82rem;color:var(--muted);margin-bottom:14px}
+  .idCard .btn{width:100%}
+  .loginBox .btn + .btn{margin-top:8px}
+  .candStrip{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px}
+  .candStripText{text-align:right}
+  .candStripLabel{font-size:.68rem;color:var(--muted);letter-spacing:.4px}
+  .candStripName{font-size:.85rem;font-weight:700}
+  .candStripThumb{flex:0 0 auto;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--tan);background:var(--cream);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .candStripThumb img,.candPhoto img,.candStripThumb svg,.candPhoto svg{width:100%;height:100%;object-fit:cover}
+  .qNavWrap{margin-top:14px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:12px}
+  .qNavTitle{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+
   /* ---------- INSTRUCTIONS ---------- */
   .insHead{background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:16px 14px;text-align:center}
   .insHead h2{margin:0 0 10px;font-size:1.18rem}
@@ -86,7 +128,12 @@
   .progressFill{height:100%;width:0;background:var(--gold);transition:width .2s}
 
   .examLayout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
-  @media(min-width:840px){ .examLayout{grid-template-columns:1fr 256px;align-items:start} }
+  .palHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .palHead .palTitle{margin-bottom:0}
+  @media(min-width:840px){
+    .examLayout{grid-template-columns:1fr 256px;align-items:start}
+    .palettePanel{position:sticky;top:78px}
+  }
   .qMeta{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:.85rem;color:var(--muted)}
   .qMeta .marks{font-weight:600;color:var(--ok)}
 
@@ -133,7 +180,7 @@
   .pal.notans{background:var(--r-not);border-color:var(--r-not);color:#fff}
   .pal.marked{background:var(--p-mark);border-color:var(--p-mark);color:#fff}
   .pal.amarked{background:linear-gradient(135deg,var(--p-mark) 62%,var(--g-ans) 62%);border-color:var(--p-mark);color:#fff}
-  .pal.cur{outline:3px solid var(--gold);outline-offset:2px}
+  .pal.cur{outline:3px solid var(--gold);outline-offset:2px;font-weight:800;box-shadow:0 0 0 4px rgba(201,162,39,.22)}
   .palette.many .pal{width:32px;height:32px;font-size:.76rem;border-radius:8px}
   .qPart{display:inline-block;background:var(--kumkum-soft);color:var(--kumkum);font-size:.78rem;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:8px}
   .insParts{display:grid;gap:4px;margin:0 0 12px;font-size:.84rem}
@@ -194,16 +241,19 @@
 <div id="app">
   <div class="wrap">
 
-    <!-- ============ HOME ============ -->
-    <section class="screen" id="screen-home">
+    <!-- ============ SUBJECT SELECTION ============ -->
+    <section class="screen" id="screen-home" hidden>
       <div class="head">
         <h1>10వ తరగతి ఆన్‌లైన్ పరీక్ష</h1>
         <p>SSC · తెలుగు + English · 4 అంశాలు + కాంపిటేటివ్</p>
       </div>
 
-      <div class="nameRow">
-        <label for="studentName">మీ పేరు (ఫలిత పత్రం PDF లో వస్తుంది)</label>
-        <input id="studentName" type="text" maxlength="40" placeholder="ఉదా: సరస్వతి పాధి" autocomplete="name">
+      <div class="candStrip">
+        <div class="candStripText">
+          <div class="candStripLabel">CANDIDATE</div>
+          <div class="candStripName" id="homeCandName"></div>
+        </div>
+        <div class="candStripThumb" id="homeCandThumb"></div>
       </div>
 
       <div class="sectionTitle">అంశం ఎంచుకోండి</div>
@@ -213,6 +263,94 @@
         ప్రతి అంశంలో 10 ప్రశ్నలు, 15 నిమిషాలు. ప్రశ్నలు తెలుగు మరియు English లో ఒకేసారి ఉంటాయి.
         మొదట సూచనల పేజీ వస్తుంది — తర్వాత పరీక్ష, చివరిలో ఫలితం మరియు సొల్యూషన్స్.
       </div>
+    </section>
+
+    <!-- ============ STUDENT APPLICATION FORM ============ -->
+    <section class="screen" id="screen-register" hidden>
+      <div class="head">
+        <h1>విద్యార్థి దరఖాస్తు ఫారం</h1>
+        <p>Student Application Form · 10వ తరగతి ఆన్‌లైన్ పరీక్ష</p>
+      </div>
+
+      <div class="formBox">
+        <div class="fgrid">
+          <div class="fitem"><label class="fld" for="apName">పూర్తి పేరు / Full name *</label>
+            <input class="lin" id="apName" type="text" maxlength="50"></div>
+          <div class="fitem"><label class="fld" for="apFather">తండ్రి పేరు / Father's name *</label>
+            <input class="lin" id="apFather" type="text" maxlength="50"></div>
+          <div class="fitem"><label class="fld" for="apDob">పుట్టిన తేదీ / Date of birth</label>
+            <input class="lin" id="apDob" type="date"></div>
+          <div class="fitem"><label class="fld" for="apGender">లింగం / Gender</label>
+            <select class="lin" id="apGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="fitem"><label class="fld" for="apSchool">పాఠశాల / కళాశాల / School *</label>
+            <input class="lin" id="apSchool" type="text" maxlength="70"></div>
+          <div class="fitem"><label class="fld" for="apMobile">మొబైల్ నంబర్ / Mobile *</label>
+            <input class="lin" id="apMobile" type="tel" inputmode="numeric" maxlength="10"></div>
+          <div class="fitem"><label class="fld" for="apEmail">ఇమెయిల్ / Email</label>
+            <input class="lin" id="apEmail" type="email" maxlength="60"></div>
+          <div class="fitem"><label class="fld" for="apVillage">గ్రామం / పట్టణం / Village or town *</label>
+            <input class="lin" id="apVillage" type="text" maxlength="50"></div>
+          <div class="fitem"><label class="fld" for="apDistrict">జిల్లా / District *</label>
+            <input class="lin" id="apDistrict" type="text" maxlength="50"></div>
+          <div class="fitem"><label class="fld" for="apState">రాష్ట్రం / State</label>
+            <select class="lin" id="apState"><option>Andhra Pradesh</option><option>Telangana</option><option>Odisha</option><option>Other</option></select></div>
+          <div class="fitem"><label class="fld" for="apPhoto">ఫోటో / Photo (optional)</label>
+            <input class="lin" id="apPhoto" type="file" accept="image/*">
+            <div class="photoPrev" id="apPhotoPrev"></div></div>
+        </div>
+
+        <div class="sectionTitle">టర్మ్స్ &amp; కండిషన్స్ · Terms &amp; Conditions</div>
+        <ul class="tcList">
+          <li>నేను ఇచ్చిన వివరాలు అన్నీ నిజమైనవి; తప్పు వివరాలు ఇస్తే అభ్యర్థిత్వం రద్దు అవుతుంది.</li>
+          <li>పరీక్ష సమయంలో మొబైల్, బ్లూటూత్ లాంటి ఎలక్ట్రానిక్ పరికరాలు వాడకూడదు.</li>
+          <li>ఒక ఐడి కోడ్ ఒక్క విద్యార్థికే — మరొకరితో పంచుకోకూడదు.</li>
+          <li>పరీక్ష ముగిసే వరకు పేజీని రిఫ్రెష్ చేయకూడదు, ఇతర ట్యాబ్‌లకు వెళ్లకూడదు.</li>
+          <li>సమయం అయిపోయినప్పుడు పరీక్ష దానంతట అదే సమర్పణ అవుతుంది.</li>
+          <li>నియమాలు ఉల్లంఘిస్తే పరీక్ష రద్దు చేయబడుతుంది.</li>
+        </ul>
+
+        <label class="declare">
+          <input type="checkbox" id="apAgree">
+          <span>పైన ఉన్న టర్మ్స్ &amp; కండిషన్స్ అన్నీ చదివాను, అంగీకరిస్తున్నాను. / I have read and accept all the terms and conditions.</span>
+        </label>
+
+        <div class="loginMsg" id="apMsg"></div>
+        <button class="btn primary" id="apSubmit" type="button">దరఖాస్తు సమర్పించండి · Submit Application</button>
+      </div>
+    </section>
+
+    <!-- ============ ID CODE ============ -->
+    <section class="screen" id="screen-idcode" hidden>
+      <div class="idCard">
+        <div class="idLabel">మీ ఐడి కోడ్ / Your ID Code</div>
+        <div class="idCode" id="idCodeText">—</div>
+        <div class="idName" id="idCodeName"></div>
+        <div class="idNote">ఈ కోడ్‌ను భద్రంగా ఉంచుకోండి — ఈ కోడ్‌తోనే లాగిన్ అవ్వాలి. పాస్‌వర్డ్ అవసరం లేదు.</div>
+        <button class="btn primary" id="idContinue" type="button">లాగిన్‌కు వెళ్లండి →</button>
+      </div>
+    </section>
+
+    <!-- ============ CANDIDATE LOGIN ============ -->
+    <section class="screen" id="screen-login" hidden>
+      <div class="candCard">
+        <div class="candText">
+          <div class="candLabel">Candidate Name</div>
+          <div class="candNameShow" id="candNameText">—</div>
+          <div class="candSub" id="candIdText"></div>
+        </div>
+        <div class="candPhoto" id="candPhotoBox" aria-label="Candidate photograph"></div>
+      </div>
+
+      <div class="loginBox">
+        <div class="loginTitle">Login</div>
+        <label class="fld" for="candId">Candidate ID Code</label>
+        <input class="lin" id="candId" type="text" maxlength="20" placeholder="e.g. LRS26-AB12" autocomplete="off">
+        <div class="loginMsg" id="loginMsg"></div>
+        <button class="btn primary" id="signInBtn" type="button">Sign In</button>
+        <button class="btn" id="newAppBtn" type="button">కొత్త దరఖాస్తు ఫారం · New application</button>
+      </div>
+
+      <div class="note">Kindly contact the invigilator if there are any discrepancies in the Name and Photograph displayed on the screen, or if the photograph is not yours.</div>
     </section>
 
     <!-- ============ INSTRUCTIONS ============ -->
@@ -228,13 +366,13 @@
         <ol class="insList">
           <li>గడియారం ఎగువ కుడి మూలలో ఉంటుంది; అది మిగిలిన సమయాన్ని చూపుతుంది.
             <span class="en">The clock is at the top right; it shows the remaining time for the test.</span></li>
-          <li>ప్రశ్నల ప్యాలెట్ (కుడి వైపు) ప్రతి ప్రశ్న స్థితిని చూపుతుంది:
+          <li>ప్రశ్న కింద ఉన్న ప్రశ్న సంఖ్యల బటన్లు ప్రతి ప్రశ్న స్థితిని చూపుతాయి; మీరు ఉన్న ప్రశ్న బటన్ హైలైట్ అవుతుంది:
             <span class="swatch" style="background:var(--n-vis)"></span>Not Visited ·
             <span class="swatch" style="background:var(--g-ans)"></span>Answered ·
             <span class="swatch" style="background:var(--r-not)"></span>Not Answered ·
             <span class="swatch" style="background:var(--p-mark)"></span>Marked for Review ·
             <span class="swatch" style="background:linear-gradient(135deg,var(--p-mark) 62%,var(--g-ans) 62%)"></span>Answered &amp; Marked
-            <span class="en">The question palette on the right shows the status of each question.</span></li>
+            <span class="en">The number buttons below the question show its status; the question you are on is highlighted.</span></li>
           <li>సమాధానం ఎంచుకున్న వెంటనే సేవ్ అవుతుంది; “Save &amp; Next” తదుపరి ప్రశ్నకు తీసుకెళ్తుంది.
             <span class="en">An answer is saved as soon as you pick it; “Save &amp; Next” moves to the next question.</span></li>
           <li>“Clear Response” ఎంచుకున్న సమాధానాన్ని తొలగిస్తుంది.
@@ -252,9 +390,14 @@
         </ol>
       </div>
 
+      <label class="declare">
+        <input type="checkbox" id="declareChk">
+        <span>I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of / not wearing / not carrying any prohibited gadget like mobile phone, bluetooth devices etc. or any prohibited material with me into the examination hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this test and/or to disciplinary action, which may include ban from future tests / examinations.</span>
+      </label>
+
       <div class="insActions">
-        <button class="btn danger" id="insCancel" type="button">Cancel</button>
-        <button class="btn primary" id="insStart" type="button">Start Test</button>
+        <button class="btn" id="insCancel" type="button">Previous</button>
+        <button class="btn primary" id="insStart" type="button" disabled>I am ready to begin</button>
       </div>
     </section>
 
@@ -271,6 +414,13 @@
 
       <div class="examLayout">
         <div class="examMain">
+          <div class="candStrip">
+            <div class="candStripText">
+              <div class="candStripLabel">CANDIDATE</div>
+              <div class="candStripName" id="examCandName"></div>
+            </div>
+            <div class="candStripThumb" id="examCandThumb"></div>
+          </div>
           <div class="qPart" id="qPart" hidden></div>
           <div class="qMeta">
             <span id="qCount">Question 1 of 10</span>
@@ -278,6 +428,11 @@
           </div>
 
           <div class="qCard" id="qBox"></div>
+
+          <div class="qNavWrap">
+            <div class="qNavTitle">ప్రశ్నల సూచిక · Question numbers</div>
+            <div class="palette qNav" id="palette" aria-label="ప్రశ్నల సూచిక"></div>
+          </div>
 
           <div class="bottomBar">
             <button class="btn" id="prevBtn" type="button">Previous</button>
@@ -288,10 +443,11 @@
           <div class="savedNote" id="savedNote"></div>
         </div>
 
-        <aside class="palettePanel">
-          <div class="palTitle">Questions</div>
+        <aside class="palettePanel" id="palettePanel">
+          <div class="palHead">
+            <div class="palTitle">Questions</div>
+          </div>
           <div class="legend" id="legend"></div>
-          <div class="palette" id="palette" aria-label="ప్రశ్నల సూచిక"></div>
         </aside>
       </div>
     </section>
@@ -336,7 +492,7 @@
         <div id="review"></div>
       </div>
 
-      <div class="stamp">v2.2 · 31-12-2026</div>
+      <div class="stamp">v2.7 · 31-12-2026</div>
     </section>
 
   </div>
@@ -496,14 +652,14 @@ var LETTERS = ["A", "B", "C", "D"];
 
 /* ================= STATE ================= */
 var state = {
-  subj: null, paper: null, idx: 0, answers: [], marked: [], visited: [],
+  subj: null, paper: null, candidate: null, candidateId: "", idx: 0, answers: [], marked: [], visited: [],
   left: 0, timer: null, startedAt: null, finishedAt: null
 };
 
 function $(id) { return document.getElementById(id); }
 
 function showScreen(name) {
-  ["home", "instructions", "exam", "result"].forEach(function (k) {
+  ["home", "login", "register", "idcode", "instructions", "exam", "result"].forEach(function (k) {
     $("screen-" + k).hidden = (k !== name);
   });
   window.scrollTo(0, 0);
@@ -587,8 +743,91 @@ function chooseSubject(id) {
     ip.hidden = true;
     ip.innerHTML = "";
   }
+  $("declareChk").checked = false;
+  $("insStart").disabled = true;
   showScreen("instructions");
 }
+
+/* ================= STUDENT APPLICATION + ID CODE ================= */
+var CAND_KEY = "lre_candidates_v1";
+var SESSION_KEY = "lre_session_v1";
+var pendingPhoto = "";
+
+function loadCands() {
+  try { return JSON.parse(localStorage.getItem(CAND_KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+function saveCands(o) {
+  try { localStorage.setItem(CAND_KEY, JSON.stringify(o)); } catch (e) {}
+}
+
+function avatarHtml(c, size) {
+  if (c && c.photo) return '<img src="' + c.photo + '" alt="student photo">';
+  var s = size || 64;
+  return '<svg viewBox="0 0 64 64" width="' + s + '" height="' + s + '" aria-hidden="true"><circle cx="32" cy="24" r="12" fill="#9fb4cc"/><path d="M8 60c0-13 11-20 24-20s24 7 24 20z" fill="#9fb4cc"/></svg>';
+}
+
+function newIdCode() {
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var t = "";
+  for (var i = 0; i < 4; i++) t += chars.charAt(Math.floor(Math.random() * chars.length));
+  return "LRS" + String(new Date().getFullYear()).slice(-2) + "-" + t;
+}
+
+function registerStudent() {
+  var v = function (id) { return (($(id) && $(id).value) || "").trim(); };
+  var name = v("apName"), father = v("apFather"), dob = v("apDob"), gender = v("apGender"),
+      school = v("apSchool"), mobile = v("apMobile"), email = v("apEmail"),
+      village = v("apVillage"), district = v("apDistrict"), stateS = v("apState");
+  var msg = $("apMsg");
+  if (!name) { msg.textContent = "పూర్తి పేరు ఇవ్వండి."; return; }
+  if (!father) { msg.textContent = "తండ్రి పేరు ఇవ్వండి."; return; }
+  if (!school) { msg.textContent = "పాఠశాల / కళాశాల పేరు ఇవ్వండి."; return; }
+  if (!/^[0-9]{10}$/.test(mobile)) { msg.textContent = "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి."; return; }
+  if (!village) { msg.textContent = "గ్రామం / పట్టణం ఇవ్వండి."; return; }
+  if (!district) { msg.textContent = "జిల్లా ఇవ్వండి."; return; }
+  if (!$("apAgree").checked) { msg.textContent = "టర్మ్స్ & కండిషన్స్ అంగీకరించాలి."; return; }
+
+  var cands = loadCands();
+  var code = newIdCode();
+  while (cands[code]) code = newIdCode();
+  cands[code] = {
+    id: code, name: name, father: father, dob: dob, gender: gender, school: school,
+    mobile: mobile, email: email, village: village, district: district, state: stateS,
+    photo: pendingPhoto || ""
+  };
+  saveCands(cands);
+  msg.textContent = "";
+  $("idCodeText").textContent = code;
+  $("idCodeName").textContent = name;
+  state.candidate = cands[code];
+  showScreen("idcode");
+}
+
+function signIn() {
+  var id = ($("candId").value || "").trim().toUpperCase();
+  var msg = $("loginMsg");
+  if (!id) { msg.textContent = "ఐడి కోడ్ ఇవ్వండి."; return; }
+  var cs = loadCands();
+  var c = cs[id];
+  if (!c) { msg.textContent = "ఈ ఐడి కోడ్ కనిపించలేదు. ముందు దరఖాస్తు ఫారం నింపండి."; return; }
+  msg.textContent = "";
+  enterPortal(c);
+}
+
+function enterPortal(c) {
+  state.candidate = c;
+  state.candidateId = c.id;
+  try { localStorage.setItem(SESSION_KEY, c.id); } catch (e) {}
+  $("candNameText").textContent = c.name;
+  $("candIdText").textContent = c.id;
+  $("candPhotoBox").innerHTML = avatarHtml(c, 64);
+  $("homeCandName").textContent = c.name + " · " + c.id;
+  $("homeCandThumb").innerHTML = avatarHtml(c, 44);
+  $("examCandName").textContent = c.name + " · " + c.id;
+  $("examCandThumb").innerHTML = avatarHtml(c, 44);
+  showScreen("home");
+}
+
 
 function beginExam() {
   state.paper = buildPaper(state.subj.qs);
@@ -666,7 +905,7 @@ function renderQuestion() {
   renderPalette();
 
   $("prevBtn").disabled = (state.idx === 0);
-  $("saveNextBtn").textContent = (state.idx === n - 1) ? "Save & Submit" : "Save & Next";
+  $("saveNextBtn").textContent = (state.idx === n - 1) ? "Submit" : "Save & Next";
   $("savedNote").textContent = (state.answers[state.idx] >= 0) ? "Answer saved · సమాధానం సేవ్ అయింది" : "";
 }
 
@@ -679,7 +918,7 @@ function renderPalette() {
     counts[st]++;
     ph += '<button class="pal ' + st + (i === state.idx ? " cur" : "") + '" type="button" data-p="' + i + '">' + (i + 1) + "</button>";
   }
-  $("palette").className = "palette" + (n > 30 ? " many" : "");
+  $("palette").className = "palette qNav" + (n > 30 ? " many" : "");
   $("palette").innerHTML = ph;
   Array.prototype.forEach.call($("palette").querySelectorAll(".pal"), function (b) {
     b.addEventListener("click", function () {
@@ -761,8 +1000,7 @@ function fmtTime(d) {
 }
 
 function studentName() {
-  var v = ($("studentName").value || "").trim();
-  return v ? v : "విద్యార్థి";
+  return (state.candidate && state.candidate.name) ? state.candidate.name : "విద్యార్థి";
 }
 
 function setTab(which) {
@@ -849,7 +1087,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.2 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.7 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -872,19 +1110,48 @@ function shareWhatsApp() {
 
 /* ================= EVENTS ================= */
 $("insStart").addEventListener("click", beginExam);
-$("insCancel").addEventListener("click", function () { showScreen("home"); });
+$("insCancel").addEventListener("click", function () { showScreen("login"); });
+$("signInBtn").addEventListener("click", signIn);
+$("declareChk").addEventListener("change", function () { $("insStart").disabled = !this.checked; });
 $("prevBtn").addEventListener("click", goPrev);
 $("clearBtn").addEventListener("click", clearResponse);
 $("markBtn").addEventListener("click", markForReview);
 $("saveNextBtn").addEventListener("click", saveAndNext);
 $("submitBtn").addEventListener("click", function () { submitExam(false); });
+$("apSubmit").addEventListener("click", registerStudent);
+$("idContinue").addEventListener("click", function () {
+  $("candId").value = $("idCodeText").textContent;
+  $("loginMsg").textContent = "";
+  showScreen("login");
+});
+$("newAppBtn").addEventListener("click", function () { showScreen("register"); });
+$("apPhoto").addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  if (!f) { pendingPhoto = ""; $("apPhotoPrev").style.display = "none"; return; }
+  var fr = new FileReader();
+  fr.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var cv = document.createElement("canvas");
+      cv.width = 120; cv.height = 120;
+      var cx = cv.getContext("2d");
+      var side = Math.min(img.width, img.height);
+      cx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 120, 120);
+      pendingPhoto = cv.toDataURL("image/jpeg", 0.75);
+      $("apPhotoPrev").innerHTML = '<img src="' + pendingPhoto + '" alt="photo">';
+      $("apPhotoPrev").style.display = "block";
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+});
 $("pdfBtn").addEventListener("click", function () { window.print(); });
 $("waBtn").addEventListener("click", shareWhatsApp);
 $("retryBtn").addEventListener("click", function () { chooseSubject(state.subj.id); });
 $("homeBtn").addEventListener("click", function () { showScreen("home"); });
 $("tabSum").addEventListener("click", function () { setTab("sum"); });
 $("tabSol").addEventListener("click", function () { setTab("sol"); });
-$("studentName").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+$("candId").addEventListener("keydown", function (e) { if (e.key === "Enter") signIn(); });
 
 document.addEventListener("keydown", function (e) {
   if ($("screen-exam").hidden) return;
@@ -894,7 +1161,14 @@ document.addEventListener("keydown", function (e) {
 });
 
 renderHome();
-showScreen("home");
+(function init() {
+  var savedId = null;
+  try { savedId = localStorage.getItem(SESSION_KEY); } catch (e) {}
+  var cs = loadCands();
+  if (savedId && cs[savedId]) { enterPortal(cs[savedId]); }
+  else { showScreen("login"); }
+})();
+
 </script>
 </body>
 </html>
