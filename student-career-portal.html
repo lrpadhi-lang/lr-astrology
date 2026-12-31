@@ -59,10 +59,10 @@
   .entryBadge{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-size:.82rem;letter-spacing:.4px;margin-bottom:14px}
   .entryTitle{font-size:2rem;line-height:1.15;margin:0 0 10px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
   .entrySub{margin:0;font-size:.95rem;color:#e7f0ff}
-  .entryFooter{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px;background:rgba(8,22,45,.62);border-top:1px solid rgba(255,255,255,.18)}
-  .entryFooter .efSide:first-child{justify-self:start}
-  .entryFooter .efSide:last-child{justify-self:end}
-  .entryFooter .entryLogin{justify-self:center}
+  .entryFooter{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:rgba(8,22,45,.62);border-top:1px solid rgba(255,255,255,.18)}
+  .entryMenu{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px;width:100%;max-width:340px}
+  .emItem{width:100%;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);font-size:.95rem;font-weight:600;text-align:center}
+  .entryMenu .entryLogin{width:100%}
   .efSide{font-size:.72rem;color:#cfe0ff;white-space:nowrap}
   .entryLogin{flex:0 0 auto;padding:12px 30px;border-radius:999px;border:none;background:#fff;color:#12376b;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
   .entryLogin:active{transform:scale(.98)}
@@ -276,11 +276,15 @@
       <div class="entryInner">
         <div class="entryBadge">10వ తరగతి · SSC</div>
         <h1 class="entryTitle">Student Career Portal</h1>
-        <p class="entrySub">ఆన్‌లైన్ పరీక్షలు · క్విజ్ పోటీలు · కెరీర్ మార్గదర్శనం</p>
+        <div class="entryMenu">
+          <div class="emItem">ఆన్‌లైన్ పరీక్షలు · Online Exams</div>
+          <div class="emItem">క్విజ్ పోటీలు · Online Quiz</div>
+          <button class="entryLogin" id="entryLogin" type="button">లాగిన్ · Login</button>
+          <div class="emItem">కెరీర్ మార్గదర్శనం · Career Guidance</div>
+        </div>
       </div>
       <div class="entryFooter">
         <span class="efSide">SSC · 10వ తరగతి</span>
-        <button class="entryLogin" id="entryLogin" type="button">లాగిన్ · Login</button>
         <span class="efSide">© 2026</span>
       </div>
     </section>
@@ -351,12 +355,26 @@
             <input class="lin" id="apDistrict" type="text" maxlength="50"></div>
           <div class="fitem"><label class="fld" for="apState">రాష్ట్రం / State</label>
             <select class="lin" id="apState"><option>Andhra Pradesh</option><option>Telangana</option><option>Odisha</option><option>Other</option></select></div>
+          <div class="fitem"><label class="fld" for="apPass">పాస్‌వర్డ్ / Password *</label>
+            <input class="lin" id="apPass" type="password" maxlength="30"></div>
           <div class="fitem"><label class="fld" for="apPhoto">ఫోటో / Photo (optional)</label>
             <input class="lin" id="apPhoto" type="file" accept="image/*">
             <div class="photoPrev" id="apPhotoPrev"></div></div>
         </div>
 
-        <div class="sectionTitle">టర్మ్స్ &amp; కండిషన్స్ · Terms &amp; Conditions</div>
+        <div class="loginMsg" id="apMsg"></div>
+        <button class="btn primary" id="apSubmit" type="button">తర్వాత · టర్మ్స్ &amp; కండిషన్స్ →</button>
+        <button class="btn" id="apBack" type="button">← లాగిన్‌కు తిరిగి వెళ్లండి</button>
+      </div>
+    </section>
+
+    <!-- ============ TERMS & CONDITIONS ============ -->
+    <section class="screen" id="screen-terms" hidden>
+      <div class="head">
+        <h1>టర్మ్స్ &amp; కండిషన్స్</h1>
+        <p>Terms &amp; Conditions · 10వ తరగతి ఆన్‌లైన్ పరీక్ష</p>
+      </div>
+      <div class="formBox">
         <ul class="tcList">
           <li>నేను ఇచ్చిన వివరాలు అన్నీ నిజమైనవి; తప్పు వివరాలు ఇస్తే అభ్యర్థిత్వం రద్దు అవుతుంది.</li>
           <li>పరీక్ష సమయంలో మొబైల్, బ్లూటూత్ లాంటి ఎలక్ట్రానిక్ పరికరాలు వాడకూడదు.</li>
@@ -365,14 +383,23 @@
           <li>సమయం అయిపోయినప్పుడు పరీక్ష దానంతట అదే సమర్పణ అవుతుంది.</li>
           <li>నియమాలు ఉల్లంఘిస్తే పరీక్ష రద్దు చేయబడుతుంది.</li>
         </ul>
-
         <label class="declare">
           <input type="checkbox" id="apAgree">
           <span>పైన ఉన్న టర్మ్స్ &amp; కండిషన్స్ అన్నీ చదివాను, అంగీకరిస్తున్నాను. / I have read and accept all the terms and conditions.</span>
         </label>
+        <div class="loginMsg" id="tmMsg"></div>
+        <button class="btn primary" id="tmAgree" type="button" disabled>అంగీకరిస్తున్నాను · I agree &amp; continue</button>
+        <button class="btn" id="tmBack" type="button">← వెనుకకు</button>
 
-        <div class="loginMsg" id="apMsg"></div>
-        <button class="btn primary" id="apSubmit" type="button">దరఖాస్తు సమర్పించండి · Submit Application</button>
+        <div id="termsCode" hidden>
+          <div class="idCard" style="margin-top:14px">
+            <div class="idLabel">మీ ఐడి కోడ్ / Your ID Code</div>
+            <div class="idCode" id="termsCodeText">—</div>
+            <div class="idName" id="termsCodeName"></div>
+            <div class="idNote">ఈ ఐడి కోడ్ మరియు మీరు పెట్టిన పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. రెండింటినీ భద్రంగా ఉంచుకోండి.</div>
+            <button class="btn primary" id="termsGo" type="button">సబ్జెక్ట్‌లకు వెళ్లండి →</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -382,8 +409,8 @@
         <div class="idLabel">మీ ఐడి కోడ్ / Your ID Code</div>
         <div class="idCode" id="idCodeText">—</div>
         <div class="idName" id="idCodeName"></div>
-        <div class="idNote">ఈ కోడ్‌ను భద్రంగా ఉంచుకోండి — ఈ కోడ్‌తోనే లాగిన్ అవ్వాలి. పాస్‌వర్డ్ అవసరం లేదు.</div>
-        <button class="btn primary" id="idContinue" type="button">లాగిన్‌కు వెళ్లండి →</button>
+        <div class="idNote">ఈ ఐడి కోడ్ మరియు మీరు పెట్టిన పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. రెండింటినీ భద్రంగా ఉంచుకోండి.</div>
+        <button class="btn primary" id="idContinue" type="button">సబ్జెక్ట్‌లకు వెళ్లండి →</button>
       </div>
     </section>
 
@@ -399,13 +426,15 @@
       </div>
 
       <div class="loginBox">
-        <div class="loginTitle">Login</div>
+        <div class="loginTitle">Login · లాగిన్</div>
         <label class="fld" for="candId">Candidate ID Code</label>
         <input class="lin" id="candId" type="text" maxlength="20" placeholder="e.g. LRS26-AB12" autocomplete="off">
+        <label class="fld" for="candPass">Password</label>
+        <input class="lin" id="candPass" type="password" maxlength="30" placeholder="••••••">
         <div class="loginMsg" id="loginMsg"></div>
-        <button class="btn primary" id="signInBtn" type="button">Sign In</button>
-        <button class="btn" id="forgotBtn" type="button">ఐడి కోడ్ మర్చిపోయారా? · Forgot ID code</button>
-        <button class="btn" id="newAppBtn" type="button">కొత్త దరఖాస్తు ఫారం · New application</button>
+        <button class="btn primary" id="signInBtn" type="button">Sign In · లాగిన్</button>
+        <button class="btn" id="newAppBtn" type="button">కొత్త విద్యార్థి? సైన్ అప్ · New student? Sign up</button>
+        <button class="btn" id="forgotBtn" type="button">ఐడి / పాస్‌వర్డ్ మర్చిపోయారా? · Forgot ID / password</button>
       </div>
 
       <div class="note">Kindly contact the invigilator if there are any discrepancies in the Name and Photograph displayed on the screen, or if the photograph is not yours.</div>
@@ -414,11 +443,15 @@
     <!-- ============ FORGOT ID CODE ============ -->
     <section class="screen" id="screen-forgot" hidden>
       <div class="loginBox">
-        <div class="loginTitle">ఐడి కోడ్ మర్చిపోయారా? · Forgot ID code</div>
-        <label class="fld" for="fgMobile">నమోదు చేసిన మొబైల్ నంబర్ · Registered mobile number</label>
+        <div class="loginTitle">ఐడి / పాస్‌వర్డ్ మర్చిపోయారా? · Forgot ID / password</div>
+        <label class="fld" for="fgName">పూర్తి పేరు · Full name</label>
+        <input class="lin" id="fgName" type="text" maxlength="50">
+        <label class="fld" for="fgFather">తండ్రి పేరు · Father's name</label>
+        <input class="lin" id="fgFather" type="text" maxlength="50">
+        <label class="fld" for="fgMobile">మొబైల్ నంబర్ · Mobile number</label>
         <input class="lin" id="fgMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
         <div class="loginMsg" id="fgMsg"></div>
-        <button class="btn primary" id="fgFind" type="button">ఐడి కోడ్ చూపించు · Show my ID code</button>
+        <button class="btn primary" id="fgFind" type="button">ఐడి &amp; పాస్‌వర్డ్ చూపించు · Show my ID &amp; password</button>
         <button class="btn" id="fgBack" type="button">← లాగిన్‌కు తిరిగి వెళ్లండి</button>
       </div>
       <div id="fgResult"></div>
@@ -563,7 +596,7 @@
         <div id="review"></div>
       </div>
 
-      <div class="stamp">v2.12 · 31-12-2026</div>
+      <div class="stamp">v2.14 · 31-12-2026</div>
     </section>
 
   </div>
@@ -730,7 +763,7 @@ var state = {
 function $(id) { return document.getElementById(id); }
 
 function showScreen(name) {
-  ["entry", "home", "login", "register", "forgot", "idcode", "instructions", "exam", "result"].forEach(function (k) {
+  ["entry", "home", "login", "register", "terms", "forgot", "idcode", "instructions", "exam", "result"].forEach(function (k) {
     $("screen-" + k).hidden = (k !== name);
   });
   window.scrollTo(0, 0);
@@ -847,11 +880,12 @@ function newIdCode() {
   return "LRS" + String(new Date().getFullYear()).slice(-2) + "-" + t;
 }
 
-function registerStudent() {
+var pendingReg = null;
+
+function goTerms() {
   var v = function (id) { return (($(id) && $(id).value) || "").trim(); };
-  var name = v("apName"), father = v("apFather"), dob = v("apDob"), gender = v("apGender"),
-      school = v("apSchool"), mobile = v("apMobile"), email = v("apEmail"),
-      village = v("apVillage"), district = v("apDistrict"), stateS = v("apState");
+  var name = v("apName"), father = v("apFather"), school = v("apSchool"), mobile = v("apMobile"),
+      village = v("apVillage"), district = v("apDistrict"), pass = v("apPass");
   var msg = $("apMsg");
   if (!name) { msg.textContent = "పూర్తి పేరు ఇవ్వండి."; return; }
   if (!father) { msg.textContent = "తండ్రి పేరు ఇవ్వండి."; return; }
@@ -859,45 +893,74 @@ function registerStudent() {
   if (!/^[0-9]{10}$/.test(mobile)) { msg.textContent = "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి."; return; }
   if (!village) { msg.textContent = "గ్రామం / పట్టణం ఇవ్వండి."; return; }
   if (!district) { msg.textContent = "జిల్లా ఇవ్వండి."; return; }
-  if (!$("apAgree").checked) { msg.textContent = "టర్మ్స్ & కండిషన్స్ అంగీకరించాలి."; return; }
+  if (pass.length < 4) { msg.textContent = "కనీసం 4 అక్షరాల పాస్‌వర్డ్ పెట్టండి."; return; }
+  msg.textContent = "";
+  pendingReg = {
+    name: name, father: father, dob: v("apDob"), gender: v("apGender"), school: school,
+    mobile: mobile, email: v("apEmail"), village: village, district: district,
+    state: v("apState"), pass: pass, photo: pendingPhoto || ""
+  };
+  $("apAgree").checked = false;
+  $("tmAgree").disabled = true;
+  $("tmAgree").hidden = false;
+  $("tmBack").hidden = false;
+  $("termsCode").hidden = true;
+  $("tmMsg").textContent = "";
+  showScreen("terms");
+}
 
+function registerStudent() {
+  if (!pendingReg) { showScreen("register"); return; }
+  if (!$("apAgree").checked) { $("tmMsg").textContent = "టర్మ్స్ & కండిషన్స్ అంగీకరించాలి."; return; }
   var cands = loadCands();
   var code = newIdCode();
   while (cands[code]) code = newIdCode();
-  cands[code] = {
-    id: code, name: name, father: father, dob: dob, gender: gender, school: school,
-    mobile: mobile, email: email, village: village, district: district, state: stateS,
-    photo: pendingPhoto || ""
-  };
+  pendingReg.id = code;
+  cands[code] = pendingReg;
   saveCands(cands);
-  msg.textContent = "";
-  $("idCodeText").textContent = code;
-  $("idCodeName").textContent = name;
+  $("tmMsg").textContent = "";
   state.candidate = cands[code];
-  showScreen("idcode");
+  $("termsCodeText").textContent = code;
+  $("termsCodeName").textContent = pendingReg.name;
+  $("termsCode").hidden = false;
+  $("tmAgree").hidden = true;
+  $("tmBack").hidden = true;
+  try { $("termsCode").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
 }
 
 function findIdCode() {
+  var nm = ($("fgName").value || "").trim();
+  var fa = ($("fgFather").value || "").trim();
   var m = ($("fgMobile").value || "").trim();
   var msg = $("fgMsg");
   var box = $("fgResult");
   box.innerHTML = "";
+  if (!nm) { msg.textContent = "పూర్తి పేరు ఇవ్వండి."; return; }
+  if (!fa) { msg.textContent = "తండ్రి పేరు ఇవ్వండి."; return; }
   if (!/^[0-9]{10}$/.test(m)) { msg.textContent = "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి."; return; }
   msg.textContent = "";
   var cs = loadCands();
   var hits = [];
-  for (var k in cs) if (cs[k] && cs[k].mobile === m) hits.push(cs[k]);
-  if (!hits.length) { msg.textContent = "ఈ నంబర్‌తో ఏ దరఖాస్తు కనిపించలేదు. మొబైల్ నంబర్ సరిచూసుకోండి."; return; }
+  for (var k in cs) {
+    var c = cs[k];
+    if (c && c.mobile === m &&
+        (c.name || "").toLowerCase() === nm.toLowerCase() &&
+        (c.father || "").toLowerCase() === fa.toLowerCase()) hits.push(c);
+  }
+  if (!hits.length) { msg.textContent = "ఈ వివరాలతో ఏ దరఖాస్తు కనిపించలేదు. పేరు, తండ్రి పేరు, మొబైల్ నంబర్ సరిచూసుకోండి."; return; }
   box.innerHTML = hits.map(function (c) {
     return '<div class="idCard" style="margin-top:12px">' +
              '<div class="idLabel">' + c.name + '</div>' +
              '<div class="idCode">' + c.id + '</div>' +
-             '<button class="btn primary" type="button" data-use="' + c.id + '">ఈ కోడ్‌తో లాగిన్ · Login with this code</button>' +
+             '<div class="idName">Password: <b>' + (c.pass || "—") + '</b></div>' +
+             '<button class="btn primary" type="button" data-use="' + c.id + '">ఈ ఐడితో లాగిన్ · Login with this ID</button>' +
            '</div>';
   }).join("");
   Array.prototype.forEach.call(box.querySelectorAll("button[data-use]"), function (b) {
     b.addEventListener("click", function () {
-      $("candId").value = b.getAttribute("data-use");
+      var cc = cs[b.getAttribute("data-use")];
+      $("candId").value = cc.id;
+      $("candPass").value = cc.pass || "";
       $("loginMsg").textContent = "";
       showScreen("login");
     });
@@ -906,11 +969,14 @@ function findIdCode() {
 
 function signIn() {
   var id = ($("candId").value || "").trim().toUpperCase();
+  var pw = ($("candPass").value || "").trim();
   var msg = $("loginMsg");
   if (!id) { msg.textContent = "ఐడి కోడ్ ఇవ్వండి."; return; }
+  if (!pw) { msg.textContent = "పాస్‌వర్డ్ ఇవ్వండి."; return; }
   var cs = loadCands();
   var c = cs[id];
-  if (!c) { msg.textContent = "ఈ ఐడి కోడ్ కనిపించలేదు. ముందు దరఖాస్తు ఫారం నింపండి."; return; }
+  if (!c) { msg.textContent = "ఈ ఐడి కోడ్ కనిపించలేదు. కొత్త విద్యార్థి అయితే సైన్ అప్ చేయండి."; return; }
+  if (c.pass !== pw) { msg.textContent = "పాస్‌వర్డ్ తప్పు. మర్చిపోతే 'ఐడి / పాస్‌వర్డ్ మర్చిపోయారా?' నొక్కండి."; return; }
   msg.textContent = "";
   enterPortal(c);
 }
@@ -1188,7 +1254,7 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.12 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.14 · 31-12-2026</div>';
 }
 
 /* ================= SHARE ================= */
@@ -1259,14 +1325,22 @@ $("clearBtn").addEventListener("click", clearResponse);
 $("markBtn").addEventListener("click", markForReview);
 $("saveNextBtn").addEventListener("click", saveAndNext);
 $("submitBtn").addEventListener("click", function () { submitExam(false); });
-$("apSubmit").addEventListener("click", registerStudent);
+$("apSubmit").addEventListener("click", goTerms);
+$("apBack").addEventListener("click", function () { showScreen("login"); });
+$("tmAgree").addEventListener("click", registerStudent);
+$("termsGo").addEventListener("click", function () {
+  if (state.candidate) enterPortal(state.candidate);
+});
+$("tmBack").addEventListener("click", function () { showScreen("register"); });
+$("apAgree").addEventListener("change", function () { $("tmAgree").disabled = !this.checked; });
 $("idContinue").addEventListener("click", function () {
-  $("candId").value = $("idCodeText").textContent;
-  $("loginMsg").textContent = "";
-  showScreen("login");
+  if (state.candidate) enterPortal(state.candidate);
+  else showScreen("login");
 });
 $("newAppBtn").addEventListener("click", function () { showScreen("register"); });
 $("forgotBtn").addEventListener("click", function () {
+  $("fgName").value = "";
+  $("fgFather").value = "";
   $("fgMobile").value = "";
   $("fgMsg").textContent = "";
   $("fgResult").innerHTML = "";
