@@ -1871,7 +1871,7 @@ function doLogin(typed, mob){
     if(x.s === 200){
       applyAstroSession(x.d);
       if(x.d.hasPin){
-        S.unlocked = true; writePresence(); pushStatus(); try { ensurePush(); } catch(e){}
+        S.unlocked = true; writePresence(); pushStatus(); try { ensurePush(); } catch(e){} if(S.online){ try { keepAwake(); keepAudioAlive(true); } catch(e){} }
         S.screen = 'home'; render();
         toast('స్వాగతం, ' + S.astro.name);
       } else {
@@ -2718,10 +2718,34 @@ var wakeLock = null;
 function keepAwake(){
   try{
     if('wakeLock' in navigator && !wakeLock){
-      navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; }).catch(function(){});
+      navigator.wakeLock.request('screen').then(function(l){
+        wakeLock = l;
+        try { l.addEventListener('release', function(){ wakeLock = null; }); } catch(e){}
+      }).catch(function(){});
     }
   }catch(e){}
 }
+/* ఫోన్ స్లీప్‌లో వెళ్లకుండా: ఆన్‌లైన్ ఉన్నప్పుడు నిద్రపోని శబ్ద లూప్ + వేక్‌లాక్ రిఫ్రెష్ */
+var keepAliveAudio = null;
+function keepAudioAlive(on){
+  try{
+    if(on){
+      if(!keepAliveAudio){
+        var a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');
+        a.loop = true; a.volume = 0.001; keepAliveAudio = a;
+      }
+      keepAliveAudio.play().catch(function(){});
+    } else if(keepAliveAudio){
+      keepAliveAudio.pause();
+    }
+  }catch(e){}
+}
+setInterval(function(){
+  if(S.astro && S.unlocked && (S.online || S.chatOnline)){
+    keepAwake();
+    keepAudioAlive(true);
+  }
+}, 30000);
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'visible'){
     wakeLock = null; keepAwake();
@@ -4145,7 +4169,7 @@ document.addEventListener('click', function(ev){
     S.online = !S.online;
     save(); writePresence(); render();
     pushStatus();
-    if(S.online){ toast('ఆన్‌లైన్'); askNotify(); keepAwake(); startCallPolling(); }
+    if(S.online){ toast('ఆన్‌లైన్'); askNotify(); keepAwake(); keepAudioAlive(true); startCallPolling(); }
     else { clearTimeout(demoCallTimer); toast('ఆఫ్‌లైన్'); }
     return;
   }

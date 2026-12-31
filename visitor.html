@@ -9588,7 +9588,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
            : '₹ ' + a.fee + '<span> /min</span>')) + '</div>' +
  '</div>' +
  '<div class="ac2-act">' +
-   (window.__lrtMode === 'call'
+   ((window.__lrtMode === 'call' || a.kind === 'expert')
      ? '<button type="button" class="ac2-chat ac2-call' + (a.busy ? ' busy' : '') + '" onclick="lrtStartCall(' + idx + ')">Call</button>'
      : '<button type="button" class="ac2-chat' + (a.busy ? ' busy' : '') + '" onclick="lrtStartChat(' + idx + ')">Chat</button>') +
    (a.busy ? '<div class="ac2-wait">wait ~ 5m</div>' : '') +
@@ -9617,7 +9617,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '<div class="ad-free">🎁 First ' + FREE_MINUTES + ' నిమిషాలు ఉచితం' + (freeMinutesLeft(idx) ? '' : ' (Already used)') + '</div>' +
  (mine ? '<div class="ad-row"><span>Your rating</span><b>⭐ ' + mine + ' / 5</b></div>' : '') +
  '<div class="ad-actions">' +
- '<button type="button" class="primary-btn" onclick="closeAstroDetail(); openChat(' + idx + ')">💬 Chat</button>' +
+ (a.kind === 'expert' ? '' : '<button type="button" class="primary-btn" onclick="closeAstroDetail(); openChat(' + idx + ')">💬 Chat</button>') +
  '<button type="button" class="primary-btn" onclick="closeAstroDetail(); startCall(' + idx + ')">📞 Call</button>' +
  '</div>';
  document.getElementById('astroDetailModal').classList.add('open');
@@ -10167,6 +10167,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  return (astroState.wallet || 0) >= fee;
  }
 
+ /* నిపుణులకు గంట రేటు ఉంటుంది — నిమిషానికి ఎంత కట్ అవ్వాలో లెక్కిస్తుంది */
+ function perMinFee(a) {
+ if (!a) return 0;
+ if (a.kind === 'expert') return Math.round(((Number(a.fee1h) || 504) / 60) * 100) / 100;
+ return Number(a.fee) || 0;
+ }
+
  function chargeWallet(fee, note) {
  astroState.wallet = (astroState.wallet || 0) - fee;
  try {
@@ -10300,17 +10307,40 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  }
  if (st && (st.status === 'missed' || st.status.indexOf('ended') === 0)) {
  clearInterval(dialPoll); dialPoll = null; dialId = '';
- const el = document.getElementById('callStatus');
- if (el) { el.textContent = 'జ్యోతిష్యుడు సమాధానం ఇవ్వలేదు. మళ్లీ ప్రయత్నించండి.'; el.style.color = '#b3221f'; }
+ dialNoAnswer(mode, idx);
  return;
  }
  if (waited > 60) {
  clearInterval(dialPoll); dialPoll = null; dialId = '';
- const el = document.getElementById('callStatus');
- if (el) { el.textContent = 'జ్యోతిష్యుడు సమాధానం ఇవ్వలేదు. మళ్లీ ప్రయత్నించండి.'; el.style.color = '#b3221f'; }
+ dialNoAnswer(mode, idx);
  }
  }, 2000);
  }
+ /* జవాబు రాలేదు — మళ్లీ డయల్ చేసుకోవడానికి బటన్ */
+ function dialNoAnswer(mode, idx) {
+ const el = document.getElementById('callStatus');
+ if (el) { el.textContent = 'జ్యోతిష్యుడు సమాధానం ఇవ్వలేదు. మళ్లీ ప్రయత్నించండి.'; el.style.color = '#b3221f'; }
+ const body = document.getElementById('callBody');
+ if (!body) return;
+ if (document.getElementById('dialAgainBtn')) return;
+ const b = document.createElement('button');
+ b.type = 'button';
+ b.id = 'dialAgainBtn';
+ b.className = 'call-end';
+ b.style.marginBottom = '8px';
+ b.style.background = '#1f6f43';
+ b.textContent = '🔁 మళ్లీ డయల్ చేయండి';
+ b.onclick = function () {
+ try { closeCall(); } catch (e) { }
+ if (mode === 'chat') { try { window.lrtStartChat(idx); } catch (e) { openChat(idx); } }
+ else { try { window.lrtStartCall(idx); } catch (e) { startCall(idx); } }
+ };
+ const cancel = body.querySelector('.call-end');
+ if (cancel && cancel.parentNode === body) body.insertBefore(b, cancel);
+ else body.appendChild(b);
+ }
+ window.dialNoAnswer = dialNoAnswer;
+
  function aOf(idx) { return ASTROLOGERS[idx]; }
 
  function openChat(idx) {
@@ -11052,9 +11082,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
 
  function connectCall() {
  const a = ASTROLOGERS[callIdx];
+ const pFee = perMinFee(a);
  const freeLeft = freeMinutesLeft(callIdx);
- if (freeLeft <= 0 && !walletEnough(a.fee)) {
- alert('Insufficient wallet balance — fee ₹' + a.fee + ', Your Balance ₹' + (astroState.wallet || 0) + '. Please Recharge.');
+ if (freeLeft <= 0 && !walletEnough(pFee)) {
+ alert('Insufficient wallet balance — fee ₹' + pFee + ', Your Balance ₹' + (astroState.wallet || 0) + '. Please Recharge.');
  return;
  }
  callMinutes = 0; callCharged = 0; callFreeLeft = freeLeft;
@@ -11093,7 +11124,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  gender: prof.gender || (astroState.birth && astroState.birth.gender) || '',
  lat: prof.lat || '', lon: prof.lon || '', tz: prof.tz || ''
  },
- fee: a.fee
+ fee: perMinFee(a)
  });
  dialAndWait('call', callIdx, callId);
  }
@@ -11112,11 +11143,11 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  '</div>' +
  '<button type="button" class="mini-btn" id="callVideoBtn" onclick="toggleCallVideo()" style="margin-bottom:6px;">🎥 వీడియో ఆన్ చేయండి</button>' +
  '<div class="call-timer" id="callTimer">00:00</div>' +
- '<div class="ad-free" id="callFreeNote" style="text-align:center;">' + (freeLeft > 0 ? '🎁 First ' + freeLeft + ' నిమిషాలు ఉచితం' : 'Fee ₹' + a.fee + ' / Minute') + '</div>' +
+ '<div class="ad-free" id="callFreeNote" style="text-align:center;">' + (freeLeft > 0 ? '🎁 First ' + freeLeft + ' నిమిషాలు ఉచితం' : 'Fee ₹' + perMinFee(a) + ' / Minute') + '</div>' +
  '<button type="button" class="call-end" onclick="endCall()">End Call</button>';
  if (callFreeLeft <= 0 && callCharged === 0) {
- chargeWallet(a.fee, 'Call — ' + a.name);
- callCharged = a.fee;
+ chargeWallet(perMinFee(a), 'Call — ' + a.name);
+ callCharged = perMinFee(a);
  }
  if (typeof startAgoraCall === 'function') startAgoraCall(a, idx);
  openCallChat(a, idx);
@@ -11135,10 +11166,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  callFreeLeft--;
  if (callFreeLeft === 0) markFreeUsed(callIdx);
  const n = document.getElementById('callFreeNote');
- if (n) n.textContent = callFreeLeft > 0 ? '🎁 Free minutes left: ' + callFreeLeft : 'Fee ₹' + a.fee + ' / Minute';
+ if (n) n.textContent = callFreeLeft > 0 ? '🎁 Free minutes left: ' + callFreeLeft : 'Fee ₹' + perMinFee(a) + ' / Minute';
  return;
  }
- if (!walletEnough(a.fee)) {
+ if (!walletEnough(perMinFee(a))) {
  clearInterval(callChargeTimer);
  alert('Wallet balance insufficient - call ended. Please Recharge.');
  finishSession('call', callIdx);
@@ -11146,8 +11177,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
  openRecharge();
  return;
  }
- chargeWallet(a.fee, 'Call — ' + a.name + ' (1 Minute)');
- callCharged += a.fee;
+ chargeWallet(perMinFee(a), 'Call — ' + a.name + ' (1 Minute)');
+ callCharged += perMinFee(a);
  }, 60000);
  }
 
@@ -16593,14 +16624,14 @@ window.lrtTab = function (name) {
   var jk = document.getElementById('lrtJkCard');
   if (jk) jk.hidden = !home;
   var f = document.getElementById('lrtFilters');
-  if (f) f.hidden = (name !== 'see');
+  if (f) f.hidden = true;   /* నిపుణులు పేజీలో ఫిల్టర్ అవసరం లేదు */
   /* హోమ్‌లో పండితుల జాబితా ఉండకూడదు — ఏఐ కార్డ్‌లు మాత్రమే */
   var panel = document.getElementById('asPanel6');
   if (panel) panel.classList.toggle('lrt-home', home);
   var grid = document.getElementById('astroGrid');
   if (grid) grid.style.display = '';
   var chipsRow = document.getElementById('lrtChips');
-  if (chipsRow) chipsRow.style.display = home ? 'none' : '';
+  if (chipsRow) chipsRow.style.display = (home || name === 'see') ? 'none' : '';
   window.__lrtMode = name;
   if (!home) { try { renderAstroGrid(); } catch (e) { } }
   if (window.lrtRenderHomeExtras) { try { window.lrtRenderHomeExtras(); } catch (e) { } }
