@@ -10,6 +10,7 @@
     --cream:#fdf6ec; --card:#fffdf8; --tan:#e3cfae; --ink:#3b2a1a; --muted:#8a6f52;
     --kumkum:#b3261e; --kumkum-soft:#fdeceb; --gold:#c9a227;
     --ok:#1f7a4d; --ok-soft:#e7f6ee;
+    --g-ans:#2e9e5b; --r-not:#d9463f; --p-mark:#6c4fd0; --n-vis:#cfc6b6;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -19,7 +20,7 @@
     line-height:1.5; -webkit-text-size-adjust:100%;
   }
   button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
-  .wrap{max-width:880px;margin:0 auto;padding:16px 14px 48px}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 14px 48px}
   .screen[hidden]{display:none}
 
   /* ---------- HOME ---------- */
@@ -44,26 +45,50 @@
   }
   .subj-card:active{transform:scale(.985)}
   .subj-card:hover{border-color:var(--kumkum);box-shadow:0 4px 14px rgba(179,38,30,.08)}
+  .subj-card.wide{grid-column:1 / -1;min-height:0}
   .subj-te{font-size:1.12rem;font-weight:700}
   .subj-en{font-size:.82rem;color:var(--muted)}
   .subj-meta{margin-top:auto;padding-top:10px;font-size:.75rem;color:var(--kumkum);font-weight:600}
   .note{margin-top:14px;font-size:.82rem;color:var(--muted);background:var(--card);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;padding:10px 12px}
 
-  /* ---------- EXAM ---------- */
-  .examBar{
-    position:sticky;top:0;z-index:5;background:var(--cream);
-    padding:10px 0 8px;border-bottom:1px solid var(--tan);
+  /* ---------- INSTRUCTIONS ---------- */
+  .insHead{background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:16px 14px;text-align:center}
+  .insHead h2{margin:0 0 10px;font-size:1.18rem}
+  .insInfo{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.82rem;color:var(--muted)}
+  .insInfo b{color:var(--ink);font-weight:600}
+  .insBox{margin-top:14px;background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:14px}
+  .insBoxTitle{display:inline-block;border:1.5px solid var(--tan);border-radius:10px;padding:6px 16px;font-weight:700;letter-spacing:.6px;font-size:.82rem;margin-bottom:10px}
+  .insList{margin:0;padding-left:20px;font-size:.9rem}
+  .insList li{margin-bottom:9px}
+  .insList .en{display:block;color:var(--muted);font-size:.8rem}
+  .swatch{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-1px;margin:0 2px}
+  .insActions{display:flex;gap:10px;margin-top:16px}
+  .btn{
+    flex:1;padding:13px 14px;border-radius:999px;border:1.5px solid var(--tan);
+    background:var(--card);font-weight:600;min-height:48px;
   }
-  .examBar .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .examSubj{font-weight:700;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.primary{background:var(--kumkum);border-color:var(--kumkum);color:#fff}
+  .btn.danger{background:#d9463f;border-color:#d9463f;color:#fff}
+  .btn.ghost{flex:0 0 auto;padding-left:18px;padding-right:18px}
+  .btn.small{flex:0 0 auto;padding:8px 16px;min-height:38px;font-size:.85rem;border-radius:999px}
+
+  /* ---------- EXAM ---------- */
+  .examBar{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0 8px;border-bottom:1px solid var(--tan)}
+  .examBar .row{display:flex;align-items:center;gap:10px}
+  .examSubj{font-weight:700;font-size:.95rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .timer{
-    font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem;
+    font-variant-numeric:tabular-nums;font-weight:700;font-size:1.02rem;
     background:var(--card);border:1.5px solid var(--tan);border-radius:999px;padding:5px 14px;
   }
   .timer.low{border-color:var(--kumkum);color:var(--kumkum);background:var(--kumkum-soft)}
   .progressTrack{height:6px;border-radius:3px;background:#f0e2cb;margin-top:10px;overflow:hidden}
   .progressFill{height:100%;width:0;background:var(--gold);transition:width .2s}
-  .qMeta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;font-size:.85rem;color:var(--muted)}
+
+  .examLayout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+  @media(min-width:840px){ .examLayout{grid-template-columns:1fr 256px;align-items:start} }
+  .qMeta{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:.85rem;color:var(--muted)}
+  .qMeta .marks{font-weight:600;color:var(--ok)}
 
   .qCard{background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:16px 14px}
   .qTe{font-size:1.06rem;font-weight:600;margin:0 0 6px}
@@ -84,22 +109,35 @@
   .opt.sel{background:var(--kumkum-soft);border-color:var(--kumkum)}
   .opt.sel .letter{background:var(--kumkum);border-color:var(--kumkum);color:#fff}
 
-  .navRow{display:flex;gap:10px;margin-top:16px}
-  .btn{
-    flex:1;padding:13px 14px;border-radius:999px;border:1.5px solid var(--tan);
-    background:var(--card);font-weight:600;min-height:48px;
-  }
-  .btn:disabled{opacity:.45;cursor:default}
-  .btn.primary{background:var(--kumkum);border-color:var(--kumkum);color:#fff}
-  .btn.ghost{flex:0 0 auto;padding-left:18px;padding-right:18px}
+  .bottomBar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .bottomBar .btn{flex:1 1 auto;min-width:128px;padding:11px 12px;font-size:.86rem;min-height:44px}
+  .savedNote{margin-top:10px;font-size:.78rem;color:var(--ok)}
 
-  .palette{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .palettePanel{background:var(--card);border:1.5px solid var(--tan);border-radius:18px;padding:12px 12px 14px}
+  .palTitle{font-weight:700;font-size:.95rem;margin-bottom:8px}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:.76rem;color:var(--muted);margin-bottom:12px}
+  .legend div{display:flex;align-items:center;gap:6px}
+  .legend .sw{width:14px;height:14px;border-radius:4px;flex:0 0 auto}
+  .sw.answered{background:var(--g-ans)}
+  .sw.notans{background:var(--r-not)}
+  .sw.notvis{background:var(--n-vis)}
+  .sw.marked{background:var(--p-mark)}
+  .sw.amarked{background:linear-gradient(135deg,var(--p-mark) 62%,var(--g-ans) 62%)}
+  .palette{display:flex;flex-wrap:wrap;gap:8px}
   .pal{
-    width:38px;height:38px;border-radius:10px;border:1.5px solid var(--tan);background:var(--card);
-    font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:center;
+    width:40px;height:40px;border-radius:10px;border:1.5px solid var(--tan);background:var(--cream);
+    font-size:.9rem;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--ink);
   }
-  .pal.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-  .pal.cur{border-color:var(--kumkum);box-shadow:0 0 0 2px var(--kumkum-soft)}
+  .pal.notvis{background:#e6ded0}
+  .pal.answered{background:var(--g-ans);border-color:var(--g-ans);color:#fff}
+  .pal.notans{background:var(--r-not);border-color:var(--r-not);color:#fff}
+  .pal.marked{background:var(--p-mark);border-color:var(--p-mark);color:#fff}
+  .pal.amarked{background:linear-gradient(135deg,var(--p-mark) 62%,var(--g-ans) 62%);border-color:var(--p-mark);color:#fff}
+  .pal.cur{outline:3px solid var(--gold);outline-offset:2px}
+  .palette.many .pal{width:32px;height:32px;font-size:.76rem;border-radius:8px}
+  .qPart{display:inline-block;background:var(--kumkum-soft);color:var(--kumkum);font-size:.78rem;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:8px}
+  .insParts{display:grid;gap:4px;margin:0 0 12px;font-size:.84rem}
+  .insParts div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--tan);padding:4px 0}
 
   /* ---------- RESULT ---------- */
   .scoreCard{background:var(--card);border:1.5px solid var(--tan);border-radius:20px;padding:20px 16px;text-align:center}
@@ -113,6 +151,9 @@
   .stat.ok b{color:var(--ok)} .stat.bad b{color:var(--kumkum)}
   .actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
   .btn.wa{border-color:#25d366;color:#127a4a;background:#f4fbf6;font-weight:700}
+  .tabs{display:flex;gap:8px;margin:18px 0 12px}
+  .tab{flex:1;padding:11px;border-radius:999px;border:1.5px solid var(--tan);background:var(--card);font-weight:600}
+  .tab.active{background:var(--kumkum);border-color:var(--kumkum);color:#fff}
   .reviewItem{
     background:var(--card);border:1.5px solid var(--tan);border-left:4px solid var(--gold);
     border-radius:0 14px 14px 0;padding:12px 13px;margin-bottom:10px;
@@ -157,7 +198,7 @@
     <section class="screen" id="screen-home">
       <div class="head">
         <h1>10వ తరగతి ఆన్‌లైన్ పరీక్ష</h1>
-        <p>SSC · తెలుగు + English · నాలుగు అంశాలు</p>
+        <p>SSC · తెలుగు + English · 4 అంశాలు + కాంపిటేటివ్</p>
       </div>
 
       <div class="nameRow">
@@ -170,7 +211,50 @@
 
       <div class="note">
         ప్రతి అంశంలో 10 ప్రశ్నలు, 15 నిమిషాలు. ప్రశ్నలు తెలుగు మరియు English లో ఒకేసారి ఉంటాయి.
-        పరీక్ష తర్వాత స్కోరు, సమాధానాలు చూపుతుంది — PDF కూడా డౌన్‌లోడ్ చేసుకోవచ్చు.
+        మొదట సూచనల పేజీ వస్తుంది — తర్వాత పరీక్ష, చివరిలో ఫలితం మరియు సొల్యూషన్స్.
+      </div>
+    </section>
+
+    <!-- ============ INSTRUCTIONS ============ -->
+    <section class="screen" id="screen-instructions" hidden>
+      <div class="insHead">
+        <h2 id="insTitle"></h2>
+        <div class="insInfo" id="insInfo"></div>
+      </div>
+
+      <div class="insBox">
+        <div class="insParts" id="insParts" hidden></div>
+        <div class="insBoxTitle">TEST INSTRUCTIONS · పరీక్షా సూచనలు</div>
+        <ol class="insList">
+          <li>గడియారం ఎగువ కుడి మూలలో ఉంటుంది; అది మిగిలిన సమయాన్ని చూపుతుంది.
+            <span class="en">The clock is at the top right; it shows the remaining time for the test.</span></li>
+          <li>ప్రశ్నల ప్యాలెట్ (కుడి వైపు) ప్రతి ప్రశ్న స్థితిని చూపుతుంది:
+            <span class="swatch" style="background:var(--n-vis)"></span>Not Visited ·
+            <span class="swatch" style="background:var(--g-ans)"></span>Answered ·
+            <span class="swatch" style="background:var(--r-not)"></span>Not Answered ·
+            <span class="swatch" style="background:var(--p-mark)"></span>Marked for Review ·
+            <span class="swatch" style="background:linear-gradient(135deg,var(--p-mark) 62%,var(--g-ans) 62%)"></span>Answered &amp; Marked
+            <span class="en">The question palette on the right shows the status of each question.</span></li>
+          <li>సమాధానం ఎంచుకున్న వెంటనే సేవ్ అవుతుంది; “Save &amp; Next” తదుపరి ప్రశ్నకు తీసుకెళ్తుంది.
+            <span class="en">An answer is saved as soon as you pick it; “Save &amp; Next” moves to the next question.</span></li>
+          <li>“Clear Response” ఎంచుకున్న సమాధానాన్ని తొలగిస్తుంది.
+            <span class="en">“Clear Response” removes the chosen answer.</span></li>
+          <li>“Mark for Review &amp; Next” ప్రశ్నను సమీక్ష కోసం గుర్తుపెట్టి తదుపరి ప్రశ్నకు వెళ్తుంది.
+            <span class="en">“Mark for Review &amp; Next” marks the question for review and moves on.</span></li>
+          <li>ఎప్పుడైనా ఎగువ కుడి “Submit” నొక్కి పరీక్షను సమర్పించవచ్చు.
+            <span class="en">You can submit the test any time with the “Submit” button at the top right.</span></li>
+          <li>సమయం అయిపోయినప్పుడు పరీక్ష దానంతట అదే సమర్పణ అవుతుంది.
+            <span class="en">When the time is up, the test is submitted automatically.</span></li>
+          <li>సమర్పించిన తర్వాత ఫలితం మరియు సొల్యూషన్స్ పేజీకి వెళ్తారు.
+            <span class="en">After submitting you go to the result page with the solutions tab.</span></li>
+          <li>ప్రతి విద్యార్థికి ప్రశ్నల క్రమం మరియు ఆప్షన్ల క్రమం వేరుగా ఉంటుంది — ఒకరి పేపర్ మరొకరికి రాదు.
+            <span class="en">Every student gets the questions and the options in a different order, so no two papers are the same.</span></li>
+        </ol>
+      </div>
+
+      <div class="insActions">
+        <button class="btn danger" id="insCancel" type="button">Cancel</button>
+        <button class="btn primary" id="insStart" type="button">Start Test</button>
       </div>
     </section>
 
@@ -180,25 +264,35 @@
         <div class="row">
           <div class="examSubj" id="examSubject"></div>
           <div class="timer" id="timer" aria-label="మిగిలిన సమయం">15:00</div>
+          <button class="btn small primary" id="submitBtn" type="button">Submit</button>
         </div>
         <div class="progressTrack"><div class="progressFill" id="progressBar"></div></div>
       </div>
 
-      <div class="qMeta">
-        <span id="qCount">ప్రశ్న 1 / 10</span>
-        <span id="answeredCount">సమాధానాలు: 0 / 10</span>
-      </div>
+      <div class="examLayout">
+        <div class="examMain">
+          <div class="qPart" id="qPart" hidden></div>
+          <div class="qMeta">
+            <span id="qCount">Question 1 of 10</span>
+            <span class="marks" id="qMarks">Marks: +1</span>
+          </div>
 
-      <div class="qCard" id="qBox"></div>
+          <div class="qCard" id="qBox"></div>
 
-      <div class="palette" id="palette" aria-label="ప్రశ్నల సూచిక"></div>
+          <div class="bottomBar">
+            <button class="btn" id="prevBtn" type="button">Previous</button>
+            <button class="btn" id="clearBtn" type="button">Clear Response</button>
+            <button class="btn" id="markBtn" type="button">Mark for Review &amp; Next</button>
+            <button class="btn primary" id="saveNextBtn" type="button">Save &amp; Next</button>
+          </div>
+          <div class="savedNote" id="savedNote"></div>
+        </div>
 
-      <div class="navRow">
-        <button class="btn ghost" id="prevBtn" type="button">◀ వెనుకకు</button>
-        <button class="btn primary" id="nextBtn" type="button">తర్వాత ▶</button>
-      </div>
-      <div class="navRow">
-        <button class="btn" id="submitBtn" type="button">పరీక్ష సమర్పించండి</button>
+        <aside class="palettePanel">
+          <div class="palTitle">Questions</div>
+          <div class="legend" id="legend"></div>
+          <div class="palette" id="palette" aria-label="ప్రశ్నల సూచిక"></div>
+        </aside>
       </div>
     </section>
 
@@ -224,10 +318,25 @@
         <button class="btn" id="homeBtn" type="button">వేరే అంశం ఎంచుకోండి</button>
       </div>
 
-      <div class="sectionTitle" style="margin-top:22px">సమాధానాల సమీక్ష</div>
-      <div id="review"></div>
+      <div class="tabs">
+        <button class="tab active" id="tabSum" type="button">ఫలితం</button>
+        <button class="tab" id="tabSol" type="button">సొల్యూషన్స్</button>
+      </div>
 
-      <div class="stamp">v1.1 · 31-12-2026</div>
+      <div id="tab-sum">
+        <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat"><b id="stAns">0</b><span>Answered</span></div>
+          <div class="stat"><b id="stNotAns">0</b><span>Not answered</span></div>
+          <div class="stat"><b id="stNotVis">0</b><span>Not visited</span></div>
+        </div>
+        <div class="note">మీరు ఇచ్చిన సమాధానాలు, సరైన సమాధానాలు మరియు వివరణ కోసం “సొల్యూషన్స్” ట్యాబ్ తెరవండి.</div>
+      </div>
+
+      <div id="tab-sol" hidden>
+        <div id="review"></div>
+      </div>
+
+      <div class="stamp">v2.2 · 31-12-2026</div>
     </section>
 
   </div>
@@ -239,7 +348,6 @@
 <script>
 "use strict";
 
-/* ================= QUESTION BANK ================= */
 var SUBJECTS = [
   {
     id: "maths", te: "గణితం", en: "Mathematics", minutes: 15,
@@ -382,16 +490,20 @@ var SUBJECTS = [
     ]
   }
 ];
+SUBJECTS.push({"id":"competitive","te":"కాంపిటేటివ్","en":"General Competitive Exam","minutes":120,"partNames":["General Knowledge & Current Affairs","General Science & Social Studies","Mathematics & Reasoning","English & Telugu"],"partMarks":[25,25,25,25],"qs":[{"te":"భారతదేశ రాజధాని ఏది?","en":"What is the capital of India?","opts":[{"te":"ముంబై","en":"Mumbai"},{"te":"న్యూఢిల్లీ","en":"New Delhi"},{"te":"చెన్నై","en":"Chennai"},{"te":"కోల్‌కతా","en":"Kolkata"}],"ans":1,"why":"న్యూఢిల్లీ భారతదేశ రాజధాని.","part":0},{"te":"భారత జాతీయ జంతువు ఏది?","en":"Which is the national animal of India?","opts":[{"te":"సింహం","en":"Lion"},{"te":"పులి","en":"Tiger"},{"te":"ఏనుగు","en":"Elephant"},{"te":"నెమలి","en":"Peacock"}],"ans":1,"why":"పులి (Tiger) భారత జాతీయ జంతువు.","part":0},{"te":"భారత రాజ్యాంగ నిర్మాతలుగా ప్రసిద్ధి పొందినవారు ఎవరు?","en":"Who is known as the architect of the Indian Constitution?","opts":[{"te":"డా. బి. ఆర్. అంబేద్కర్","en":"Dr. B. R. Ambedkar"},{"te":"జవహర్‌లాల్ నెహ్రూ","en":"Jawaharlal Nehru"},{"te":"సర్దార్ వల్లభ్‌భాయ్ పటేల్","en":"Sardar Vallabhbhai Patel"},{"te":"డా. రాజేంద్ర ప్రసాద్","en":"Dr. Rajendra Prasad"}],"ans":0,"why":"అంబేద్కర్ రాజ్యాంగ ముసాయిదా కమిటీ అధ్యక్షుడు.","part":0},{"te":"భారతదేశంలో ప్రస్తుతం ఎన్ని రాష్ట్రాలు ఉన్నాయి?","en":"How many states are there in India at present?","opts":["25","27","28","29"],"ans":2,"why":"28 రాష్ట్రాలు, 8 కేంద్రపాలిత ప్రాంతాలు.","part":0},{"te":"‘జన గణ మన’ జాతీయ గీత రచయిత ఎవరు?","en":"Who wrote the national anthem “Jana Gana Mana”?","opts":[{"te":"రవీంద్రనాథ్ ఠాగూర్","en":"Rabindranath Tagore"},{"te":"బంకిం చంద్ర ఛటర్జీ","en":"Bankim Chandra Chatterjee"},{"te":"మహాత్మా గాంధీ","en":"Mahatma Gandhi"},{"te":"శ్రీశ్రీ","en":"Sri Sri"}],"ans":0,"why":"రవీంద్రనాథ్ ఠాగూర్ 1911లో రచించారు.","part":0},{"te":"భారతదేశంలో అత్యంత ఎత్తైన శిఖరం ఏది?","en":"Which is the highest mountain peak in India?","opts":[{"te":"కంచెన్‌జంగా","en":"Kanchenjunga"},{"te":"నందాదేవి","en":"Nanda Devi"},{"te":"అనైముడి","en":"Anaimudi"},{"te":"మహేంద్రగిరి","en":"Mahendragiri"}],"ans":0,"why":"కంచెన్‌జంగా 8,586 మీ. — భారతదేశంలో అత్యంత ఎత్తైన శిఖరం.","part":0},{"te":"భారతదేశంలో అత్యధిక తీరప్రాంతం ఉన్న రాష్ట్రం ఏది?","en":"Which Indian state has the longest coastline?","opts":[{"te":"గుజరాత్","en":"Gujarat"},{"te":"తమిళనాడు","en":"Tamil Nadu"},{"te":"ఆంధ్రప్రదేశ్","en":"Andhra Pradesh"},{"te":"మహారాష్ట్ర","en":"Maharashtra"}],"ans":0,"why":"గుజరాత్ తీరం దాదాపు 1,600 కి.మీ.","part":0},{"te":"భారత మొదటి రాష్ట్రపతి ఎవరు?","en":"Who was the first President of India?","opts":[{"te":"డా. రాజేంద్ర ప్రసాద్","en":"Dr. Rajendra Prasad"},{"te":"డా. ఎస్. రాధాకృష్ణన్","en":"Dr. S. Radhakrishnan"},{"te":"డా. జాకీర్ హుస్సేన్","en":"Dr. Zakir Hussain"},{"te":"వి. వి. గిరి","en":"V. V. Giri"}],"ans":0,"why":"డా. రాజేంద్ర ప్రసాద్ 1950–1962 వరకు రాష్ట్రపతి.","part":0},{"te":"భారత పార్లమెంట్‌లో ఏవి ఉంటాయి?","en":"The Indian Parliament consists of","opts":[{"te":"రాష్ట్రపతి, లోక్‌సభ మరియు రాజ్యసభ","en":"President, Lok Sabha and Rajya Sabha"},{"te":"లోక్‌సభ మరియు రాజ్యసభ మాత్రమే","en":"Lok Sabha and Rajya Sabha only"},{"te":"రాష్ట్రపతి మరియు లోక్‌సభ","en":"President and Lok Sabha"},{"te":"ప్రధాని మరియు రాజ్యసభ","en":"Prime Minister and Rajya Sabha"}],"ans":0,"why":"పార్లమెంట్ = రాష్ట్రపతి + లోక్‌సభ + రాజ్యసభ.","part":0},{"te":"జపాన్ దేశ కరెన్సీ ఏది?","en":"What is the currency of Japan?","opts":[{"te":"యెన్","en":"Yen"},{"te":"వాన్","en":"Won"},{"te":"యువాన్","en":"Yuan"},{"te":"డాలర్","en":"Dollar"}],"ans":0,"why":"జపాన్ కరెన్సీ యెన్.","part":0},{"te":"ISRO ప్రధాన కార్యాలయం ఎక్కడ ఉంది?","en":"Where is the headquarters of ISRO?","opts":[{"te":"బెంగళూరు","en":"Bengaluru"},{"te":"హైదరాబాద్","en":"Hyderabad"},{"te":"శ్రీహరికోట","en":"Sriharikota"},{"te":"తిరువనంతపురం","en":"Thiruvananthapuram"}],"ans":0,"why":"ISRO ప్రధాన కార్యాలయం బెంగళూరులో ఉంది.","part":0},{"te":"భారత జాతీయ చిహ్నం ఏ ప్రదేశం నుండి తీసుకోబడింది?","en":"The National Emblem of India is taken from","opts":[{"te":"సారనాథ్ అశోక స్తంభం","en":"Sarnath Lion Capital of Ashoka"},{"te":"అజంతా గుహలు","en":"Ajanta Caves"},{"te":"మహాబలిపురం","en":"Mahabalipuram"},{"te":"హంపి","en":"Hampi"}],"ans":0,"why":"సారనాథ్‌లోని అశోక సింహ శిరస్సు.","part":0},{"te":"‘వందేమాతరం’ జాతీయ స్వరం రచయిత ఎవరు?","en":"Who wrote the national song “Vande Mataram”?","opts":[{"te":"బంకిం చంద్ర ఛటర్జీ","en":"Bankim Chandra Chatterjee"},{"te":"రవీంద్రనాథ్ ఠాగూర్","en":"Rabindranath Tagore"},{"te":"సుబ్రహ్మణ్య భారతి","en":"Subramania Bharati"},{"te":"గురజాడ అప్పారావు","en":"Gurajada Apparao"}],"ans":0,"why":"బంకిం చంద్ర ఛటర్జీ రచించిన ‘ఆనందమఠం’ నుండి.","part":0},{"te":"ఇండియన్ నేషనల్ ఆర్మీ (INA) స్థాపకుడు ఎవరు?","en":"Who founded the Indian National Army (INA)?","opts":[{"te":"సుభాష్ చంద్రబోస్","en":"Subhas Chandra Bose"},{"te":"భగత్ సింగ్","en":"Bhagat Singh"},{"te":"లాలా లజపతి రాయ్","en":"Lala Lajpat Rai"},{"te":"బాల గంగాధర తిలక్","en":"Bal Gangadhar Tilak"}],"ans":0,"why":"నేతాజీ సుభాష్ చంద్రబోస్ INA ను నడిపారు.","part":0},{"te":"జనాభా ప్రకారం భారతదేశంలో అతిపెద్ద రాష్ట్రం ఏది?","en":"Which is the most populous state of India?","opts":[{"te":"ఉత్తర ప్రదేశ్","en":"Uttar Pradesh"},{"te":"మహారాష్ట్ర","en":"Maharashtra"},{"te":"బీహార్","en":"Bihar"},{"te":"పశ్చిమ బెంగాల్","en":"West Bengal"}],"ans":0,"why":"ఉత్తర ప్రదేశ్ జనాభా దేశంలో అత్యధికం.","part":0},{"te":"భారత జాతీయ పక్షి ఏది?","en":"Which is the national bird of India?","opts":[{"te":"నెమలి","en":"Peacock"},{"te":"కోకిల","en":"Cuckoo"},{"te":"గద్ద","en":"Eagle"},{"te":"పావురం","en":"Pigeon"}],"ans":0,"why":"నెమలి భారత జాతీయ పక్షి.","part":0},{"te":"భారత అత్యున్నత పౌర పురస్కారం ఏది?","en":"Which is the highest civilian award of India?","opts":[{"te":"భారతరత్న","en":"Bharat Ratna"},{"te":"పద్మవిభూషణ్","en":"Padma Vibhushan"},{"te":"పద్మభూషణ్","en":"Padma Bhushan"},{"te":"పద్మశ్రీ","en":"Padma Shri"}],"ans":0,"why":"భారతరత్న అత్యున్నత పౌర పురస్కారం.","part":0},{"te":"భారత ప్రామాణిక రేఖాంశం (Standard Meridian) ఎంత?","en":"What is the Standard Meridian of India?","opts":["82°30′ E","90° E","75° E","68°7′ E"],"ans":0,"why":"82°30′ తూర్పు — మిర్జాపూర్ గుండా వెళుతుంది.","part":0},{"te":"భారత రాజ్యాంగాన్ని రూపొందించిన సభ ఏది?","en":"Which body framed the Indian Constitution?","opts":[{"te":"రాజ్యాంగ సభ (Constituent Assembly)","en":"Constituent Assembly"},{"te":"లోక్‌సభ","en":"Lok Sabha"},{"te":"రాజ్యసభ","en":"Rajya Sabha"},{"te":"సుప్రీంకోర్టు","en":"Supreme Court"}],"ans":0,"why":"1946లో ఏర్పడిన రాజ్యాంగ సభ.","part":0},{"te":"భారత మొదటి మహిళా ప్రధాని ఎవరు?","en":"Who was the first woman Prime Minister of India?","opts":[{"te":"ఇందిరా గాంధీ","en":"Indira Gandhi"},{"te":"సరోజినీ నాయుడు","en":"Sarojini Naidu"},{"te":"ప్రతిభా పాటిల్","en":"Pratibha Patil"},{"te":"సుచేతా కృపలాని","en":"Sucheta Kripalani"}],"ans":0,"why":"ఇందిరా గాంధీ 1966లో ప్రధాని అయ్యారు.","part":0},{"te":"‘ఉదయించే సూర్యుని దేశం’ అని ఏ దేశాన్ని పిలుస్తారు?","en":"Which country is called the “Land of the Rising Sun”?","opts":[{"te":"జపాన్","en":"Japan"},{"te":"చైనా","en":"China"},{"te":"నేపాల్","en":"Nepal"},{"te":"థాయిలాండ్","en":"Thailand"}],"ans":0,"why":"జపాన్‌ను Land of the Rising Sun అంటారు.","part":0},{"te":"ప్రపంచంలో అతిపెద్ద ఖండం ఏది?","en":"Which is the largest continent in the world?","opts":[{"te":"ఆసియా","en":"Asia"},{"te":"ఆఫ్రికా","en":"Africa"},{"te":"ఐరోపా","en":"Europe"},{"te":"ఆస్ట్రేలియా","en":"Australia"}],"ans":0,"why":"ఆసియా వైశాల్యంలో అతిపెద్ద ఖండం.","part":0},{"te":"ప్రపంచంలో అత్యంత పొడవైన నది ఏది?","en":"Which is the longest river in the world?","opts":[{"te":"నైలు","en":"Nile"},{"te":"అమెజాన్","en":"Amazon"},{"te":"గంగా","en":"Ganga"},{"te":"యాంగ్‌ట్జే","en":"Yangtze"}],"ans":0,"why":"నైలు నది సుమారు 6,650 కి.మీ.","part":0},{"te":"భారత రాష్ట్రపతి పదవీకాలం ఎన్ని సంవత్సరాలు?","en":"The term of the President of India is","opts":["4","5","6","7"],"ans":1,"why":"5 సంవత్సరాలు.","part":0},{"te":"‘తెల్ల విప్లవం’ ఏ ఉత్పత్తికి సంబంధించింది?","en":"The White Revolution is related to","opts":[{"te":"పాలు","en":"Milk"},{"te":"ధాన్యాలు","en":"Food grains"},{"te":"చేపలు","en":"Fish"},{"te":"నూనె","en":"Oilseeds"}],"ans":0,"why":"వర్గీస్ కురియన్ నేతృత్వంలో పాల ఉత్పత్తి విప్లవం.","part":0},{"te":"తటస్థ ద్రావణం (neutral solution) pH విలువ ఎంత?","en":"The pH of a neutral solution is","opts":["0","7","14","1"],"ans":1,"why":"pH 7 తటస్థం; 7 కంటే తక్కువ ఆమ్లం, ఎక్కువ క్షారం","part":1},{"te":"సాధారణ హైడ్రోక్లోరిక్ ఆమ్లంతో జింక్ చర్య జరిగితే ఏ వాయువు వెలువడుతుంది?","en":"Which gas is released when dilute hydrochloric acid reacts with zinc?","opts":[{"te":"హైడ్రోజన్","en":"Hydrogen"},{"te":"ఆక్సిజన్","en":"Oxygen"},{"te":"క్లోరిన్","en":"Chlorine"},{"te":"కార్బన్ డయాక్సైడ్","en":"Carbon dioxide"}],"ans":0,"why":"Zn + 2HCl → ZnCl₂ + H₂↑","part":1},{"te":"ఇథనాల్‌లో ఉండే క్రియాత్మక సమూహం (functional group) ఏది?","en":"The functional group present in ethanol is","opts":["–COOH","–OH","–CHO","–CO–"],"ans":1,"why":"ఇథనాల్ = C₂H₅OH, ఇది ఆల్కహాల్","part":1},{"te":"కుంభాకార దర్పణం (convex mirror) ఎప్పుడూ ఏ రకమైన ప్రతిబింబాన్ని ఏర్పరుస్తుంది?","en":"A convex mirror always forms an image that is","opts":[{"te":"నిజం, తలకిందులుగా, పెద్దది","en":"real, inverted, enlarged"},{"te":"మిథ్య, నిటారుగా, చిన్నది","en":"virtual, erect, diminished"},{"te":"నిజం, నిటారుగా, అదే పరిమాణం","en":"real, erect, same size"},{"te":"మిథ్య, తలకిందులుగా, పెద్దది","en":"virtual, inverted, enlarged"}],"ans":1,"why":"కుంభాకార దర్పణం ద్వారా ఏర్పడేది ఎప్పుడూ మిథ్య ప్రతిబింబం","part":1},{"te":"విద్యుత్ ప్రవాహానికి SI ప్రమాణం ఏది?","en":"The SI unit of electric current is","opts":[{"te":"వోల్ట్","en":"volt"},{"te":"ఆంపియర్","en":"ampere"},{"te":"ఓమ్","en":"ohm"},{"te":"వాట్","en":"watt"}],"ans":1,"why":"ప్రవాహం I → ఆంపియర్ (A)","part":1},{"te":"నాభ్యంతరం 50 సెం.మీ. ఉన్న కటక సామర్థ్యం ఎంత?","en":"The power of a lens of focal length 50 cm is","opts":["0.5 D","2 D","5 D","50 D"],"ans":1,"why":"P = 100/f (సెం.మీ.లో) = 100/50 = 2 D","part":1},{"te":"శరీర సమతౌల్యాన్ని (balance) నియంత్రించే మెదడు భాగం ఏది?","en":"Which part of the brain controls balance and posture?","opts":[{"te":"సెరిబ్రమ్","en":"Cerebrum"},{"te":"సెరిబెల్లమ్","en":"Cerebellum"},{"te":"మెడుల్లా","en":"Medulla"},{"te":"హైపోథాలమస్","en":"Hypothalamus"}],"ans":1,"why":"సెరిబెల్లమ్ శరీర సమతౌల్యాన్ని నియంత్రిస్తుంది","part":1},{"te":"మానవ శరీర కణంలో క్రోమోజోముల సంఖ్య ఎంత?","en":"The number of chromosomes in a human body cell is","opts":["23","44","46","48"],"ans":2,"why":"23 జతలు = 46 క్రోమోజోములు","part":1},{"te":"కింది వాటిలో జీవ విఘటనం చెందే (biodegradable) వ్యర్థం ఏది?","en":"Which of the following is a biodegradable waste?","opts":[{"te":"ప్లాస్టిక్","en":"Plastic"},{"te":"పాలిథిన్","en":"Polythene"},{"te":"కూరగాయల తొక్కలు","en":"Vegetable peels"},{"te":"గాజు","en":"Glass"}],"ans":2,"why":"కూరగాయల తొక్కలు సూక్ష్మజీవుల చర్యతో విఘటనం చెందుతాయి","part":1},{"te":"ఆక్సిజన్ సమక్షంలో జరిగే శ్వాసక్రియను ఏమంటారు?","en":"Respiration that takes place in the presence of oxygen is called","opts":[{"te":"వాయురహిత శ్వాసక్రియ","en":"anaerobic respiration"},{"te":"వాయుసహిత శ్వాసక్రియ","en":"aerobic respiration"},{"te":"కిణ్వనం","en":"fermentation"},{"te":"ప్రకాశ సంశ్లేషణ","en":"photosynthesis"}],"ans":1,"why":"ఆక్సిజన్‌తో జరిగేది aerobic respiration","part":1},{"te":"1885లో భారత జాతీయ కాంగ్రెస్‌ను స్థాపించినది ఎవరు?","en":"Who founded the Indian National Congress in 1885?","opts":[{"te":"ఎ. ఓ. హ్యూమ్","en":"A. O. Hume"},{"te":"డబ్ల్యు. సి. బెనర్జీ","en":"W. C. Bonnerjee"},{"te":"దాదాభాయ్ నౌరోజీ","en":"Dadabhai Naoroji"},{"te":"గోపాలకృష్ణ గోఖలే","en":"G. K. Gokhale"}],"ans":0,"why":"ఎ. ఓ. హ్యూమ్ 1885లో కాంగ్రెస్‌ను స్థాపించారు; మొదటి అధ్యక్షుడు డబ్ల్యు. సి. బెనర్జీ","part":1},{"te":"జలియన్‌వాలాబాగ్ హత్యాకాండ ఏ సంవత్సరంలో జరిగింది?","en":"The Jallianwala Bagh massacre took place in","opts":["1918","1919","1920","1922"],"ans":1,"why":"13 ఏప్రిల్ 1919, అమృత్‌సర్","part":1},{"te":"భారతదేశంలో అత్యంత పొడవైన నది ఏది?","en":"Which is the longest river in India?","opts":[{"te":"గోదావరి","en":"Godavari"},{"te":"గంగా","en":"Ganga"},{"te":"బ్రహ్మపుత్ర","en":"Brahmaputra"},{"te":"కృష్ణా","en":"Krishna"}],"ans":1,"why":"గంగా దాదాపు 2,525 కి.మీ.","part":1},{"te":"భారత రాజ్యాంగం ఏ తేదీ నుండి అమలులోకి వచ్చింది?","en":"The Indian Constitution came into force on","opts":[{"te":"26 జనవరి 1950","en":"26 January 1950"},{"te":"15 ఆగస్టు 1947","en":"15 August 1947"},{"te":"26 నవంబర్ 1949","en":"26 November 1949"},{"te":"2 అక్టోబర్ 1950","en":"2 October 1950"}],"ans":0,"why":"26 నవంబర్ 1949న ఆమోదించారు, 26 జనవరి 1950న అమలులోకి వచ్చింది","part":1},{"te":"విస్తీర్ణంలో భారతదేశంలో అతిపెద్ద రాష్ట్రం ఏది?","en":"Which is the largest state of India by area?","opts":[{"te":"మధ్యప్రదేశ్","en":"Madhya Pradesh"},{"te":"రాజస్థాన్","en":"Rajasthan"},{"te":"మహారాష్ట్ర","en":"Maharashtra"},{"te":"ఉత్తర ప్రదేశ్","en":"Uttar Pradesh"}],"ans":1,"why":"రాజస్థాన్ వైశాల్యం దాదాపు 3.42 లక్ష చ.కి.మీ.","part":1},{"te":"కర్కట రేఖ (Tropic of Cancer) భారతదేశంలో ఎన్ని రాష్ట్రాల గుండా వెళుతుంది?","en":"The Tropic of Cancer passes through how many Indian states?","opts":["6","7","8","9"],"ans":2,"why":"గుజరాత్, రాజస్థాన్, మధ్యప్రదేశ్, ఛత్తీస్‌గఢ్, జార్ఖండ్, పశ్చిమ బెంగాల్, త్రిపుర, మిజోరాం = 8","part":1},{"te":"క్విట్ ఇండియా ఉద్యమం ఏ సంవత్సరంలో ప్రారంభమైంది?","en":"The Quit India Movement was launched in","opts":["1930","1935","1942","1945"],"ans":2,"why":"9 ఆగస్టు 1942, బొంబాయిలో","part":1},{"te":"స్వతంత్ర భారతదేశ మొదటి గవర్నర్ జనరల్ ఎవరు?","en":"Who was the first Governor-General of independent India?","opts":[{"te":"సి. రాజగోపాలాచారి","en":"C. Rajagopalachari"},{"te":"లార్డ్ మౌంట్‌బాటన్","en":"Lord Mountbatten"},{"te":"లార్డ్ వేవెల్","en":"Lord Wavell"},{"te":"రాజేంద్ర ప్రసాద్","en":"Rajendra Prasad"}],"ans":1,"why":"లార్డ్ మౌంట్‌బాటన్; తర్వాత సి. రాజగోపాలాచారి","part":1},{"te":"పత్తి సాగుకు అత్యంత అనుకూలమైన మట్టి ఏది?","en":"Which soil is most suitable for cotton cultivation?","opts":[{"te":"ఎర్ర మట్టి","en":"Red soil"},{"te":"నల్ల మట్టి","en":"Black soil"},{"te":"ఒండ్రు మట్టి","en":"Alluvial soil"},{"te":"లేటరైట్ మట్టి","en":"Laterite soil"}],"ans":1,"why":"నల్ల మట్టి (రేగడి మట్టి) తేమను ఎక్కువ కాలం ఉంచుతుంది","part":1},{"te":"ఐక్యరాజ్యసమితి (UN) ప్రధాన కార్యాలయం ఎక్కడ ఉంది?","en":"The headquarters of the United Nations is in","opts":[{"te":"జెనీవా","en":"Geneva"},{"te":"న్యూయార్క్","en":"New York"},{"te":"పారిస్","en":"Paris"},{"te":"వియన్నా","en":"Vienna"}],"ans":1,"why":"UN ప్రధాన కార్యాలయం న్యూయార్క్‌లో ఉంది","part":1},{"te":"ఎండలో చర్మంలో తయారయ్యే విటమిన్ ఏది?","en":"Which vitamin is made in the skin in sunlight?","opts":[{"te":"విటమిన్ A","en":"Vitamin A"},{"te":"విటమిన్ C","en":"Vitamin C"},{"te":"విటమిన్ D","en":"Vitamin D"},{"te":"విటమిన్ K","en":"Vitamin K"}],"ans":2,"why":"సూర్యకాంతి సహాయంతో చర్మంలో విటమిన్ D తయారవుతుంది.","part":1},{"te":"బలం (force) యొక్క SI ప్రమాణం ఏది?","en":"The SI unit of force is","opts":[{"te":"న్యూటన్","en":"newton"},{"te":"జూల్","en":"joule"},{"te":"పాస్కల్","en":"pascal"},{"te":"వాట్","en":"watt"}],"ans":0,"why":"F = ma → న్యూటన్ (N).","part":1},{"te":"కాంతిసంశ్లేషణలో మొక్కలు గాలి నుండి తీసుకునే వాయువు ఏది?","en":"Which gas do plants take from air for photosynthesis?","opts":[{"te":"ఆక్సిజన్","en":"Oxygen"},{"te":"కార్బన్ డయాక్సైడ్","en":"Carbon dioxide"},{"te":"నైట్రోజన్","en":"Nitrogen"},{"te":"హైడ్రోజన్","en":"Hydrogen"}],"ans":1,"why":"6CO₂ + 6H₂O → గ్లూకోజ్ + 6O₂.","part":1},{"te":"మొహెంజోదారో ఏ నది తీరంలో ఉంది?","en":"Mohenjo-daro is situated on the bank of which river?","opts":[{"te":"సింధు","en":"Indus"},{"te":"గంగా","en":"Ganga"},{"te":"గోదావరి","en":"Godavari"},{"te":"కావేరి","en":"Kaveri"}],"ans":0,"why":"సింధు నది తీరంలో (ఇప్పటి పాకిస్తాన్).","part":1},{"te":"బెంగాల్‌కు మొదటి గవర్నర్ జనరల్ ఎవరు?","en":"Who was the first Governor-General of Bengal?","opts":[{"te":"వారెన్ హేస్టింగ్స్","en":"Warren Hastings"},{"te":"రాబర్ట్ క్లైవ్","en":"Robert Clive"},{"te":"లార్డ్ కార్న్‌వాలిస్","en":"Lord Cornwallis"},{"te":"విలియం బెంటింక్","en":"William Bentinck"}],"ans":0,"why":"1773లో వారెన్ హేస్టింగ్స్ మొదటి గవర్నర్ జనరల్.","part":1},{"te":"2 మరియు 3 శూన్యాలుగా ఉన్న వర్గ బహుపది ఏది?","en":"Which quadratic polynomial has 2 and 3 as its zeroes?","opts":["x² + 5x + 6","x² − 5x + 6","x² − 5x − 6","x² + 5x − 6"],"ans":1,"why":"(x − 2)(x − 3) = x² − 5x + 6","part":2},{"te":"sin θ = 3/5 అయితే cos θ విలువ ఎంత?","en":"If sin θ = 3/5, then cos θ is","opts":["3/4","4/5","5/4","5/3"],"ans":1,"why":"cos²θ = 1 − sin²θ = 1 − 9/25 = 16/25","part":2},{"te":"12 మరియు 18 ల గ.సా.భా. (HCF) ఎంత?","en":"The HCF of 12 and 18 is","opts":["2","3","6","36"],"ans":2,"why":"12 = 2² × 3, 18 = 2 × 3² → ఉమ్మడి కారణాంకాలు 2 × 3 = 6","part":2},{"te":"మొదటి 10 సహజ సంఖ్యల మొత్తం ఎంత?","en":"The sum of the first 10 natural numbers is","opts":["45","50","55","100"],"ans":2,"why":"n(n + 1)/2 = 10 × 11 / 2 = 55","part":2},{"te":"బిందువులు (0, 0) మరియు (3, 4) ల మధ్య దూరం ఎంత?","en":"The distance between the points (0, 0) and (3, 4) is","opts":[{"te":"5 యూనిట్లు","en":"5 units"},{"te":"7 యూనిట్లు","en":"7 units"},{"te":"12 యూనిట్లు","en":"12 units"},{"te":"25 యూనిట్లు","en":"25 units"}],"ans":0,"why":"√(3² + 4²) = √25 = 5","part":2},{"te":"x² − 4x + 4 = 0 సమీకరణం యొక్క వివేచకం (discriminant) ఎంత?","en":"The discriminant of x² − 4x + 4 = 0 is","opts":["0","4","8","16"],"ans":0,"why":"b² − 4ac = 16 − 16 = 0 → సమాన మూలాలు","part":2},{"te":"వ్యాసార్థం 7 సెం.మీ. ఉన్న గోళం ఉపరితల వైశాల్యం ఎంత? (π = 22/7)","en":"The surface area of a sphere of radius 7 cm is (π = 22/7)","opts":[{"te":"616 చ.సెం.మీ.","en":"616 cm²"},{"te":"154 చ.సెం.మీ.","en":"154 cm²"},{"te":"308 చ.సెం.మీ.","en":"308 cm²"},{"te":"1232 చ.సెం.మీ.","en":"1232 cm²"}],"ans":0,"why":"4πr² = 4 × 22/7 × 49 = 616","part":2},{"te":"ఒక పాచికను ఒకసారి విసిరితే ప్రధాన సంఖ్య పడే సంభావ్యత ఎంత?","en":"The probability of getting a prime number when a die is thrown once is","opts":["1/3","1/2","2/3","1/6"],"ans":1,"why":"ప్రధాన సంఖ్యలు 2, 3, 5 → 3/6 = 1/2","part":2},{"te":"2, 5, 8, ... అంకశ్రేఢి యొక్క 10వ పదం ఎంత?","en":"The 10th term of the AP 2, 5, 8, ... is","opts":["26","29","32","35"],"ans":1,"why":"aₙ = a + (n − 1)d = 2 + 9 × 3 = 29","part":2},{"te":"x + y = 5 మరియు x − y = 1 సమీకరణాల జతకు సాధన ఏది?","en":"The solution of the pair of equations x + y = 5 and x − y = 1 is","opts":["(3, 2)","(2, 3)","(4, 1)","(1, 4)"],"ans":0,"why":"రెండింటిని కూడితే 2x = 6 → x = 3, y = 2","part":2},{"te":"200 లో 15% ఎంత?","en":"15% of 200 is","opts":["15","25","30","35"],"ans":2,"why":"200 × 15/100 = 30.","part":2},{"te":"₹5,000 కి 10% వడ్డీ రేటుతో 2 సంవత్సరాలకు సాధారణ వడ్డీ ఎంత?","en":"The simple interest on ₹5,000 at 10% per annum for 2 years is","opts":["₹500","₹1,000","₹1,500","₹2,000"],"ans":1,"why":"SI = PTR/100 = 5000 × 2 × 10 / 100 = ₹1,000.","part":2},{"te":"10, 20, 30 ల సగటు ఎంత?","en":"The average of 10, 20 and 30 is","opts":["15","20","25","30"],"ans":1,"why":"(10 + 20 + 30) / 3 = 20.","part":2},{"te":"తర్వాతి సంఖ్య: 2, 6, 12, 20, 30, ?","en":"Next number in the series: 2, 6, 12, 20, 30, ?","opts":["36","40","42","44"],"ans":2,"why":"తేడాలు 4, 6, 8, 10, 12 → 30 + 12 = 42.","part":2},{"te":"కింది వాటిలో భిన్నమైన సంఖ్య ఏది?","en":"Which is the odd one out?","opts":["3","5","7","9"],"ans":3,"why":"9 ప్రధాన సంఖ్య కాదు (3 × 3).","part":2},{"te":"A = 1, B = 2, C = 3 అయితే CAB కోడ్ ఎంత?","en":"If A = 1, B = 2, C = 3, then the code for CAB is","opts":["312","321","123","231"],"ans":0,"why":"C = 3, A = 1, B = 2 → 312.","part":2},{"te":"SOUTH ను TPVUI గా రాస్తే, EAST ను ఏమని రాస్తారు?","en":"If SOUTH is coded as TPVUI, then EAST is coded as","opts":["FBTU","DBTU","FBSU","GBTU"],"ans":0,"why":"ప్రతి అక్షరానికి +1 → F B T U.","part":2},{"te":"ఒక వ్యక్తి 5 కి.మీ. ఉత్తరంగా నడిచి, కుడివైపు తిరిగి 3 కి.మీ. నడిచాడు. అతను ఇప్పుడు ఏ దిశలో ఉన్నాడు?","en":"A man walks 5 km north, turns right and walks 3 km. Which direction is he facing now?","opts":[{"te":"తూర్పు","en":"East"},{"te":"పశ్చిమం","en":"West"},{"te":"దక్షిణం","en":"South"},{"te":"ఉత్తరం","en":"North"}],"ans":0,"why":"ఉత్తరానికి కుడివైపు తిరిగితే తూర్పు.","part":2},{"te":"5 మంది ఒక గోడను 10 రోజుల్లో కడితే, 10 మంది ఎన్ని రోజుల్లో కడతారు?","en":"If 5 workers build a wall in 10 days, how many days will 10 workers take?","opts":["2","5","10","20"],"ans":1,"why":"5 × 10 = 10 × x → x = 5 రోజులు.","part":2},{"te":"a : b = 2 : 3 మరియు b = 12 అయితే a విలువ ఎంత?","en":"If a : b = 2 : 3 and b = 12, then a =","opts":["6","8","9","10"],"ans":1,"why":"2/3 × 12 = 8.","part":2},{"te":"4 మరియు 6 ల క.సా.గు. (LCM) ఎంత?","en":"The LCM of 4 and 6 is","opts":["8","10","12","24"],"ans":2,"why":"4 = 2², 6 = 2 × 3 → LCM = 12.","part":2},{"te":"ఒక రైలు 45 నిమిషాల్లో 60 కి.మీ. ప్రయాణిస్తుంది. దాని వేగం ఎంత?","en":"A train covers 60 km in 45 minutes. Its speed is","opts":[{"te":"60 కి.మీ./గం.","en":"60 km/h"},{"te":"75 కి.మీ./గం.","en":"75 km/h"},{"te":"80 కి.మీ./గం.","en":"80 km/h"},{"te":"90 కి.మీ./గం.","en":"90 km/h"}],"ans":2,"why":"45 ని. = 0.75 గం. → 60 / 0.75 = 80 కి.మీ./గం.","part":2},{"te":"తర్వాతి అక్షరం: A, C, E, G, ?","en":"Next letter: A, C, E, G, ?","opts":["H","I","J","K"],"ans":1,"why":"ప్రతిసారి 2 అక్షరాలు ముందుకు → I.","part":2},{"te":"2x + 3 = 11 అయితే x విలువ ఎంత?","en":"If 2x + 3 = 11, then x =","opts":["3","4","5","6"],"ans":1,"why":"2x = 8 → x = 4.","part":2},{"te":"144 యొక్క వర్గమూలం ఎంత?","en":"The square root of 144 is","opts":["11","12","13","14"],"ans":1,"why":"12 × 12 = 144.","part":2},{"te":"“happy” అనే పదానికి పర్యాయపదం (synonym) ఎంచుకోండి.","en":"Choose the correct synonym of “happy”.","opts":["sad","glad","angry","tired"],"ans":1,"why":"glad = సంతోషం","part":3},{"te":"“child” అనే పదానికి బహువచనం ఏది?","en":"The plural form of “child” is","opts":["childs","children","childes","childrens"],"ans":1,"why":"child → children (అసాధారణ బహువచనం)","part":3},{"te":"“ancient” అనే పదానికి వ్యతిరేకపదం ఎంచుకోండి.","en":"Choose the antonym of “ancient”.","opts":["old","modern","antique","elder"],"ans":1,"why":"ancient = పురాతనం; modern = ఆధునికం","part":3},{"te":"ఖాళీని పూరించండి: He ____ to school every day.","en":"Fill in the blank: He ____ to school every day.","opts":["go","goes","going","gone"],"ans":1,"why":"ఏకవచన తృతీయ పురుషుడు (he) → goes","part":3},{"te":"“She ran quickly” వాక్యంలో “quickly” అనే పదం ఏ వ్యాకరణ భాగం?","en":"In the sentence “She ran quickly”, the word “quickly” is a/an","opts":[{"te":"నామవాచకం","en":"noun"},{"te":"క్రియ","en":"verb"},{"te":"క్రియా విశేషణం","en":"adverb"},{"te":"విశేషణం","en":"adjective"}],"ans":2,"why":"క్రియను (ran) ఎలా చేశారో చెప్తుంది → adverb","part":3},{"te":"ఖాళీని పూరించండి: I have been living here ____ 2010.","en":"Fill in the blank: I have been living here ____ 2010.","opts":["for","since","from","at"],"ans":1,"why":"since + నిర్దిష్ట సమయ బిందువు (2010)","part":3},{"te":"“benevolent” అనే పదానికి అర్థం ఏది?","en":"The word “benevolent” means","opts":[{"te":"క్రూరమైన","en":"cruel"},{"te":"దయగల","en":"kind"},{"te":"సోమరి","en":"lazy"},{"te":"ధైర్యవంతమైన","en":"brave"}],"ans":1,"why":"benevolent = దయగల, కనికరంగల","part":3},{"te":"సరైన అక్షరక్రమంతో ఉన్న పదాన్ని ఎంచుకోండి.","en":"Choose the correctly spelt word.","opts":["seperate","separate","separete","seprate"],"ans":1,"why":"separate","part":3},{"te":"“a piece of cake” అనే జాతీయానికి అర్థం ఏది?","en":"The idiom “a piece of cake” means","opts":[{"te":"చాలా కష్టం","en":"very difficult"},{"te":"చాలా సులభం","en":"very easy"},{"te":"చాలా రుచికరం","en":"very tasty"},{"te":"చాలా ఖరీదైనది","en":"very costly"}],"ans":1,"why":"a piece of cake = చాలా సులభమైన పని","part":3},{"te":"“The boy broke the window.” వాక్యాన్ని కర్మణి (passive) వాక్యంగా మార్చండి.","en":"Change into passive voice: “The boy broke the window.”","opts":["The window was broken by the boy.","The window is broken by the boy.","The window has broken by the boy.","The window broke by the boy."],"ans":0,"why":"Past simple → was/were + past participle: was broken","part":3},{"te":"‘పుస్తకము’ అనే పదానికి బహువచనం ఏది?","en":"The plural of “పుస్తకము” (book) is","opts":["పుస్తకములు","పుస్తకము","పుస్తకాల","పుస్తకుడు"],"ans":0,"why":"‘ము’ → ‘ములు’ కావడంతో పుస్తకములు.","part":3},{"te":"‘పెద్ద’ అనే పదానికి వ్యతిరేకపదం ఏది?","en":"The antonym of “పెద్ద” (big) is","opts":["చిన్న","పొడవు","లావు","మంచి"],"ans":0,"why":"పెద్ద × చిన్న.","part":3},{"te":"‘తల్లి’ అనే పదానికి పర్యాయపదం ఏది?","en":"The synonym of “తల్లి” (mother) is","opts":["జనని","తండ్రి","సోదరి","కుమారుడు"],"ans":0,"why":"జనని = తల్లి.","part":3},{"te":"‘నీరు’ అనే పదానికి పర్యాయపదం ఏది?","en":"The synonym of “నీరు” (water) is","opts":["జలము","అగ్ని","వాయువు","భూమి"],"ans":0,"why":"జలము = నీరు.","part":3},{"te":"‘రాత్రి’ అనే పదానికి వ్యతిరేకపదం ఏది?","en":"The antonym of “రాత్రి” (night) is","opts":["పగలు","సాయంత్రం","తెల్లవారుజాము","మధ్యాహ్నం"],"ans":0,"why":"రాత్రి × పగలు.","part":3},{"te":"‘కన్ను’ అనే పదానికి పర్యాయపదం ఏది?","en":"The synonym of “కన్ను” (eye) is","opts":["నేత్రం","చెవి","ముక్కు","నోరు"],"ans":0,"why":"నేత్రం = కన్ను.","part":3},{"te":"‘అతడు’ అనే పదం ఏ వ్యాకరణ వర్గానికి చెందుతుంది?","en":"The word “అతడు” (he) belongs to which grammar category?","opts":[{"te":"సర్వనామం","en":"pronoun"},{"te":"నామవాచకం","en":"noun"},{"te":"క్రియ","en":"verb"},{"te":"విశేషణం","en":"adjective"}],"ans":0,"why":"‘అతడు’ సర్వనామం (pronoun).","part":3},{"te":"‘చెట్టు’ అనే పదం ఏ వ్యాకరణ వర్గానికి చెందుతుంది?","en":"The word “చెట్టు” (tree) belongs to which grammar category?","opts":[{"te":"నామవాచకం","en":"noun"},{"te":"సర్వనామం","en":"pronoun"},{"te":"క్రియ","en":"verb"},{"te":"అవ్యయం","en":"indeclinable"}],"ans":0,"why":"పేరును చెప్పేది నామవాచకం.","part":3},{"te":"‘ఆకాశం’ అనే పదానికి పర్యాయపదం ఏది?","en":"The synonym of “ఆకాశం” (sky) is","opts":["నభము","భూమి","సముద్రం","పర్వతం"],"ans":0,"why":"నభము = ఆకాశం.","part":3},{"te":"‘తేనె’ అనే పదానికి పర్యాయపదం ఏది?","en":"The synonym of “తేనె” (honey) is","opts":["మధువు","పాలు","నెయ్యి","నీరు"],"ans":0,"why":"మధువు = తేనె.","part":3},{"te":"‘లాభం’ అనే పదానికి వ్యతిరేకపదం ఏది?","en":"The antonym of “లాభం” (profit) is","opts":["నష్టం","ఆదాయం","పెట్టుబడి","ధర"],"ans":0,"why":"లాభం × నష్టం.","part":3},{"te":"‘రామ + ఆలయము = రామాలయము’ — ఇది ఏ సంధి?","en":"“రామ + ఆలయము = రామాలయము” is an example of which sandhi?","opts":["సవర్ణదీర్ఘ సంధి","గుణ సంధి","యణాదేశ సంధి","త్రిక సంధి"],"ans":0,"why":"అ + ఆ = ఆ కావడం సవర్ణదీర్ఘ సంధి.","part":3},{"te":"‘హృదయం’ అనే పదానికి తెలుగు పదం ఏది?","en":"The Telugu word for “హృదయం” (heart) is","opts":["గుండె","తల","చేయి","కాలు"],"ans":0,"why":"హృదయం = గుండె.","part":3},{"te":"‘గురువు’ అనే పదానికి వ్యతిరేకపదం ఏది?","en":"The antonym of “గురువు” (teacher) is","opts":["శిష్యుడు","విద్యార్థి","మిత్రుడు","తండ్రి"],"ans":0,"why":"గురువు × శిష్యుడు.","part":3},{"te":"‘పూవు’ అనే పదానికి పర్యాయపదం ఏది?","en":"The synonym of “పూవు” (flower) is","opts":["పుష్పం","పండు","ఆకు","కాండం"],"ans":0,"why":"పుష్పం = పూవు.","part":3}]});
 
 var LETTERS = ["A", "B", "C", "D"];
 
 /* ================= STATE ================= */
-var state = { subj: null, idx: 0, answers: [], left: 0, timer: null, startedAt: null, finishedAt: null };
+var state = {
+  subj: null, paper: null, idx: 0, answers: [], marked: [], visited: [],
+  left: 0, timer: null, startedAt: null, finishedAt: null
+};
 
 function $(id) { return document.getElementById(id); }
 
 function showScreen(name) {
-  ["home", "exam", "result"].forEach(function (k) {
+  ["home", "instructions", "exam", "result"].forEach(function (k) {
     $("screen-" + k).hidden = (k !== name);
   });
   window.scrollTo(0, 0);
@@ -402,33 +514,87 @@ function optParts(o) {
   return { te: o.te, en: (o.en && o.en !== o.te) ? o.en : "" };
 }
 
+/* ================= SHUFFLE (every student gets a different paper) ================= */
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function buildPaper(qs) {
+  var order = qs.map(function (_, i) { return i; });
+  shuffle(order);
+  return order.map(function (qi) {
+    var q = qs[qi];
+    var oi = q.opts.map(function (_, j) { return j; });
+    shuffle(oi);
+    return {
+      te: q.te, en: q.en, why: q.why, part: q.part,
+      opts: oi.map(function (j) { return q.opts[j]; }),
+      ans: oi.indexOf(q.ans)
+    };
+  });
+}
+
 /* ================= HOME ================= */
 function renderHome() {
   var grid = $("subjectGrid");
   grid.innerHTML = SUBJECTS.map(function (s) {
-    return '<button class="subj-card" type="button" data-id="' + s.id + '">' +
+    return '<button class="subj-card' + (s.partNames ? " wide" : "") + '" type="button" data-id="' + s.id + '">' +
              '<span class="subj-te">' + s.te + '</span>' +
              '<span class="subj-en">' + s.en + '</span>' +
              '<span class="subj-meta">' + s.qs.length + ' ప్రశ్నలు · ' + s.minutes + ' నిమిషాలు</span>' +
            '</button>';
   }).join("");
   Array.prototype.forEach.call(grid.querySelectorAll(".subj-card"), function (b) {
-    b.addEventListener("click", function () { startExam(b.getAttribute("data-id")); });
+    b.addEventListener("click", function () { chooseSubject(b.getAttribute("data-id")); });
   });
 }
 
-/* ================= EXAM ================= */
-function startExam(id) {
+/* ================= INSTRUCTIONS ================= */
+function chooseSubject(id) {
   var s = null;
   for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) s = SUBJECTS[i];
   if (!s) return;
   state.subj = s;
+  state.paper = null;
   state.idx = 0;
   state.answers = new Array(s.qs.length).fill(-1);
+  state.marked = new Array(s.qs.length).fill(false);
+  state.visited = new Array(s.qs.length).fill(false);
   state.left = s.minutes * 60;
-  state.startedAt = new Date();
+  state.startedAt = null;
   state.finishedAt = null;
-  $("examSubject").textContent = s.te + " · " + s.en;
+
+  $("insTitle").textContent = s.te + " · " + s.en;
+  var info = "<span>Language: <b>తెలుగు + English</b></span>" +
+    "<span>Questions: <b>" + s.qs.length + "</b></span>" +
+    "<span>Duration: <b>" + s.minutes + " Min</b></span>" +
+    "<span>Correct Marks: <b>1</b></span>" +
+    "<span>Negative Marks: <b>0</b></span>";
+  if (s.partNames) info += "<span>Parts: <b>" + s.partNames.length + "</b></span>";
+  $("insInfo").innerHTML = info;
+
+  var ip = $("insParts");
+  if (s.partNames) {
+    ip.hidden = false;
+    ip.innerHTML = s.partNames.map(function (p, i) {
+      return "<div><span>Part " + (i + 1) + " · " + p + "</span><b>" + s.partMarks[i] + " Marks</b></div>";
+    }).join("");
+  } else {
+    ip.hidden = true;
+    ip.innerHTML = "";
+  }
+  showScreen("instructions");
+}
+
+function beginExam() {
+  state.paper = buildPaper(state.subj.qs);
+  state.startedAt = new Date();
+  state.left = state.subj.minutes * 60;
+  $("examSubject").textContent = state.subj.te + " · " + state.subj.en;
   showScreen("exam");
   paintTimer();
   renderQuestion();
@@ -453,13 +619,30 @@ function paintTimer() {
   if (state.left <= 60) el.classList.add("low"); else el.classList.remove("low");
 }
 
+/* ================= EXAM ================= */
+function statusOf(i) {
+  var a = state.answers[i] >= 0, m = state.marked[i], v = state.visited[i];
+  if (a && m) return "amarked";
+  if (m) return "marked";
+  if (a) return "answered";
+  if (v) return "notans";
+  return "notvis";
+}
+
 function renderQuestion() {
-  var s = state.subj, q = s.qs[state.idx], n = s.qs.length;
-  $("qCount").textContent = "ప్రశ్న " + (state.idx + 1) + " / " + n;
+  var s = state.subj, q = state.paper[state.idx], n = state.paper.length;
+  state.visited[state.idx] = true;
+
+  $("qCount").textContent = "Question " + (state.idx + 1) + " of " + n;
   $("progressBar").style.width = ((state.idx + 1) / n * 100) + "%";
 
-  var answered = state.answers.filter(function (a) { return a >= 0; }).length;
-  $("answeredCount").textContent = "సమాధానాలు: " + answered + " / " + n;
+  var qp = $("qPart");
+  if (s.partNames && typeof q.part === "number") {
+    qp.hidden = false;
+    qp.textContent = "Part " + (q.part + 1) + " · " + s.partNames[q.part];
+  } else {
+    qp.hidden = true;
+  }
 
   var html = '<p class="qTe">' + (state.idx + 1) + ". " + q.te + "</p>" +
              '<p class="qEn">' + q.en + "</p>" +
@@ -480,16 +663,25 @@ function renderQuestion() {
     b.addEventListener("click", function () { pick(parseInt(b.getAttribute("data-i"), 10)); });
   });
 
-  var pal = $("palette");
+  renderPalette();
+
+  $("prevBtn").disabled = (state.idx === 0);
+  $("saveNextBtn").textContent = (state.idx === n - 1) ? "Save & Submit" : "Save & Next";
+  $("savedNote").textContent = (state.answers[state.idx] >= 0) ? "Answer saved · సమాధానం సేవ్ అయింది" : "";
+}
+
+function renderPalette() {
+  var n = state.paper.length;
+  var counts = { answered: 0, notans: 0, notvis: 0, marked: 0, amarked: 0 };
   var ph = "";
   for (var i = 0; i < n; i++) {
-    var cls = "pal";
-    if (state.answers[i] >= 0) cls += " done";
-    if (i === state.idx) cls += " cur";
-    ph += '<button class="' + cls + '" type="button" data-p="' + i + '">' + (i + 1) + "</button>";
+    var st = statusOf(i);
+    counts[st]++;
+    ph += '<button class="pal ' + st + (i === state.idx ? " cur" : "") + '" type="button" data-p="' + i + '">' + (i + 1) + "</button>";
   }
-  pal.innerHTML = ph;
-  Array.prototype.forEach.call(pal.querySelectorAll(".pal"), function (b) {
+  $("palette").className = "palette" + (n > 30 ? " many" : "");
+  $("palette").innerHTML = ph;
+  Array.prototype.forEach.call($("palette").querySelectorAll(".pal"), function (b) {
     b.addEventListener("click", function () {
       state.idx = parseInt(b.getAttribute("data-p"), 10);
       renderQuestion();
@@ -497,8 +689,12 @@ function renderQuestion() {
     });
   });
 
-  $("prevBtn").disabled = (state.idx === 0);
-  $("nextBtn").disabled = (state.idx === n - 1);
+  $("legend").innerHTML =
+    '<div><span class="sw answered"></span>Answered: ' + counts.answered + "</div>" +
+    '<div><span class="sw notans"></span>Not answered: ' + counts.notans + "</div>" +
+    '<div><span class="sw notvis"></span>Not visited: ' + counts.notvis + "</div>" +
+    '<div><span class="sw marked"></span>Marked: ' + counts.marked + "</div>" +
+    '<div><span class="sw amarked"></span>Ans &amp; marked: ' + counts.amarked + "</div>";
 }
 
 function pick(i) {
@@ -506,8 +702,29 @@ function pick(i) {
   renderQuestion();
 }
 
-function goPrev() { if (state.idx > 0) { state.idx -= 1; renderQuestion(); window.scrollTo(0, 0); } }
-function goNext() { if (state.idx < state.subj.qs.length - 1) { state.idx += 1; renderQuestion(); window.scrollTo(0, 0); } }
+function goPrev() {
+  if (state.idx > 0) { state.idx -= 1; renderQuestion(); window.scrollTo(0, 0); }
+}
+
+function goNext() {
+  if (state.idx < state.paper.length - 1) { state.idx += 1; renderQuestion(); window.scrollTo(0, 0); }
+}
+
+function clearResponse() {
+  state.answers[state.idx] = -1;
+  renderQuestion();
+}
+
+function markForReview() {
+  state.marked[state.idx] = true;
+  if (state.idx < state.paper.length - 1) goNext();
+  else renderQuestion();
+}
+
+function saveAndNext() {
+  if (state.idx === state.paper.length - 1) submitExam(false);
+  else goNext();
+}
 
 function submitExam(auto) {
   if (!auto) {
@@ -523,7 +740,7 @@ function submitExam(auto) {
 /* ================= RESULT ================= */
 function scoreNow() {
   var c = 0;
-  state.subj.qs.forEach(function (q, i) { if (state.answers[i] === q.ans) c++; });
+  state.paper.forEach(function (q, i) { if (state.answers[i] === q.ans) c++; });
   return c;
 }
 
@@ -548,10 +765,21 @@ function studentName() {
   return v ? v : "విద్యార్థి";
 }
 
+function setTab(which) {
+  $("tab-sum").hidden = (which !== "sum");
+  $("tab-sol").hidden = (which !== "sol");
+  $("tabSum").classList.toggle("active", which === "sum");
+  $("tabSol").classList.toggle("active", which === "sol");
+}
+
 function renderResult() {
-  var s = state.subj, total = s.qs.length, correct = scoreNow();
-  var wrong = 0, skipped = 0;
-  state.answers.forEach(function (a, i) { if (a < 0) skipped++; else if (a !== s.qs[i].ans) wrong++; });
+  var s = state.subj, paper = state.paper, total = paper.length, correct = scoreNow();
+  var wrong = 0, skipped = 0, answered = 0, notVisited = 0;
+  state.answers.forEach(function (a, i) {
+    if (a >= 0) { answered++; if (a !== paper[i].ans) wrong++; }
+    else skipped++;
+  });
+  state.visited.forEach(function (v) { if (!v) notVisited++; });
   var pct = Math.round(correct / total * 100);
 
   $("resSubject").textContent = studentName() + " · " + s.te + " (" + s.en + ")";
@@ -561,9 +789,12 @@ function renderResult() {
   $("stCorrect").textContent = correct;
   $("stWrong").textContent = wrong;
   $("stSkipped").textContent = skipped;
+  $("stAns").textContent = answered;
+  $("stNotAns").textContent = total - answered;
+  $("stNotVis").textContent = notVisited;
 
   var html = "";
-  s.qs.forEach(function (q, i) {
+  paper.forEach(function (q, i) {
     var given = state.answers[i];
     var ok = given === q.ans;
     var cls = given < 0 ? "" : (ok ? " right" : " wrong");
@@ -577,15 +808,16 @@ function renderResult() {
             "</div>";
   });
   $("review").innerHTML = html;
+  setTab("sum");
 
   buildPrintSheet(correct, wrong, skipped, pct);
 }
 
 /* ================= PRINT / PDF ================= */
 function buildPrintSheet(correct, wrong, skipped, pct) {
-  var s = state.subj, total = s.qs.length;
+  var s = state.subj, total = state.paper.length;
   var rows = "";
-  s.qs.forEach(function (q, i) {
+  state.paper.forEach(function (q, i) {
     var given = state.answers[i];
     var ok = given === q.ans;
     var gTxt = given < 0 ? "—" : (LETTERS[given] + ") " + optParts(q.opts[given]).te);
@@ -617,15 +849,12 @@ function buildPrintSheet(correct, wrong, skipped, pct) {
       "<div><b>సమాధానం లేదు:</b> " + skipped + "</div>" +
     "</div>" +
     rows +
-    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v1.1 · 31-12-2026</div>';
+    '<div class="psFoot">10వ తరగతి ఆన్‌లైన్ పరీక్ష · v2.2 · 31-12-2026</div>';
 }
 
-/* ================= EVENTS ================= */
-$("prevBtn").addEventListener("click", goPrev);
-$("nextBtn").addEventListener("click", goNext);
-$("submitBtn").addEventListener("click", function () { submitExam(false); });
+/* ================= SHARE ================= */
 function shareWhatsApp() {
-  var s = state.subj, total = s.qs.length, correct = scoreNow();
+  var s = state.subj, total = state.paper.length, correct = scoreNow();
   var pct = Math.round(correct / total * 100);
   var msg = "10వ తరగతి ఆన్‌లైన్ పరీక్ష — ఫలితం\n" +
             "పేరు: " + studentName() + "\n" +
@@ -641,10 +870,20 @@ function shareWhatsApp() {
   document.body.removeChild(a);
 }
 
+/* ================= EVENTS ================= */
+$("insStart").addEventListener("click", beginExam);
+$("insCancel").addEventListener("click", function () { showScreen("home"); });
+$("prevBtn").addEventListener("click", goPrev);
+$("clearBtn").addEventListener("click", clearResponse);
+$("markBtn").addEventListener("click", markForReview);
+$("saveNextBtn").addEventListener("click", saveAndNext);
+$("submitBtn").addEventListener("click", function () { submitExam(false); });
 $("pdfBtn").addEventListener("click", function () { window.print(); });
 $("waBtn").addEventListener("click", shareWhatsApp);
-$("retryBtn").addEventListener("click", function () { startExam(state.subj.id); });
+$("retryBtn").addEventListener("click", function () { chooseSubject(state.subj.id); });
 $("homeBtn").addEventListener("click", function () { showScreen("home"); });
+$("tabSum").addEventListener("click", function () { setTab("sum"); });
+$("tabSol").addEventListener("click", function () { setTab("sol"); });
 $("studentName").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
 
 document.addEventListener("keydown", function (e) {
