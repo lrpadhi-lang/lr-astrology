@@ -8,3 +8,6 @@ directory = "."
 [[kv_namespaces]]
 binding = "ASTROLOGERS"
 id = "cc79bff807b74ff3ad3e842504fb84b4"
+[[kv_namespaces]]
+binding = "DIARY"
+id = "1dbe146826614b159cc6c7a9f506558b"
