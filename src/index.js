@@ -13,6 +13,40 @@ const STATIC_MIME_TYPES = {
   "/favicon.ico": "image/png"
 };
 
+
+// ===================== నా డైరీ క్లౌడ్ సింక్ =====================
+const DIARY_CLIENT_ID = '158096291133-8jlcteedgoq2jvj67ebkpo99b4592nv6.apps.googleusercontent.com';
+const DIARY_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+};
+
+// Google ID టోకెన్ ధృవీకరణ (ఉచితం — Google తోనే)
+async function diaryVerifyGoogle(idToken) {
+  if (!idToken) return null;
+  try {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (DIARY_CLIENT_ID && j.aud !== DIARY_CLIENT_ID) return null;
+    if (!j.email) return null;
+    if (j.exp && Number(j.exp) * 1000 < Date.now()) return null;
+    return { email: String(j.email).toLowerCase(), name: j.name || '' };
+  } catch (e) {
+    return null;
+  }
+}
+
+// రెండు జాబితాలను id ప్రకారం కలపడం (కొత్తవి ముందు)
+function diaryMergeById(a, b) {
+  const map = new Map();
+  (a || []).forEach(function (x) { if (x && x.id != null) map.set(String(x.id), x); });
+  (b || []).forEach(function (x) { if (x && x.id != null) map.set(String(x.id), x); });
+  return Array.from(map.values()).sort(function (x, y) { return Number(y.id) - Number(x.id); });
+}
+// ================================================================
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -27,6 +61,45 @@ export default {
           "Access-Control-Allow-Headers": "Content-Type"
         }
       });
+    }
+
+
+    // 0. నా డైరీ క్లౌడ్ సింక్ — Google లాగిన్ తో
+    if (url.pathname === "/diary/sync") {
+      const diaryJson = Object.assign({ 'Content-Type': 'application/json' }, DIARY_CORS);
+      if (request.method !== "POST") {
+        return new Response("use POST /diary/sync", { status: 405, headers: DIARY_CORS });
+      }
+      let diaryBody = {};
+      try { diaryBody = await request.json(); } catch (e) { diaryBody = {}; }
+      const diaryWho = await diaryVerifyGoogle(diaryBody.idToken || "");
+      if (!diaryWho) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: diaryJson });
+      }
+      if (!env.DIARY) {
+        return new Response(JSON.stringify({ error: "KV binding DIARY missing" }), { status: 500, headers: diaryJson });
+      }
+      try {
+        const diaryKey = "diary:" + diaryWho.email;
+        let diaryStored = { profiles: [], porutham: [] };
+        try {
+          const cur = await env.DIARY.get(diaryKey);
+          if (cur) diaryStored = JSON.parse(cur);
+        } catch (e) { }
+        const diaryMerged = {
+          profiles: diaryMergeById(diaryStored.profiles, diaryBody.profiles),
+          porutham: diaryMergeById(diaryStored.porutham, diaryBody.porutham)
+        };
+        if ((diaryBody.profiles && diaryBody.profiles.length) || (diaryBody.porutham && diaryBody.porutham.length)) {
+          await env.DIARY.put(diaryKey, JSON.stringify(diaryMerged));
+        }
+        return new Response(JSON.stringify({
+          ok: true, email: diaryWho.email,
+          profiles: diaryMerged.profiles, porutham: diaryMerged.porutham
+        }), { headers: diaryJson });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: "server", detail: String(e) }), { status: 500, headers: diaryJson });
+      }
     }
 
     // 1. Razorpay Order Create Route
