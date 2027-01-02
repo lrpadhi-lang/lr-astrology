@@ -64,6 +64,30 @@ export default {
     }
 
 
+    // 0a. యాప్ (WebView) కోసం లాగిన్ కోడ్ — Chrome లో లాగిన్ చేసి కోడ్ ద్వారా టోకెన్ అందుకోవడం
+    if (url.pathname === "/diary/code") {
+      const codeJson = Object.assign({ 'Content-Type': 'application/json' }, DIARY_CORS);
+      if (request.method === "POST") {
+        let b = {};
+        try { b = await request.json(); } catch (e) { }
+        const code = String(b.code || "").toUpperCase().slice(0, 12);
+        if (!code || !b.idToken) {
+          return new Response(JSON.stringify({ error: "bad" }), { status: 400, headers: codeJson });
+        }
+        const who = await diaryVerifyGoogle(b.idToken);
+        if (!who) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: codeJson });
+        await env.DIARY.put("code:" + code, JSON.stringify({ idToken: b.idToken, email: who.email }), { expirationTtl: 600 });
+        return new Response(JSON.stringify({ ok: true }), { headers: codeJson });
+      }
+      if (request.method === "GET") {
+        const code = (url.searchParams.get("code") || "").toUpperCase();
+        if (!code) return new Response(JSON.stringify({ error: "no code" }), { status: 400, headers: codeJson });
+        const cur = await env.DIARY.get("code:" + code);
+        if (!cur) return new Response(JSON.stringify({ pending: true }), { headers: codeJson });
+        return new Response(cur, { headers: codeJson });
+      }
+    }
+
     // 0. నా డైరీ క్లౌడ్ సింక్ — Google లాగిన్ తో
     if (url.pathname === "/diary/sync") {
       const diaryJson = Object.assign({ 'Content-Type': 'application/json' }, DIARY_CORS);
